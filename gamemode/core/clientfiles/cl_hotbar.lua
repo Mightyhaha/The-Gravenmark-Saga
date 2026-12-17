@@ -45,6 +45,9 @@ local function AttemptLoad()
 		HotBarKeysPanel.Paint = function() end
 		HotBarKeysPanel.KeysList = CreateGenericList(HotBarKeysPanel, HotBarPadding, true, false)
 		HotBarKeysPanel.KeysList:SetSize(HotBarKeysPanel:GetWide(), HotBarKeysPanel:GetTall())
+		HotBarKeysPanel.KeysList.Paint = function(pnl, w, h)
+			jdraw.QuickDrawPanel(Gray, 0, 0, w, h)
+		end
 
 		for i = 1, Keys do
 			local NewSlot = AddKeySlot(HotBarKeysPanel.KeysList, i)

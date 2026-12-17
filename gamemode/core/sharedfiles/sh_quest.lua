@@ -121,8 +121,12 @@ if SERVER then
 			if tblQuestTable.GainedExp and tblQuestTable.GainedExp > 0 then
 				self:GiveExp(tblQuestTable.GainedExp, true)
 			end
+			for strMaster, intExp in pairs(tblQuestTable.GainedMasters or {}) do
+				if MasterTable(strMaster) then self:AddMaster(strMaster, intExp, true) end
+			end
 			self.Data.Quests[strQuest].Done = true
 			self:UpdateQuest(strQuest)
+			hook.Run("UD_Hook_QuestCompleted", self, strQuest)
 			GAMEMODE:PlayNPCVoice(self.UseTarget, "objectivemet", self, true)
 		end
 	end
@@ -193,6 +197,16 @@ if CLIENT then
 		local strIncomingInfo = net.ReadString()
 		--print(string.len(strQuest .. strIncomingInfo))
 		--print(strQuest .. strIncomingInfo)
+		local tblBefore = LocalPlayer():GetQuest(strQuest)
+		local boolWasDone = tblBefore and tblBefore.Done
 		LocalPlayer():UpdateQuest(strQuest, util.JSONToTable(strIncomingInfo))
+		if Theme and IsValid(GAMEMODE.QuestMenu) then
+			local tblAfter = LocalPlayer():GetQuest(strQuest)
+			if tblAfter and not tblBefore then
+				Theme.PlaySound("quill")
+			elseif tblAfter and tblAfter.Done and not boolWasDone then
+				Theme.PlaySound("seal")
+			end
+		end
 	end)
 end

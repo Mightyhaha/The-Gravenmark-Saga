@@ -4,12 +4,14 @@ GM.SkillPointsPerLevel = 1
 GM.SkillPointBonusEvery = 10
 GM.SkillTierLevels = {1, 5, 12, 20, 30, 45, 60, 80, 105, 130, 150}
 GM.SkillBranches = {
-	{Name = "blade", PrintName = "The Sword-Arm", Desc = "Melee and Strength. Aldric's lessons: footwork first, then the blade."},
-	{Name = "marksman", PrintName = "The Fletcher's Eye", Desc = "Ranged weapons and Dexterity. The hunters of the Dunmarrow woods."},
-	{Name = "bulwark", PrintName = "The Bulwark", Desc = "Health, armor and staying alive. Hold the line like the Gravenmark itself."},
-	{Name = "wayfarer", PrintName = "The Wayfarer", Desc = "Food, rest, carrying and coin. The rebellion lives off the land."},
-	{Name = "banner", PrintName = "The Banner", Desc = "Luck, experience and your squad. Ulric's call to the Threefold Crowns."},
+	{Name = "vitality", PrintName = "Vitality", Desc = "Health, armor and the shield. Hold the line like the Gravenmark itself."},
+	{Name = "strength", PrintName = "Strength", Desc = "Melee damage, parrying and the killing blow."},
+	{Name = "agility", PrintName = "Agility", Desc = "Speed and dodging. Open to the sword-arm and the bow alike."},
+	{Name = "dexterity", PrintName = "Dexterity", Desc = "Bows, crossbows and the patient shot."},
+	{Name = "fortune", PrintName = "Fortune", Desc = "Luck, coin, experience and your squad."},
+	{Name = "wayfarer", PrintName = "Wayfarer", Desc = "Food, rest, carrying and living off the land."},
 }
+GM.CapstoneCost = 5
 
 function GM:GetSkillTierLevel(intTier)
 	return self.SkillTierLevels[intTier] or self.MaxLevel or 150
@@ -36,7 +38,7 @@ local function ApplySkillStatRanks(tblSkill, ply, intNew, intOld)
 	end
 end
 
-function CreateSkill(strName, strPrintName, strBranch, intTier, intLevels, strIcon, strStory, strSkillNeeded)
+function CreateSkill(strName, strPrintName, strBranch, intTier, intLevels, strIcon, strStory, Links)
 	local tblSkill = {}
 	tblSkill.Name = strName
 	tblSkill.PrintName = strPrintName
@@ -47,8 +49,28 @@ function CreateSkill(strName, strPrintName, strBranch, intTier, intLevels, strIc
 	tblSkill.Cost = 1
 	tblSkill.Hooks = {}
 	tblSkill.Desc = {story = strStory}
-	if strSkillNeeded then tblSkill.SkillNeeded = strSkillNeeded end
+	if Links then tblSkill.Links = istable(Links) and Links or {Links} end
 	return tblSkill
+end
+
+function MakeCapstone(tblSkill, flCooldown, fncActivate, strAbilityDesc)
+	tblSkill.Cost = GM.CapstoneCost
+	tblSkill.Exclusive = "capstone"
+	tblSkill.Cooldown = flCooldown
+	tblSkill.Activate = fncActivate
+	tblSkill.Desc.ability = strAbilityDesc
+end
+
+function IsHostileSkillTarget(ent)
+	if not IsValid(ent) or not ent:IsNPC() or ent:Health() <= 0 or ent.Race == "human" then return false end
+	local tblNPC = NPCTable(ent:GetNWString("npc"))
+	return tblNPC ~= nil and not tblNPC.Invincible
+end
+
+function EntityHealthFraction(ent)
+	local intMax = ent:GetMaxHealth()
+	if not intMax or intMax <= 0 then return 1 end
+	return ent:Health() / intMax
 end
 
 function AddSkillStat(tblSkill, strStat, tblValues)
@@ -69,12 +91,23 @@ function AddSkillStatDesc(tblSkill, strStat, strLabel, tblValues)
 end
 
 function RegisterSkill(tblSkill)
-	if tblSkill.SkillNeeded then
-		local tblNeeded = GM.DataBase.Skills[tblSkill.SkillNeeded]
-		tblSkill.Desc["SkillNeeded"] = tblNeeded and tblNeeded.PrintName or tblSkill.SkillNeeded
-	end
 	Register.Skill(tblSkill)
 end
+
+function GM:GetSkillLinkNames(tblSkill)
+	local tblNames = {}
+	for _, strLink in ipairs(tblSkill.Links or {}) do
+		local tblLink = self.DataBase.Skills[strLink]
+		table.insert(tblNames, tblLink and tblLink.PrintName or strLink)
+	end
+	return tblNames
+end
+
+hook.Add("Initialize", "UD_ResolveSkillLinks", function()
+	for _, tblSkill in pairs(GAMEMODE.DataBase.Skills) do
+		if tblSkill.Links then tblSkill.Desc.SkillNeeded = table.concat(GAMEMODE:GetSkillLinkNames(tblSkill), " or ") end
+	end
+end)
 
 function Player:SetSkill(strSkill, intAmount)
 	local tblSkillTable = SkillTable(strSkill)
@@ -92,6 +125,7 @@ function Player:SetSkill(strSkill, intAmount)
 		timer.Create("UD_RefreshSkillsTab", 0.15, 1, function()
 			if not GAMEMODE.MainMenu then return end
 			if GAMEMODE.MainMenu.SkillsTab then GAMEMODE.MainMenu.SkillsTab:Refresh() end
+			if IsValid(GAMEMODE.SkillTreeWindow) and IsValid(GAMEMODE.SkillTreeWindow.View) then GAMEMODE.SkillTreeWindow.View:Refresh() end
 			if GAMEMODE.MainMenu.CharacterTab then GAMEMODE.MainMenu.CharacterTab:LoadHeader() end
 			if GAMEMODE.MainMenu.InventoryTab then GAMEMODE.MainMenu.InventoryTab:LoadInventory() end
 		end)
@@ -139,12 +173,33 @@ end
 function Player:MeetsSkillPrerequisite(strSkill)
 	local tblSkillTable = SkillTable(strSkill)
 	if not tblSkillTable then return false end
-	if not tblSkillTable.SkillNeeded then return true end
-	return self:GetSkill(tblSkillTable.SkillNeeded) >= (tblSkillTable.SkillNeededRank or 1)
+	if not tblSkillTable.Links or #tblSkillTable.Links == 0 then return true end
+	for _, strLink in ipairs(tblSkillTable.Links) do
+		if self:GetSkill(strLink) > 0 then return true end
+	end
+	return false
+end
+
+function Player:GetExclusiveConflict(strSkill)
+	local tblSkillTable = SkillTable(strSkill)
+	if not tblSkillTable or not tblSkillTable.Exclusive then return nil end
+	for strOwned, intRank in pairs(self.Data and self.Data.Skills or {}) do
+		local tblOwned = SkillTable(strOwned)
+		if strOwned ~= strSkill and intRank > 0 and tblOwned and tblOwned.Exclusive == tblSkillTable.Exclusive then return tblOwned end
+	end
+	return nil
 end
 
 function Player:CanHaveSkill(strSkill)
-	return self:MeetsSkillLevel(strSkill) and self:MeetsSkillPrerequisite(strSkill)
+	return self:MeetsSkillLevel(strSkill) and self:MeetsSkillPrerequisite(strSkill) and not self:GetExclusiveConflict(strSkill)
+end
+
+function Player:GetAbilitySkill()
+	for strSkill, intRank in pairs(self.Data and self.Data.Skills or {}) do
+		local tblSkillTable = SkillTable(strSkill)
+		if intRank > 0 and tblSkillTable and tblSkillTable.Activate then return tblSkillTable end
+	end
+	return nil
 end
 
 function Player:CallSkillHook(strHook, ...)
@@ -235,13 +290,7 @@ if SERVER then
 
 	timer.Create("UD_SkillThink", 1, 0, function()
 		for _, ply in ipairs(player.GetAll()) do
-			if ply.Loaded and ply.Data and ply:Alive() then
-				for strSkill, intRank in pairs(ply.Data.Skills or {}) do
-					local tblSkillTable = SkillTable(strSkill)
-					if tblSkillTable and tblSkillTable.Think and intRank > 0 then tblSkillTable:Think(ply, intRank) end
-				end
-				ply:ThinkBuffs()
-			end
+			if ply.Loaded and ply.Data and ply:Alive() then ply:ThinkBuffs() end
 		end
 	end)
 end

@@ -102,6 +102,11 @@ GM.SearchableProps = {
 GM.SearchLoot = {"money", "wood", "item_canspoilingmeat", "item_orange"}
 
 function GM:UseKeyPressed(ply)
+	if ply.UD_Fishing then
+		ply:FishingUse()
+		return
+	end
+
 	local trace = ply:GetEyeTrace()
 
 	for _, Searchable in ipairs(self.SearchableProps) do
@@ -141,7 +146,10 @@ function GM:UseKeyPressed(ply)
 		end
 	end
 
-	if not UseTarget or not UseTarget:IsValid() then return end
+	if not UseTarget or not UseTarget:IsValid() then
+		ply:TryCastLine()
+		return
+	end
 	ply.UseTarget = UseTarget
 
 	-- TODO: this is pretty awful, should be done with net messages
@@ -156,12 +164,12 @@ function GM:UseKeyPressed(ply)
 
 			UseTarget:Remove()
 		end
-	elseif UseTarget.Shop then
-		GAMEMODE:PlayNPCVoice(UseTarget, "greeting", ply)
-		ply:ConCommand("UD_OpenShopMenu " .. UseTarget.Shop)
 	elseif UseTarget.Quest then
 		GAMEMODE:PlayNPCVoice(UseTarget, "greeting", ply)
 		ply:ConCommand("UD_OpenQuestMenu " .. UseTarget:GetNWString("npc"))
+	elseif UseTarget.Shop then
+		GAMEMODE:PlayNPCVoice(UseTarget, "greeting", ply)
+		ply:ConCommand("UD_OpenShopMenu " .. UseTarget.Shop)
 	elseif UseTarget.Bank then
 		ply:ConCommand("UD_OpenBankMenu " .. UseTarget:EntIndex())
 	elseif UseTarget.Auction then

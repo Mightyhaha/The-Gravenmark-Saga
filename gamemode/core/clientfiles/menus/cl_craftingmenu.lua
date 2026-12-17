@@ -3,12 +3,13 @@ local TradeChoices = {
 	{"Blacksmithing", "master_blacksmithing"},
 	{"Leatherworking", "master_leatherworking"},
 	{"Tailoring", "master_tailoring"},
+	{"Cooking", "master_cooking"},
 }
 
-local GroupChoices = {"All items", "Weapons", "Armor", "Jewelry", "Smelting"}
+local GroupChoices = {"All items", "Weapons", "Armor", "Jewelry", "Smelting", "Cooking"}
 
-local ColorOk = Color(120, 210, 90, 255)
-local ColorBad = Color(235, 90, 70, 255)
+local ColorOk = Theme.InkGreen
+local ColorBad = Theme.InkRed
 
 local function CountOf(strItem)
 	local Data = LocalPlayer().Data
@@ -34,10 +35,11 @@ local function StateSignature(tblRecipe)
 	return table.concat(tblParts, "|")
 end
 
-local function AddLabel(Parent, strText, clrColor)
+local function AddLabel(Parent, strText, clrColor, strFont)
 	local Label = Parent:Add("DLabel")
+	Label:SetFont(strFont or "UD_ThemeSmall")
 	Label:SetText(strText)
-	Label:SetTextColor(clrColor or White)
+	Label:SetTextColor(clrColor or Theme.InkSoft)
 	Label:SetWrap(true)
 	Label:SetAutoStretchVertical(true)
 	Label:Dock(TOP)
@@ -53,35 +55,35 @@ local function BuildDetail(Scroll, strRecipe)
 	local strProduct = next(tblRecipe.Products)
 	local tblItem = ItemTable(strProduct)
 
-	AddLabel(Scroll, tblRecipe.PrintName, Cream)
+	AddLabel(Scroll, tblRecipe.PrintName, Theme.Ink, "UD_ThemeHeader")
 	if tblItem then
-		if tblItem.Desc then AddLabel(Scroll, tblItem.Desc, White) end
-		if tblItem.Level and tblItem.Level > 1 then AddLabel(Scroll, "Item level " .. tblItem.Level, White) end
+		if tblItem.Desc then AddLabel(Scroll, tblItem.Desc, Theme.InkSoft) end
+		if tblItem.Level and tblItem.Level > 1 then AddLabel(Scroll, "Item level " .. tblItem.Level, Theme.InkSoft) end
 		if tblItem.Power then
 			local tblClass = GAMEMODE.WeaponClasses[tblItem.WeaponClass or ""]
-			AddLabel(Scroll, (tblClass and tblClass.PrintName or "Weapon") .. ": damage " .. tblItem.Power .. ", speed " .. tblItem.FireRate, White)
-			if tblItem.Range then AddLabel(Scroll, "Long reach", White) end
-			if tblItem.CritBonus then AddLabel(Scroll, "+" .. math.Round(tblItem.CritBonus * 100) .. "% critical chance", White) end
+			AddLabel(Scroll, (tblClass and tblClass.PrintName or "Weapon") .. ": damage " .. tblItem.Power .. ", speed " .. tblItem.FireRate, Theme.InkSoft)
+			if tblItem.Range then AddLabel(Scroll, "Long reach", Theme.InkSoft) end
+			if tblItem.CritBonus then AddLabel(Scroll, "+" .. math.Round(tblItem.CritBonus * 100) .. "% critical chance", Theme.InkSoft) end
 		end
-		if tblItem.Armor and tblItem.Armor > 0 then AddLabel(Scroll, "Armor: " .. tblItem.Armor, White) end
+		if tblItem.Armor and tblItem.Armor > 0 then AddLabel(Scroll, "Armor: " .. tblItem.Armor, Theme.InkSoft) end
 		for strStat, intAmount in pairs(tblItem.Buffs or {}) do
 			local tblStat = StatTable(strStat)
-			AddLabel(Scroll, "+" .. intAmount .. " " .. (tblStat and tblStat.PrintName or strStat), White)
+			AddLabel(Scroll, "+" .. intAmount .. " " .. (tblStat and tblStat.PrintName or strStat), Theme.InkSoft)
 		end
 		if tblItem.Set then
 			local tblSet = EquipmentSetTable(tblItem.Set)
-			if tblSet then AddLabel(Scroll, "Part of " .. tblSet.PrintName, White) end
+			if tblSet then AddLabel(Scroll, "Part of " .. tblSet.PrintName, Theme.InkSoft) end
 		end
 	end
 
-	AddLabel(Scroll, "Ingredients", Cream)
+	AddLabel(Scroll, "Ingredients", Theme.Ink, "UD_ThemeLabel")
 	for strItem, intAmount in pairs(tblRecipe.Ingredients) do
 		local tblIngredient = ItemTable(strItem)
 		local intHave = CountOf(strItem)
 		AddLabel(Scroll, intHave .. " / " .. intAmount .. "  " .. (tblIngredient and tblIngredient.PrintName or strItem), intHave >= intAmount and ColorOk or ColorBad)
 	end
 
-	AddLabel(Scroll, "Requirements", Cream)
+	AddLabel(Scroll, "Requirements", Theme.Ink, "UD_ThemeLabel")
 	for strMaster, intLevel in pairs(tblRecipe.RequiredMasters) do
 		local tblMaster = MasterTable(strMaster)
 		local intHave = plyLocal:GetMasterLevel(strMaster)
@@ -90,7 +92,7 @@ local function BuildDetail(Scroll, strRecipe)
 	if tblRecipe.Station then
 		AddLabel(Scroll, "Stand near " .. (GAMEMODE.CraftingStationNames[tblRecipe.Station] or tblRecipe.Station), plyLocal:IsNearStation(tblRecipe.Station) and ColorOk or ColorBad)
 	end
-	if tblRecipe.MakeTime then AddLabel(Scroll, "Takes " .. math.Round(tblRecipe.MakeTime, 1) .. " seconds", White) end
+	if tblRecipe.MakeTime then AddLabel(Scroll, "Takes " .. math.Round(tblRecipe.MakeTime, 1) .. " seconds", Theme.InkSoft) end
 end
 
 local function OpenCraftMenu(plyCaller, strCommand, tblArgs)
@@ -99,18 +101,22 @@ local function OpenCraftMenu(plyCaller, strCommand, tblArgs)
 	local Frame = vgui.Create("DFrame")
 	Frame:SetSize(820, 500)
 	Frame:SetTitle("Crafting")
+	if IsValid(Frame.lblTitle) then Frame.lblTitle:SetFont("UD_ThemeTitle") end
+	if IsValid(Frame.btnMaxim) then Frame.btnMaxim:SetVisible(false) end
+	if IsValid(Frame.btnMinim) then Frame.btnMinim:SetVisible(false) end
 	Frame:Center()
 	Frame:MakePopup()
 	Frame.Paint = function(self, intWide, intTall)
-		draw.RoundedBox(4, 0, 0, intWide, intTall, DrakGray)
-		draw.RoundedBox(4, 0, 0, intWide, 24, Mooca)
+		Theme.DrawFrame(intWide, intTall)
 	end
+	Theme.PlaySound("page")
 	GAMEMODE.CraftMenu = Frame
 
 	local intTrade, strGroup, boolOnlyMakeable = 1, "All items", false
 	if tblArgs and tblArgs[1] == "smithing" then intTrade = 2 end
 	if tblArgs and tblArgs[1] == "leatherwork" then intTrade = 3 end
 	if tblArgs and tblArgs[1] == "tailoring" then intTrade = 4 end
+	if tblArgs and tblArgs[1] == "cooking" then intTrade = 5 end
 
 	local Top = vgui.Create("DPanel", Frame)
 	Top:Dock(TOP)
@@ -136,7 +142,6 @@ local function OpenCraftMenu(plyCaller, strCommand, tblArgs)
 	MakeableBox:Dock(LEFT)
 	MakeableBox:SetWide(200)
 	MakeableBox:SetText("Only what I can make now")
-	MakeableBox:SetTextColor(White)
 	MakeableBox:SetValue(false)
 
 	local Bottom = vgui.Create("DPanel", Frame)
@@ -149,11 +154,14 @@ local function OpenCraftMenu(plyCaller, strCommand, tblArgs)
 	CraftButton:Dock(RIGHT)
 	CraftButton:SetWide(180)
 	CraftButton:SetText("Craft")
+	CraftButton:SetFont("UD_ThemeButton")
 	CraftButton:SetEnabled(false)
 
 	local Hint = vgui.Create("DLabel", Bottom)
 	Hint:Dock(FILL)
-	Hint:SetTextColor(White)
+	Hint:SetTextColor(Theme.InkSoft)
+	Hint:SetFont("UD_ThemeSmall")
+	Hint:SetWrap(true)
 	Hint:SetText("Pick a recipe. New recipes come from scrolls: enemies drop them, and scribes sell the basics. Metal comes from mining and smelting, cloth from enemies, leather rarely.")
 
 	local List = vgui.Create("DListView", Frame)
@@ -172,7 +180,7 @@ local function OpenCraftMenu(plyCaller, strCommand, tblArgs)
 	Scroll:Dock(FILL)
 	Scroll:DockMargin(6, 0, 0, 0)
 	Scroll.Paint = function(self, intWide, intTall)
-		draw.RoundedBox(4, 0, 0, intWide, intTall, Color(30, 29, 27, 255))
+		Theme.DrawParchment(0, 0, intWide, intTall, "inset")
 	end
 
 	local strSelected, strSignature = nil, nil
@@ -218,7 +226,10 @@ local function OpenCraftMenu(plyCaller, strCommand, tblArgs)
 		Rebuild()
 	end
 	CraftButton.DoClick = function()
-		if strSelected then RunConsoleCommand("UD_CraftRecipe", strSelected) end
+		if strSelected then
+			Theme.PlaySound("tap")
+			RunConsoleCommand("UD_CraftRecipe", strSelected)
+		end
 	end
 
 	Top.Think = function()

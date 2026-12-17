@@ -48,7 +48,7 @@ function PANEL:Init()
 		self.PageLabel:SetText("Page " .. math.Clamp((LocalPlayer():GetNWInt("AuctionPage") + 1) + 1, 1, 100))
 		RunConsoleCommand("UD_SetAuctionPage", math.Clamp(LocalPlayer():GetNWInt("AuctionPage") + 1, 0, 100))
 	end
-	self.PageLabel = CreateGenericLabel(self.PagesPanel, "UiBold", "Page " .. (LocalPlayer():GetNWInt("AuctionPage") + 1), clrDrakGray)
+	self.PageLabel = CreateGenericLabel(self.PagesPanel, "UiBold", "Page " .. (LocalPlayer():GetNWInt("AuctionPage") + 1), Theme.Ink)
 
 	self:LoadAuctions()
 end

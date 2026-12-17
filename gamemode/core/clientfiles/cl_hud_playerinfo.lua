@@ -3,14 +3,17 @@ local adminIcon = Material("gui/admin")
 
 local MaxDist = 200^2
 
+local ColorTitle = Color(235, 200, 110)
+
 local function DrawPlayerInfo()
-	local ply = LocalPlayer()
-	local PlyPos = ply:GetPos()
+	local LocalPly = LocalPlayer()
+	if not IsValid(LocalPly) then return end
+	local PlyPos = LocalPly:GetPos()
 
 	for _, ply in ipairs(player.GetAll()) do
 		local pos = ply:GetPos()
 
-		if ply ~= ply and pos:DistToSqr(PlyPos) < MaxDist then
+		if ply ~= LocalPly and pos:DistToSqr(PlyPos) < MaxDist then
 			local eye_attch = ply:LookupAttachment("eyes")
 			if eye_attch and eye_attch >= 0 then
 				local eyes = ply:GetAttachment(eye_attch)
@@ -27,6 +30,11 @@ local function DrawPlayerInfo()
 				surface.SetDrawColor(255, 255, 255, 255)
 				surface.SetMaterial(Icon)
 				surface.DrawTexturedRect(PlayerPos.x + (wide / 2) + 5 - 8, PlayerPos.y - 8, 16, 16)
+
+				local strTitle = ply.GetTitleText and ply:GetTitleText() or ""
+				if strTitle ~= "" then
+					draw.SimpleTextOutlined("<" .. strTitle .. ">", "UiBold", PlayerPos.x - 8, PlayerPos.y + 13, ColorTitle, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, DrakGray)
+				end
 			end
 		end
 	end

@@ -65,6 +65,7 @@ GM.SlotUnlockLevel = {
 	slot_neck = 30,
 	slot_ring_1 = 15,
 	slot_ring_2 = 15,
+	slot_tool = 1,
 }
 
 GM.ArmorSlotShare = {
@@ -191,6 +192,7 @@ GM.QuestRewards = {
 	starter = {Exp = 0.5, Money = 0.5},
 	main = {Exp = 0.9, Money = 0.6},
 	side = {Exp = 0.4, Money = 0.4},
+	trade = {Exp = 0.2, Money = 0.4},
 }
 
 GM.KillExp = {

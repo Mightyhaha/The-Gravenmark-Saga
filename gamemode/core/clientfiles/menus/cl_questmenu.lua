@@ -22,6 +22,10 @@ function PANEL:Init()
 	self:PerformLayout()
 end
 
+local function ObjectiveLabel(Text)
+	return CreateGenericLabel(nil, "UD_ThemeLabel", Text, string.EndsWith(Text, "(Done)") and Theme.InkGreen or Theme.InkSoft)
+end
+
 local function TurnInName(QuestTable)
 	local NPCTable = QuestTable.TurnInNPC and NPCTable(QuestTable.TurnInNPC)
 	return NPCTable and NPCTable.PrintName or QuestTable.TurnInNPC
@@ -37,7 +41,7 @@ function PANEL:LoadQuests(Quests, NPCName)
 		if not QuestTable.QuestNeeded or (QuestTable.QuestNeeded and LocalPlayer():HasCompletedQuest(QuestTable.QuestNeeded)) then
 			local questbutton = vgui.Create("FListItem")
 			questbutton:SetHeaderSize(20)
-			questbutton:SetFont("UiBold")
+			questbutton:SetFont("UD_ThemeLabel")
 			questbutton:SetNameText(QuestTable.PrintName)
 			questbutton:SetDescText("Level " .. QuestTable.Level .. "+")
 			questbutton.DoClick = function() self:SellectQuest(quest) end
@@ -75,10 +79,10 @@ function PANEL:SellectQuest(Quest)
 	local quest = QuestTable(Quest)
 	local PlayerQuestTable = LocalPlayer():GetQuest(Quest) or {}
 	if not quest or not PlayerQuestTable then return end
-	self.QuestDescription:AddItem(CreateGenericLabel(nil, "MenuLarge", quest.PrintName, White))
-	self.QuestDescription:AddItem(CreateGenericLabel(nil, nil, quest.Story, White))
+	self.QuestDescription:AddItem(CreateGenericLabel(nil, "UD_ThemeHeader", quest.PrintName, Theme.Ink))
+	self.QuestDescription:AddItem(CreateGenericLabel(nil, "UD_ThemeBody", quest.Story, Theme.Ink))
 	if PlayerQuestTable.Done and quest.TurnInStory then
-		self.QuestDescription:AddItem(CreateGenericLabel(nil, nil, quest.TurnInStory, White))
+		self.QuestDescription:AddItem(CreateGenericLabel(nil, "UD_ThemeBody", quest.TurnInStory, Theme.Ink))
 	end
 	for NPC, Amount in pairs(quest.Kill or {}) do
 		local NPCTable = NPCTable(NPC)
@@ -86,23 +90,27 @@ function PANEL:SellectQuest(Quest)
 		local KillsGot = KillTable[NPC] or 0
 		local Text = "Kill " .. math.Clamp(KillsGot, 0, Amount) .. "/" .. Amount .. " " .. NPCTable.PrintName
 		if PlayerQuestTable.Done or KillsGot >= Amount then Text = Text .. " (Done)" end
-		self.QuestDescription:AddItem(CreateGenericLabel(nil, nil, Text, White))
+		self.QuestDescription:AddItem(ObjectiveLabel(Text))
 	end
 	for Item, Amount in pairs(quest.ObtainItems or {}) do
 		local ItemTable = ItemTable(Item)
 		local ItemsGot = LocalPlayer():GetItem(Item) or 0
 		local Text = "Get " .. math.Clamp(ItemsGot, 0, Amount) .. "/" .. Amount .. " " .. ItemTable.PrintName
 		if PlayerQuestTable.Done or ItemsGot >= Amount then Text = Text .. " (Done)" end
-		self.QuestDescription:AddItem(CreateGenericLabel(nil, nil, Text, White))
+		self.QuestDescription:AddItem(ObjectiveLabel(Text))
 	end
 	if quest.TurnInNPC then
 		local Text = "Speak to " .. TurnInName(quest)
 		if PlayerQuestTable.Done then Text = Text .. " (Done)" end
-		self.QuestDescription:AddItem(CreateGenericLabel(nil, nil, Text, White))
+		self.QuestDescription:AddItem(ObjectiveLabel(Text))
 	end
-	self.QuestDescription:AddItem(CreateGenericLabel(nil, nil, "Rewards:", White))
+	self.QuestDescription:AddItem(CreateGenericLabel(nil, "UD_ThemeLabel", "Rewards:", Theme.Ink))
 	if (quest.GainedExp or 0) > 0 then
-		self.QuestDescription:AddItem(CreateGenericLabel(nil, nil, quest.GainedExp .. " Exp", White))
+		self.QuestDescription:AddItem(CreateGenericLabel(nil, nil, quest.GainedExp .. " Exp", Theme.InkSoft))
+	end
+	for Master, Amount in SortedPairs(quest.GainedMasters or {}) do
+		local MasterTable = MasterTable(Master)
+		self.QuestDescription:AddItem(CreateGenericLabel(nil, nil, Amount .. " " .. (MasterTable and MasterTable.PrintName or Master) .. " exp", Theme.InkSoft))
 	end
 	local ItemReward = nil
 	for Item, Amount in pairs(quest.GainedItems or {}) do
@@ -123,12 +131,26 @@ function PANEL:SellectQuest(Quest)
 	self.QuestDescription:InvalidateLayout()
 end
 
+function PANEL:AddShopButton(strShop)
+	self.ShopButton = CreateGenericButton(self.Frame, "Browse wares")
+	self.ShopButton.DoClick = function()
+		self.Frame:Close()
+		RunConsoleCommand("UD_OpenShopMenu", strShop)
+	end
+	self:InvalidateLayout(true)
+end
+
 function PANEL:PerformLayout()
 	self.Frame:SetPos(self:GetPos())
 	self.Frame:SetSize(self:GetSize())
 
+	local intButton = IsValid(self.ShopButton) and 28 or 0
 	self.QuestList:SetPos(5, 25)
-	self.QuestList:SetSize(self.Frame:GetWide() * 0.4, self.Frame:GetTall() - 30)
+	self.QuestList:SetSize(self.Frame:GetWide() * 0.4, self.Frame:GetTall() - 30 - intButton)
+	if IsValid(self.ShopButton) then
+		self.ShopButton:SetPos(5, self.Frame:GetTall() - 27)
+		self.ShopButton:SetSize(self.QuestList:GetWide(), 22)
+	end
 	self.QuestDescription:SetPos(self.QuestList:GetWide() + 10, 25)
 	self.QuestDescription:SetSize(self.Frame:GetWide() - self.QuestList:GetWide() - 15, self.Frame:GetTall() - 30)
 end
@@ -149,4 +171,6 @@ concommand.Add("UD_OpenQuestMenu", function(ply, command, args)
 	GAMEMODE.QuestMenu:SetSize(525, 320)
 	GAMEMODE.QuestMenu:Center()
 	GAMEMODE.QuestMenu:LoadQuests(Quests, args[1])
+	if npctab.Shop then GAMEMODE.QuestMenu:AddShopButton(npctab.Shop) end
+	Theme.PlaySound("page")
 end)

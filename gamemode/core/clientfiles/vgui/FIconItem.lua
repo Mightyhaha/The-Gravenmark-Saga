@@ -20,7 +20,7 @@ PANEL.OnHover = function() end
 function PANEL:Init()
 	GAMEMODE:AddHoverObject(self)
 	self.OnHover = function()
-		surface.PlaySound("UI/buttonrollover.wav")
+		Theme.PlaySound("hover")
 	end
 end
 
@@ -59,21 +59,29 @@ function PANEL:OnMouseReleased(mousecode)
 end
 
 function PANEL:Paint(w, h)
+	local boolHUD = self.FromHotBar
 	local DrawTexture = self.Icon or GradiantDown
-	surface.SetDrawColor(0, 0, 0, 50)
-	if DrawTexture == self.Icon then
-		surface.SetDrawColor(self.Color or Color(255, 255, 255, 255))
+	if not boolHUD then Theme.DrawSlot(w, h) end
+	if boolHUD or DrawTexture == self.Icon then
+		surface.SetDrawColor(0, 0, 0, 50)
+		if DrawTexture == self.Icon then
+			surface.SetDrawColor(self.Color or Color(255, 255, 255, 255))
+		end
+		surface.SetMaterial(DrawTexture)
+		surface.DrawTexturedRect(0, 0, w, h)
 	end
-	surface.SetMaterial(DrawTexture)
-	surface.DrawTexturedRect(0, 0, w, h)
 	if DrawTexture == self.Icon then
 		surface.SetDrawColor(255, 255, 255, 70)
 		surface.SetMaterial(GlossIcon)
 		surface.DrawTexturedRect(0, 0, w, h)
 	end
-	surface.SetDrawColor(255, 255, 255, 255)
-	surface.SetMaterial(BorderIcon)
-	surface.DrawTexturedRect(0, 0, w, h)
+	if boolHUD then
+		surface.SetDrawColor(255, 255, 255, 255)
+		surface.SetMaterial(BorderIcon)
+		surface.DrawTexturedRect(0, 0, w, h)
+	else
+		Theme.DrawSlotBorder(w, h)
+	end
 	if self.RarityColor then
 		surface.SetDrawColor(self.RarityColor)
 		surface.DrawOutlinedRect(1, 1, w - 2, h - 2)
@@ -113,7 +121,11 @@ do -- spawnicon hover effect
 
 	function PANEL:PaintOver(w, h)
 		if self.OverlayFade > 0 then
-			boxHover(0, 0, w, h, Color(255, 255, 255, self.OverlayFade))
+			if self.FromHotBar then
+				boxHover(0, 0, w, h, Color(255, 255, 255, self.OverlayFade))
+			else
+				boxHover(0, 0, w, h, Color(Theme.GoldBright.r, Theme.GoldBright.g, Theme.GoldBright.b, self.OverlayFade))
+			end
 		end
 	end
 end
@@ -245,6 +257,9 @@ function PANEL:SetItem(ItemTable, Amount, UseCommand, Cost)
 		local StatTable = StatTable(Stat)
 		Tooltip = Format("%s\n+%s %s", Tooltip, Amount, StatTable.PrintName)
 	end
+
+	local strCompare = GAMEMODE.GetComparisonText and GAMEMODE:GetComparisonText(ItemTable)
+	if strCompare then Tooltip = Tooltip .. "\n\n" .. strCompare end
 
 	if UseCommand == "buy" and Cost > 0 then Tooltip = Format("%s\n\nBuy for %s denars", Tooltip, Cost) end
 	if UseCommand == "sell" and Cost > 0 then Tooltip = Format("%s\n\nSell for %s denars", Tooltip, Cost) end

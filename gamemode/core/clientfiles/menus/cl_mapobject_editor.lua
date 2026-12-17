@@ -5,6 +5,7 @@ Editor.Models = {
 	"station:forge",
 	"station:tailoring",
 	"station:leatherwork",
+	"station:hearth",
 	"models/props/furnitures/humans/chests/poor_chest_01.mdl",
 	"models/props/furnitures/humans/chests/big_chest_metal01_dirty.mdl",
 	"models/props/furnitures/humans/chests/big_chest_metal_cov01.mdl",
@@ -71,7 +72,8 @@ local ColorPlayerSpawn = Color(120, 170, 255, 220)
 local ColorOutline = Color(0, 0, 0, 255)
 local ColorRoute = Color(255, 140, 60, 230)
 local ColorRoamer = Color(190, 120, 255, 230)
-local ModeNouns = {npc = "spawn point", prop = "prop", player = "player spawn", ore = "ore vein", route = "patrol route"}
+local ColorZone = Color(120, 230, 200, 220)
+local ModeNouns = {npc = "spawn point", prop = "prop", player = "player spawn", ore = "ore vein", route = "patrol route", zone = "zone"}
 local WhenNames = {[0] = "Always", [1] = "Only at night", [2] = "Only by day"}
 local RouteModes = {{"loop", "Loop: after the last node, walk back to the first"}, {"pingpong", "Back and forth: walk to the end, then turn around"}}
 local ColorNode = Color(255, 255, 255, 255)
@@ -82,7 +84,7 @@ Editor.SelectedKey = nil
 Editor.Edit = nil
 Editor.Moving = false
 Editor.Dirty = false
-Editor.Settings = {NPC = nil, Level = 5, SpawnTime = 30, Radius = 0, Count = 1, Yaw = 0, Model = Editor.Models[1], Ore = "bogiron", OreRespawn = 180, OreModel = nil, Route = 0, When = 0, RouteName = "", Roamer = false, RouteLevel = 30}
+Editor.Settings = {NPC = nil, Level = 5, SpawnTime = 30, Radius = 0, Count = 1, Yaw = 0, Model = Editor.Models[1], Ore = "bogiron", OreRespawn = 180, OreModel = nil, Route = 0, When = 0, RouteName = "", Roamer = false, RouteLevel = 30, ZoneName = "", ZoneRadius = 1500, ZoneMin = 0, ZoneMax = 0}
 
 local Rebuild
 
@@ -91,6 +93,7 @@ local function ObjectList()
 	if Editor.Mode == "player" then return GAMEMODE.MapEntities.PlayerSpawns end
 	if Editor.Mode == "ore" then return GAMEMODE.MapEntities.OreVeins end
 	if Editor.Mode == "route" then return GAMEMODE.MapEntities.PatrolRoutes end
+	if Editor.Mode == "zone" then return GAMEMODE.MapEntities.Zones end
 	return GAMEMODE.MapEntities.WorldProps
 end
 
@@ -124,7 +127,7 @@ local function StatusText()
 	else
 		Status = "Left-click the ground to place a " .. Noun .. ", or click a marker to edit it."
 	end
-	local Counts = #GAMEMODE.MapEntities.NPCSpawnPoints .. " NPC spawns, " .. #GAMEMODE.MapEntities.WorldProps .. " props, " .. #GAMEMODE.MapEntities.PlayerSpawns .. " player spawns, " .. #GAMEMODE.MapEntities.OreVeins .. " ore veins, " .. #GAMEMODE.MapEntities.PatrolRoutes .. " routes"
+	local Counts = #GAMEMODE.MapEntities.NPCSpawnPoints .. " NPC spawns, " .. #GAMEMODE.MapEntities.WorldProps .. " props, " .. #GAMEMODE.MapEntities.PlayerSpawns .. " player spawns, " .. #GAMEMODE.MapEntities.OreVeins .. " ore veins, " .. #GAMEMODE.MapEntities.PatrolRoutes .. " routes, " .. #GAMEMODE.MapEntities.Zones .. " zones"
 	if Editor.Dirty then Counts = Counts .. "  -  unsaved changes" end
 	local Mouse = Editor.CursorEnabled and "Mouse: ON (press C to look around)" or "Mouse: OFF (press C to use this window)"
 	return Status .. "\n" .. Counts .. "\n" .. Mouse
@@ -209,6 +212,8 @@ local function Select(Key)
 		Editor.Edit = {Yaw = Yaw}
 	elseif Editor.Mode == "ore" then
 		Editor.Edit = {Ore = Object.Ore, OreRespawn = Object.SpawnTime or 180, OreModel = Object.Model, Yaw = Yaw}
+	elseif Editor.Mode == "zone" then
+		Editor.Edit = {ZoneName = Object.Name or "", ZoneRadius = Object.Radius or 1500, ZoneMin = Object.MinLevel or 0, ZoneMax = Object.MaxLevel or 0}
 	else
 		Editor.Edit = {Model = Object.Model, Yaw = Yaw}
 	end
@@ -441,6 +446,51 @@ local function BuildOreControls(Body, Values)
 	end
 end
 
+local function ZoneArgs(Values)
+	local strName = string.Trim(string.gsub(Values.ZoneName or "", '"', ""))
+	return Values.ZoneRadius or 1500, Values.ZoneMin or 0, Values.ZoneMax or 0, strName == "" and "_" or strName
+end
+
+local function BuildZoneControls(Body, Values)
+	AddLabel(Body, "A zone is a named circle. Its name fades in on screen when a player walks into it, and it is drawn on the world map (M). Zones may overlap: the smallest one containing the player wins, so a camp can sit inside a bigger forest. Height is ignored.")
+	AddLabel(Body, "Name")
+	local NameEntry = vgui.Create("DTextEntry", Body)
+	NameEntry:Dock(TOP)
+	NameEntry:DockMargin(0, 0, 0, 4)
+	NameEntry:SetValue(Values.ZoneName or "")
+	NameEntry.OnChange = function(Entry) Values.ZoneName = Entry:GetValue() end
+	AddSlider(Body, "Radius", 64, 16384, Values.ZoneRadius, function(Value) Values.ZoneRadius = Value end)
+	AddSlider(Body, "Lowest level (0: none)", 0, GAMEMODE.MaxLevel, Values.ZoneMin, function(Value) Values.ZoneMin = Value end)
+	AddSlider(Body, "Highest level (0: none)", 0, GAMEMODE.MaxLevel, Values.ZoneMax, function(Value) Values.ZoneMax = Value end)
+
+	if Editor.SelectedKey then
+		local Key = Editor.SelectedKey
+		AddButton(Body, "Apply changes", function()
+			SendCommand("UD_Dev_EditMap_UpdateZone", Key, ZoneArgs(Values))
+			UpdateStatus()
+		end)
+		AddButton(Body, "Move the centre to a new spot", function()
+			Editor.Moving = true
+			UpdateStatus()
+		end)
+		AddButton(Body, "Remove", function()
+			SendCommand("UD_Dev_EditMap_RemoveZone", Key)
+			Deselect()
+		end)
+		AddButton(Body, "Deselect", Deselect)
+	else
+		AddButton(Body, "Add zone", function()
+			if not Editor.Pending then return end
+			local x, y, z = PositionArgs(Editor.Pending.Position)
+			SendCommand("UD_Dev_EditMap_AddZone", x, y, z, ZoneArgs(Values))
+			Editor.Pending = nil
+			Rebuild()
+		end)
+		AddButton(Body, "Cancel", Cancel)
+	end
+	AddLabel(Body, "Click near a zone's centre marker to select it. After placing zones, run UD_Dev_RenderWorldMap (in daylight) to draw the world map's picture.")
+end
+
 local function RouteClosed(Route)
 	return (Route.Mode or "loop") == "loop" and #(Route.Points or {}) > 2
 end
@@ -555,6 +605,8 @@ Rebuild = function()
 		BuildOreControls(Body, CurrentValues())
 	elseif Editor.Mode == "route" then
 		BuildRouteControls(Body, CurrentValues())
+	elseif Editor.Mode == "zone" then
+		BuildZoneControls(Body, CurrentValues())
 	else
 		BuildPropControls(Body, CurrentValues())
 	end
@@ -635,7 +687,7 @@ local function HandleWorldClick(Trace)
 	end
 	if Editor.Moving and Editor.SelectedKey then
 		local x, y, z = PositionArgs(Trace.HitPos)
-		local MoveCommands = {npc = "UD_Dev_EditMap_MoveSpawnPoint", prop = "UD_Dev_EditMap_MoveWorldProp", player = "UD_Dev_EditMap_MovePlayerSpawn", ore = "UD_Dev_EditMap_MoveOreVein"}
+		local MoveCommands = {npc = "UD_Dev_EditMap_MoveSpawnPoint", prop = "UD_Dev_EditMap_MoveWorldProp", player = "UD_Dev_EditMap_MovePlayerSpawn", ore = "UD_Dev_EditMap_MoveOreVein", zone = "UD_Dev_EditMap_MoveZone"}
 		SendCommand(MoveCommands[Editor.Mode], Editor.SelectedKey, x, y, z)
 		Editor.Moving = false
 		UpdateStatus()
@@ -648,6 +700,8 @@ local function HandleWorldClick(Trace)
 		Key = FindSpawnPointAt(Trace.HitPos, GAMEMODE.MapEntities.PlayerSpawns)
 	elseif Editor.Mode == "ore" then
 		Key = FindSpawnPointAt(Trace.HitPos, GAMEMODE.MapEntities.OreVeins)
+	elseif Editor.Mode == "zone" then
+		Key = FindSpawnPointAt(Trace.HitPos, GAMEMODE.MapEntities.Zones)
 	else
 		Key = FindWorldPropAt(Trace)
 	end
@@ -706,6 +760,7 @@ function Editor.Open()
 	ModeBox:AddChoice("Player spawns", "player", Editor.Mode == "player")
 	ModeBox:AddChoice("Ore veins", "ore", Editor.Mode == "ore")
 	ModeBox:AddChoice("Patrol routes", "route", Editor.Mode == "route")
+	ModeBox:AddChoice("Zones", "zone", Editor.Mode == "zone")
 	ModeBox.OnSelect = function(_, _, _, Data)
 		Editor.Mode = Data
 		Editor.Pending = nil
@@ -902,6 +957,19 @@ hook.Add("PostDrawTranslucentRenderables", "UD_MapEditorMarkers", function(Drawi
 			end
 		end
 		if Editor.Pending then DrawSpawnMarker(Editor.Pending.Position, {Yaw = Editor.Settings.Yaw}, ColorPending) end
+	elseif Editor.Mode == "zone" then
+		for Key, Zone in ipairs(GAMEMODE.MapEntities.Zones) do
+			local boolSelected = Key == Editor.SelectedKey
+			local Col = boolSelected and (Editor.Moving and ColorMoving or ColorSelected) or ColorZone
+			local Center = Zone.Position + Vector(0, 0, 8)
+			DrawCircle(Center, MarkerRadius, Col)
+			DrawCircle(Center, boolSelected and (Editor.Edit and Editor.Edit.ZoneRadius or Zone.Radius) or Zone.Radius, Col)
+		end
+		if Editor.Pending then
+			local Center = Editor.Pending.Position + Vector(0, 0, 8)
+			DrawCircle(Center, MarkerRadius, ColorPending)
+			DrawCircle(Center, Editor.Settings.ZoneRadius or 1500, ColorPending)
+		end
 	elseif Editor.Mode == "ore" then
 		for Key, Vein in ipairs(GAMEMODE.MapEntities.OreVeins) do
 			if Key == Editor.SelectedKey then
@@ -931,8 +999,8 @@ end)
 hook.Add("HUDPaint", "UD_MapEditorLabels", function()
 	if not IsValid(Editor.Frame) then return end
 	local ViewPosition = EyePos()
-	local function DrawLabel(Position, Text, Col)
-		if Position:DistToSqr(ViewPosition) > 3000 ^ 2 then return end
+	local function DrawLabel(Position, Text, Col, flMaxDistance)
+		if Position:DistToSqr(ViewPosition) > (flMaxDistance or 3000) ^ 2 then return end
 		local Screen = (Position + Vector(0, 0, 24)):ToScreen()
 		if not Screen.visible then return end
 		draw.SimpleTextOutlined(Text, "UiBold", Screen.x, Screen.y, Col, 1, 1, 1, ColorOutline)
@@ -979,6 +1047,12 @@ hook.Add("HUDPaint", "UD_MapEditorLabels", function()
 			DrawLabel(Vein.Position, Text, Key == Editor.SelectedKey and ColorSelected or OreColor(Vein.Ore))
 		end
 		if Editor.Pending then DrawLabel(Editor.Pending.Position, "New ore vein", ColorPending) end
+	elseif Editor.Mode == "zone" then
+		for Key, Zone in ipairs(GAMEMODE.MapEntities.Zones) do
+			local strLevels = GAMEMODE:GetZoneLevelText(Zone)
+			DrawLabel(Zone.Position, "#" .. Key .. "  " .. Zone.Name .. (strLevels and ("  (" .. strLevels .. ")") or "") .. "  radius " .. Zone.Radius, Key == Editor.SelectedKey and ColorSelected or ColorZone, 20000)
+		end
+		if Editor.Pending then DrawLabel(Editor.Pending.Position, "New zone", ColorPending) end
 	else
 		for Key, Prop in ipairs(GAMEMODE.MapEntities.WorldProps) do
 			DrawLabel(Prop.Position, "#" .. Key .. "  " .. string.GetFileFromFilename(Prop.Model or ""), Key == Editor.SelectedKey and ColorSelected or White)

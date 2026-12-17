@@ -440,6 +440,24 @@ Ore veins are placed with the map editor's **Ore veins** mode (`sh_items_ores.lu
 
 Smelting is a Blacksmithing recipe at an anvil or forge (`sh_recipes_smelting.lua`): 2 ore make 1 ingot, or 10 ore make 5 in one go. The Smelting filter in the crafting window lists them. Each vein uses one of the stone models in `GM.OreVeinModels` (the rp_bremergard_forest stones first, then two HL2 granite rocks), tinted per ore, with the bottom 30% sunk into the ground where you click (`GM.OreVeinSink`).
 
+### Fishing and cooking
+
+Look at water (the lake in the middle of the map, Bremer Mere) and press E to cast. When the line jerks and "Strike! Press E" appears, press E within about a second and a half, or the fish steals your bait. A strike is not a sure catch: with no pole, about two thirds of fish get away (32% to land). A fishing pole in the new Tool slot raises the landing chance and makes bites come sooner, and Luck helps a little (the chance is capped at 90%). Moving away, taking damage or changing your weapon or tool ends the cast. Press E early to reel in.
+
+Fishing is a trade like Mining. Higher Fishing tiers can catch better fish: Mud Perch at tier 1, up to the Wallshadow Eel at tier 14. The Pale Moonfin only bites at night. You can also pull up junk, a Sunken Strongbox (use it for denars and sometimes a gem) and, rarely, gear (about 1%) or the Drowned Lord's Rod. When Fishing is ready for its next tier, raise it in the Character tab. All trades together can now have 90 tiers.
+
+| Pole | Level | Landing chance | Bites sooner | Where |
+| --- | --- | --- | --- | --- |
+| Hazel Pole | 1 | +10% | 5% | Osgar's shop, or his first quest |
+| Willow Rod | 10 | +18% | 10% | Osgar's shop |
+| Ashwood Rod | 20 | +26% | 15% | Osgar's shop |
+| Yew Angler's Rod | 30 | +34% | 20% | Osgar's last quest |
+| Drowned Lord's Rod | 35 | +44% | 30% | Rare catch at Fishing tier 6 or higher, also +3 Luck |
+
+Cook fish at a cooking hearth or an old stove, under the new Cooking trade. Dishes heal and give a food buff for 15 to 30 minutes: more max health, more damage, less damage taken, more experience, or a better chance to land fish. Cooking can fail at low tiers and leaves you a Charred Fish. Osgar Reed (`quest_fisher`, "Fisherman of Bremer Mere"), the fisherman by the lake, sells poles and bait-shop food and gives eight small quests. They give little character experience (about a fifth of a level each), Fishing or Cooking experience, two extra recipe cards and the Yew Angler's Rod. The Wayfarer skill Patient Angler also helps with bites and landing.
+
+To set it up, place Osgar Reed (`quest_fisher`) by the lake with the map editor, and place the "Cooking hearth" prop (`station:hearth`) near him. Stove props already on the map work as cooking stations too. The new items use placeholder icons until you run `UD_Dev_RenderIcons` and copy the results into `content/materials/icons/gen/`. Fishing settings are in `sh_fishing.lua`, items and dishes in `sh_items_zy_fishing.lua`, and recipes in `sh_recipes_cooking.lua`.
+
 ### Armor builder
 
 `UD_Dev_EditPaperDoll` opens the armor builder (single player). It shows a live preview on your character:
@@ -487,6 +505,32 @@ There are four voices, from "Voice acting sketch [Open Dungeons]" (see Credits):
 
 The lines are in `content/sound/gravenmark/voice/<voice>/<line>_<n>.ogg`, where `<line>` is `greeting`, `objectivenew`, `objectivemet`, `objectivefailed`, `victory`, `defeat`, `enemydefeated`, `allydefeated` or `underattack`. Only the first three are used so far. The pack's dungeon-management lines about creatures were left out.
 
+### Menus and UI sounds
+
+Every menu uses a parchment and dark wood look (`cl_theme.lua`). Windows are parchment sheets in a wooden frame with gold trim. Lists are a slightly darker, inset parchment. Buttons, inactive tabs, dropdowns and scroll bars are wood with gold edges. Text is dark brown ink, with Palatino Linotype for titles and Georgia for quest and book text. The look is a Derma skin called "Gravenmark", set for the whole gamemode with `GM:ForceDermaSkin`, so plain Derma controls, right-click menus and tooltips match too. The HUD and the hotbar keep their old look.
+
+Colours and drawing helpers are in the `Theme` table:
+
+- Colours such as `Theme.Ink` and `Theme.Parchment`.
+- `Theme.DrawFrame`, `Theme.DrawButton` and `Theme.DrawBar`.
+- `Theme.DrawParchment(x, y, w, h, style)`, where style is `"sheet"`, `"inset"` or `"row"`.
+- `Theme.Query`, a themed yes/no box.
+
+The textures are in `content/materials/gravenmark/ui/`. `parchment.png` and `wood.png` both tile, and `edge_v.png` and `edge_h.png` darken the edges. If a texture is missing, the menus use plain colours instead.
+
+The old beeps are gone. Menus play paper and quill sounds through `Theme.PlaySound(kind)`:
+
+| Sound | When |
+| --- | --- |
+| `page` | Opening the main menu, a quest giver, a shop, the bank, a book, crafting or the large skill tree, and switching tabs |
+| `quill` | Accepting a quest or learning a skill |
+| `seal` | Handing in a quest (a quill stroke and a wax seal) |
+| `tap` | Clicking a button |
+| `hover` | Moving the mouse over an item (very quiet) |
+| `knock` | Clicking a skill you can't learn yet |
+
+The files are in `content/sound/gravenmark/ui/`: `page_1.wav` to `page_3.wav`, `quill_1.wav` to `quill_3.wav`, `seal_1.wav`, `tap_1.wav`, `tap_2.wav`, `hover_1.wav`, `hover_2.wav` and `knock_1.wav`. They were generated by a script, not recorded, so treat them as placeholders. To use real recordings, replace a file with a 16-bit, 44.1 kHz WAV of the same name, or change the file lists in `Theme.Sounds`. A missing file is skipped without a sound.
+
 ### Item icons
 
 `UD_Dev_RenderIcons` (single player) renders inventory icons from the items' own models (`cl_icon_renderer.lua`). Each item is drawn off-screen at 128 x 128 on a parchment background with fixed studio lighting, framed automatically to fill the icon, and saved to `data/gravenmark_icons/<item>.png`. The new icon shows in your inventory straight away.
@@ -520,9 +564,39 @@ Characters can reach level 150. Each level needs more experience than the last (
 
 A kill gives the enemy's max health x its level / your level / 12 (`GM.KillExp` in `sh_combat.lua`). The level ratio is held between 0.25 and 1.5, so enemies far above you don't give runaway experience and grey enemies still give a little.
 
-You get one skill point per level and a bonus point every 10 levels (165 at level 150). The Skills tab in the main menu shows five branches: The Sword-Arm (melee), The Fletcher's Eye (ranged), The Bulwark (defense), The Wayfarer (food, rest, carrying, coin) and The Banner (luck, experience, squad auras). New rows unlock at levels 1, 5, 12, 20, 30, 45, 60, 80, 105, 130 and 150, each skill needs the one above it, and each branch ends in a capstone at level 150 that costs 5 points. Click a skill with a gold border to learn it; **Forget skills** refunds everything for 20 denars per level (at least 100).
+You get one skill point per level and a bonus point every 10 levels (165 at level 150). The Skills tab in the main menu shows one linked tree with six columns: **Vitality** (health, armor, shields), **Strength** (melee, parrying), **Agility** (speed, dodging), **Dexterity** (bows and crossbows), **Fortune** (luck, coin, experience, squad) and **Wayfarer** (food, rest, carrying, fishing). Rows unlock at levels 1, 5, 12, 20, 30, 45, 60, 80, 105, 130 and 150. A skill needs at least one rank in **any one** of the skills it is linked to, and many skills link to the column next door as well as the one above, so you can cross from one column to another partway down. Agility has no starting skill of its own: Footwork opens from Steel Discipline (Strength) or Steady Aim (Dexterity). Hover a skill to light up its links. **Large view** opens the whole tree in a bigger window. Click a skill with a gold border to learn it; **Forget skills** refunds everything for 20 denars per level (at least 100).
 
-Skills live in `gamemode/core/sharedfiles/database/skills/`. Use `CreateSkill`, `AddSkillStatDesc` / `SetSkillDesc` and `RegisterSkill`; hooks include `damage_mod`, `firerate_mod`, `damage_taken_mod`, `armor_mod`, `exp_mod`, `food_mod`, `price_mod`, `drop_mod`, `buff_duration_mod` and `on_kill`, plus `Skill:Think(ply, rank)` (every second) and `Skill:BulletCallBack`.
+Learning every skill would take 204 points before a capstone, so you have to choose. No skill heals or buffs you on a timer. Effects come from passive stats, kills, crits, or hits you block, parry or dodge.
+
+**Block, parry and dodge.** Before an enemy hit lands, the game rolls dodge, then parry, then block. Any of them cancels the whole hit and shows "Dodged!", "Parried!" or "Blocked!". Boss ability hits (slams) can't be avoided.
+
+| | Who can do it | Chance |
+| --- | --- | --- |
+| Block | Anyone with something in the off-hand slot (a shield) | 5% base, more from Shield Training |
+| Parry | Only with the Parry skill, and only while holding a sword or spear | From Parry, nothing without it |
+| Dodge | Anyone with dodge skills | From Evasion, Acrobat and Wind Step |
+
+Each chance is capped at 75%. The Character tab shows your current block, parry, dodge and critical hit chances. Skills that react to these: **Overpower** (your next melee hit within 5 seconds is a critical hit with bonus damage), **Shield Bash** (blocking staggers the attacker), **Riposte** (parrying hits back for part of your weapon damage), **Unbroken** (avoiding a hit heals you) and **Blade Dancer** (attack faster after a dodge or parry).
+
+**Capstones.** Each column ends in a 5-point capstone at level 150, and you can only learn **one**, so it marks what you have specialised in. Each capstone gives a small passive bonus and an ability you use with the flashlight key (**F** by default). You can also bind any key to `ud_ability`. The ability's icon and cooldown show next to the hotbar. Characters without a capstone keep the normal flashlight.
+
+| Capstone | Passive | Ability (cooldown) |
+| --- | --- | --- |
+| The Gravenmark Wall (Vitality) | +100 Max Health | 8 seconds of 60% less damage; every block, parry or dodge heals 5%; enemies within 600 units turn on you (60 s) |
+| Earthbreaker (Strength) | +10 Strength | 300% weapon damage to every enemy within 250 units and a 2-second stagger; needs a melee weapon (40 s) |
+| Wind Step (Agility) | +10 Agility | Dash forward, then 6 seconds of +40% dodge and 40% faster attacks (45 s) |
+| Eye of the Gravenmark (Dexterity) | +10 Dexterity | 8 seconds where every ranged hit is a critical hit and ranged attacks are 30% faster; needs a bow or crossbow (60 s) |
+| Rally the Banner (Fortune) | +5 Luck, 10% more experience | You and squadmates within 800 units heal 35% and deal 20% more damage for 10 seconds (90 s) |
+| Hearthfire (Wayfarer) | Two food effects at once, Rested lasts 50% longer | You and squadmates within 400 units heal 40% and become Rested (120 s) |
+
+Skills from the old five-branch tree no longer exist, so existing characters get all their points back to spend in the new tree.
+
+Skills live in `gamemode/core/sharedfiles/database/skills/`, one file per column plus `sh_skills_buffs.lua`. Use `CreateSkill(name, printName, column, row, ranks, icon, story, links)`, where `links` is a skill name or a list of names (any one is enough). Then call `AddSkillStatDesc` / `SetSkillDesc` and `RegisterSkill`. `MakeCapstone(skill, cooldown, activate, abilityText)` turns a skill into a capstone: `activate(ply)` returns `false, "reason"` to refuse. Skill hooks:
+
+- Existing: `damage_mod`, `firerate_mod`, `damage_taken_mod`, `armor_mod`, `exp_mod`, `food_mod`, `price_mod`, `drop_mod`, `buff_duration_mod`, `on_kill`, `on_hit` and `Skill:BulletCallBack`.
+- New: `block_chance_mod`, `parry_chance_mod`, `dodge_chance_mod` (chances in percent), `crit_chance_mod` (percent), `crit_damage_mod` (multiplier, 2 by default), `on_avoid(kind, attacker)` (kind is "dodge", "parry" or "block"), `ability_cooldown_mod`, and the fishing hooks `fishing_bite_mod` and `fishing_land_mod`.
+
+`Skill:Think` is no longer called. The avoidance and crit code is in `sh_combat_skills.lua`, and abilities are in `sh_abilities.lua`.
 
 Combat balance numbers are in `GM.Combat` in `gamemode/core/sharedfiles/sh_combat.lua`. An enemy's `HealthPerLevel` is its health per level (20 is a standard soldier, about 4 to 6 hits at equal level), and `DamagePerLevel` is its hitting power relative to 3 (a standard soldier takes about 12 hits to kill an unarmored player of its level, 24 in a full set of level-appropriate armor).
 
@@ -545,6 +619,39 @@ Food from the camp cook heals a share of your max health and gives a timed effec
 
 Use the Wayfarer's Bedroll (or press E on a bed or bedroll prop) to sleep for a few seconds and wake up **Rested**: full health, 25% more experience and slow healing out of combat for 30 minutes (45 in a real bed). You can't rest within 10 seconds of being hit, with an enemy chasing you, or while Rested still has more than 5 minutes left. Food and Rested survive death; combat effects don't. Beds compiled into the map itself can't be used; place bed props with the map editor instead.
 
+### Zones and the world map
+
+`sh_zones.lua`, `cl_zones.lua` and `cl_worldmap.lua`. Zones are named circles placed with the map editor's **Zones** mode, each with an optional level range. They are saved in the map layout with everything else and sent to every player, so they also work on a server.
+
+- Walking into a zone fades its name in at the top of the screen, with its levels underneath (in red when you are more than 5 levels below them). Walking out and back into the same zone doesn't show it again. Zones may overlap: you are in the smallest one containing you, so a camp can sit inside a larger forest zone. Height is ignored.
+- The first visit to a zone discovers it, which is saved with the character and counts for the Explorer achievements.
+- **M** (`ud_worldmapkey`) opens the world map: a top-down picture of the map with the zones drawn on it, their levels, every player as an arrow, and the quest markers of NPCs near you. Zones you haven't discovered show as "???".
+
+The world map's picture is made once per map: stand somewhere in daylight (`UD_Dev_SetTime 12`) in single player and run `UD_Dev_RenderWorldMap`. It renders the area around the zones (`UD_Dev_RenderWorldMap world` renders the whole map instead) to `data/gravenmark_worldmap/<map>.png` and sets the map's bounds; press **Save map** in the map editor to keep the bounds. Copy the picture to `content/materials/gravenmark/worldmap/<map>.png` to ship it. If the picture comes out mirrored top to bottom compared with the player arrows, run `UD_Dev_RenderWorldMap keep flip`. Without a picture the map still shows zones and players on parchment.
+
+### Name plates and quest markers
+
+`cl_questmarkers.lua` and `cl_hud_npcinfo.lua`. Quest givers show a marker above their head, seen from far away, and the same marker on the minimap and world map:
+
+| Marker | Meaning |
+| --- | --- |
+| Gold **?** | A quest you can turn in here |
+| Gold **!** | A quest you can take here |
+| Grey **?** | A quest you have running that is turned in here |
+| Grey **!** | A quest here you can take within 3 levels (`GM.QuestMarkerSoonLevels`) |
+
+Enemies 10 or more levels above you (`GM.DangerLevelGap`) show a skull in front of their name, in red, with their level hidden as "lv. ??". Other players show their chosen title under their name.
+
+### Gear comparison
+
+`cl_compare.lua`. Tooltips for weapons, armor and jewelry end with how the item differs from what you wear in that slot: damage, damage per second (when attack speed differs), armor, critical chance, every stat and long reach, as "+6 Damage" or "-14 Max Health". Rings compare with the ring they would replace; an empty slot says so instead. Gems in sockets are included.
+
+### Achievements and titles
+
+`sh_achievements.lua` and the Achievements tab in the main menu. 29 achievements in four groups count kills (all enemies, Morvaine, bandits, Barrow Dead, night monsters), named bosses, levels, quests and discovered zones. Most give a title: pick one in the Achievements tab and it shows under your name for other players. Earning one is announced in chat with a toast on screen.
+
+Progress is saved with the character as `Achievements`, `KillCounts` and `Title`. Levels, quests and zones count straight away for existing characters (caught up quietly when they load), while kill counts start from zero when this was added. Add achievements with `Achievement({...})` at the top of the file: `Kills = {Any = true}`, `{Race = "undead"}` or `{NPCs = {...}}` with a `Count`, or `Level`, `Quest`, `Quests` (any completed) or `Zones` (a number or `"all"`), plus an optional `Title`.
+
 ### Searchable containers
 
 Using a prop whose model is listed in `GM.SearchableProps` (`gamemode/init.lua`) searches it for a random item from `GM.SearchLoot`. That covers the medieval chests from the Bremergard pack, including the two already placed in the map.
@@ -553,7 +660,8 @@ Using a prop whose model is listed in `GM.SearchableProps` (`gamemode/init.lua`)
 
 | Console command | What it does |
 | --- | --- |
-| `UD_Dev_EditMap` | Opens or closes the map editor for NPC spawn points, props, player spawns, ore veins and patrol routes. Layouts are saved per map to `data/underdone/Maps/<map>.txt`. |
+| `UD_Dev_EditMap` | Opens or closes the map editor for NPC spawn points, props, player spawns, ore veins, patrol routes and zones. Layouts are saved per map to `data/underdone/Maps/<map>.txt`. |
+| `UD_Dev_RenderWorldMap [world\|keep] [flip]` | Renders the world map's picture from above and sets the map's bounds (see Zones and the world map). Run it in daylight, then press Save map in the map editor. |
 | `UD_Dev_SetTime <hour>` | Sets the time of day, 0 to 24. Without a number it prints the time. |
 | `UD_Dev_NightCheck` | Lists every NPC with a day or night spawn time in the console: whether it is allowed out now, whether it counts as fighting, its enemy and how long until it is forced out. |
 | `UD_Dev_SummonRoamer [route] [npc]` | Spawns a night monster on a ticked route, or on the route number given. |
@@ -563,7 +671,8 @@ Using a prop whose model is listed in `GM.SearchableProps` (`gamemode/init.lua`)
 | `UD_Dev_RenderIcons [filter] [force]` | Renders item icons from the item models into `data/gravenmark_icons/` (see Item icons). |
 | `UD_Dev_EditPaperDoll_Debug` | Prints what the armor builder and your character are drawing, for tracking down display problems. |
 | `UD_Dev_GiveItem <item> [amount]` | Gives you an item (single player, or superadmin). |
-| `UD_Dev_SetTrade <blacksmithing\|leatherworking\|tailoring\|mining\|all> <tier>` | Sets a trade to tier 1 to 15 (single player, or superadmin). |
+| `UD_Dev_SetTrade <blacksmithing\|leatherworking\|tailoring\|mining\|fishing\|cooking\|all> <tier>` | Sets a trade to tier 1 to 15 (single player, or superadmin). |
+| `UD_Dev_FishingKit [tier]` | Admin or single player. Gives every pole, 3 of each fish, junk, a strongbox, both recipe cards and the market food used in recipes. With a tier, also sets Fishing and Cooking to that tier. |
 | `UD_OpenCraftMenu [smithing\|leatherwork\|tailoring]` | Opens the crafting window on that trade. Press E on a station to open it in game. |
 
 Using the map editor:
@@ -581,6 +690,7 @@ Using the map editor:
   - **Move selected node** then a click moves it; **Delete selected node** removes it.
   - Pick **Loop** or **Back and forth**, the wait at each node and whether they run, give it a place name (used in night monster announcements), tick **A night monster may roam this route**, pick the monster and set its level. Route settings take effect as soon as you change them; press **Save map** to keep them.
   - Click a node of another route to switch to it. Routes are also drawn in NPC spawn point mode, with a purple line from each spawn point to the nearest node of its route.
+- **Zones** mode: click the ground for a zone's centre, give it a name, a radius and optionally a level range, and press **Add zone**. Its circle is drawn on the ground. Click near a zone's centre to change, move or remove it.
 - Press **Save map** when you are done; the window shows when there are unsaved changes.
 
 ## Client options
@@ -590,6 +700,8 @@ Using the map editor:
 | `ud_showhud` | 1 | Show the HUD |
 | `ud_showminimap` | 1 | Show the minimap (turn off on slow machines) |
 | `ud_showcrosshair` | 1 | Show the crosshair |
+| `ud_zonetitles` | 1 | Show a zone's name when you walk into it |
+| `ud_worldmapkey` | m | Key that opens the world map (`ud_worldmap` toggles it too) |
 | `ud_lantern` | 1 | Carry a small light at night |
 
 ## Credits

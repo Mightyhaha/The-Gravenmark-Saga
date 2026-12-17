@@ -271,8 +271,14 @@ if SERVER then
 			local Damage = GAMEMODE:GetNPCHitDamage(tblNPCTable, entAttacker:GetNWInt("level"), entVictim) * math.Rand(0.9, 1.1) * GAMEMODE:GetNPCDamageMod(entAttacker, tblNPCTable)
 			if tblNPCTable.Race == "human" then Damage = 0 end
 			entVictim.UD_BlockedHit = nil
+			local strAvoided
 			if Damage > 0 then
-				Damage = entVictim:CallSkillHook("damage_taken_mod", Damage, entAttacker) or Damage
+				strAvoided = GAMEMODE:RollAvoidance(entVictim, entAttacker)
+				if strAvoided then
+					Damage = 0
+				else
+					Damage = entVictim:CallSkillHook("damage_taken_mod", Damage, entAttacker) or Damage
+				end
 			end
 			Damage = math.Clamp(math.floor(Damage + 0.5), 0, 999999)
 			dmg:SetDamage(Damage)
@@ -280,6 +286,9 @@ if SERVER then
 				entVictim.UD_LastDamaged = CurTime()
 				if entVictim.UD_Resting then entVictim:InterruptRest() end
 				entVictim:CreateIndicator(Damage, dmg:GetDamagePosition(), clrDisplayColor)
+			elseif strAvoided then
+				entVictim.UD_LastDamaged = CurTime()
+				GAMEMODE:OnPlayerAvoided(entVictim, strAvoided, entAttacker, dmg:GetDamagePosition())
 			elseif entVictim.UD_BlockedHit then
 				entVictim:CreateIndicator("Blocked!", dmg:GetDamagePosition(), "blue")
 			else

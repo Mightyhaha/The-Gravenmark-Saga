@@ -55,6 +55,19 @@ GM.StationBuilds = {
 			Part("models/props/furnitures/humans/stool02.mdl", Vector(-58, 0, 0), Angle(0, -20, 0)),
 		},
 	},
+	hearth = {
+		PrintName = "Cooking hearth",
+		Station = "cooking",
+		Model = "models/props/de_inferno/clayoven.mdl",
+		Parts = {
+			Part("models/props_c17/furnituretable001a.mdl", Vector(0, 116, 18.2), Angle(0, 0, 0)),
+			Part("models/props_c17/metalpot001a.mdl", Vector(-8, 106, 44.2), Angle(0, 20, 0)),
+			Part("models/props/cs_militia/fishriver01.mdl", Vector(8, 124, 39), Angle(0, 30, 90)),
+			Part("models/props/cs_militia/fishriver01.mdl", Vector(12, 113, 39), Angle(0, -15, 90), nil, nil, Color(205, 195, 160)),
+			Part("models/props/de_inferno/claypot03.mdl", Vector(-4, -92, 0), Angle(0, 0, 0), Vector(0.7, 0.7, 0.7)),
+			Part("models/props/cs_militia/logpile2.mdl", Vector(-16, -150, 0), Angle(0, 0, 0), Vector(0.4, 0.4, 0.4)),
+		},
+	},
 }
 
 GM.StationPrefix = "station:"

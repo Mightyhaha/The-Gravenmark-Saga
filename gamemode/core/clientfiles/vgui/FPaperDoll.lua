@@ -15,7 +15,7 @@ function PANEL:Init()
 		self.Slots[slotTable.Name] = Item
 	end
 
-	self.ArmorRatingLabel = CreateGenericLabel(self, "UiBold", "Total Armor " .. LocalPlayer():GetArmorRating(), DrakGray)
+	self.ArmorRatingLabel = CreateGenericLabel(self, "UiBold", "Total Armor " .. LocalPlayer():GetArmorRating(), Theme.Ink)
 end
 
 function PANEL:PerformLayout(w, h)

@@ -13,11 +13,11 @@ function PANEL:PerformLayout()
 end
 
 function PANEL:LoadOptions()
-	self.OptionsList:AddItem(CreateGenericLabel(nil, "MenuLarge", "Camera Options", White))
+	self.OptionsList:AddItem(CreateGenericLabel(nil, "UD_ThemeHeader", "Camera Options", Theme.Ink))
 	self.OptionsList:AddItem(CreateGenericSlider(nil, "Camera Distance", 50, 200, 0, "ud_cameradistance"))
-	self.OptionsList:AddItem(CreateGenericLabel(nil, "MenuLarge", "HUD Options", White))
-	self.OptionsList:AddItem(CreateGenericCheckBox(nil, "Show HUD", "ud_showhud"))
-	self.OptionsList:AddItem(CreateGenericCheckBox(nil, "Show Crosshair", "ud_showcrosshair"))
+	self.OptionsList:AddItem(CreateGenericLabel(nil, "UD_ThemeHeader", "HUD Options", Theme.Ink))
+	self.OptionsList:AddItem(CreateGenericCheckbox(nil, "Show HUD", "ud_showhud"))
+	self.OptionsList:AddItem(CreateGenericCheckbox(nil, "Show Crosshair", "ud_showcrosshair"))
 	self.OptionsList:AddItem(CreateGenericSlider(nil, "Crosshair Prongs", 2, 5, 0, "ud_crosshairprongs"))
 end
 vgui.Register("optionstab", PANEL, "Panel")

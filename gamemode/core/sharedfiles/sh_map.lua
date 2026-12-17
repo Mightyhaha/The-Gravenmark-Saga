@@ -371,6 +371,7 @@ if SERVER then
 				GAMEMODE:CreatePatrolRoute(nil, Route.Name, Route.Points, Route.Roamer, Route.Level, Route.Mode, Route.Wait, Route.Run, Route.Monster)
 			end
 		end
+		GAMEMODE:LoadZones(tblDecodedTable)
 	end
 	hook.Add("Initialize", "LoadMapObjects", function() GAMEMODE:LoadMapObjects() end)
 
@@ -392,6 +393,7 @@ if SERVER then
 		for _, Prop in ipairs(GAMEMODE.MapEntities.WorldProps) do
 			table.insert(tblSaveTable.WorldProps, {Model = Prop.Model, Position = Prop.Position, Angle = Prop.Angle})
 		end
+		GAMEMODE:SaveZones(tblSaveTable)
 		file.Write(strFileName, util.TableToJSON(tblSaveTable))
 		local ply = EditorPlayer()
 		if ply then ply:CreateNotification("Map layout saved to data/" .. strFileName) end

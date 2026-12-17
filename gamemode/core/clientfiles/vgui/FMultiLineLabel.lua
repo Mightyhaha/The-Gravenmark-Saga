@@ -10,7 +10,7 @@ function PANEL:Init()
 	self.DeleteContentsOnClose = true
 	self.Text = {}
 	self.Font = "Default"
-	self.Color = Color(60, 60, 60, 255)
+	self.Color = Theme.Ink
 	self.FixedHieght = false
 end
 

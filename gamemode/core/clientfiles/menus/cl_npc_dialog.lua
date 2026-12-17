@@ -9,7 +9,7 @@ function PANEL:Init()
 	end
 	self.Frame:MakePopup()
 	self.TextList = CreateGenericList(self.Frame, 5, false, true)
-	self.Dialog = CreateGenericLabel(nil, nil, "", DrakGray)
+	self.Dialog = CreateGenericLabel(nil, "UD_ThemeBody", "", Theme.Ink)
 	self.TextList:AddItem(self.Dialog)
 	self:PerformLayout()
 end

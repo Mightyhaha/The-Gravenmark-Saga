@@ -7,17 +7,13 @@ AccessorFunc(PANEL, "Max", "Max")
 AccessorFunc(PANEL, "Value", "Value")
 AccessorFunc(PANEL, "Text", "Text")
 
-function PANEL:Init()
-	self.PercentBar = jdraw.NewProgressBar()
-		self.PercentBar:SetStyle(4, Blue)
-		self.PercentBar:SetBorder(1, DrakGray)
-end
-
 function PANEL:Paint(w, h)
-	self.PercentBar:SetDimensions(0, 0, w, h)
-	self.PercentBar:SetValue(self.Value, self.Max)
-	self.PercentBar:SetText("UiBold", self.Text, DrakGray)
-	jdraw.DrawProgressBar(self.PercentBar)
+	local flMax = tonumber(self.Max) or 0
+	local flFraction = flMax > 0 and (tonumber(self.Value) or 0) / flMax or 0
+	Theme.DrawBar(0, 0, w, h, flFraction, self.BarColor)
+	if self.Text and self.Text ~= "" then
+		draw.SimpleText(self.Text, "UiBold", w / 2, h / 2, Theme.Ink, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	end
 end
 
 vgui.Register("FPercentBar", PANEL, "Panel")

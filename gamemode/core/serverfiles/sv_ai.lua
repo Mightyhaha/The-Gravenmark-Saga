@@ -147,9 +147,17 @@ local function NPCAdjustDamage(Victim, DamageInfo)
 	if Attacker:IsPlayer() and not Invincible then
 		local DisplayColor = "white"
 		DamageInfo:SetDamage(DamageInfo:GetDamage() * GAMEMODE:GetOutgoingDamageScale(Victim:GetNWInt("level"), Attacker:GetLevel()))
-		if math.random() < GAMEMODE:GetCritChance(Attacker, ItemTable(Attacker:GetSlot("slot_primaryweapon"))) then
-			DamageInfo:SetDamage(math.Round(DamageInfo:GetDamage() * 2))
-			Attacker:CreateIndicator("Crit!", DamageInfo:GetDamagePosition(), "blue", true)
+		local flCritChance = GAMEMODE:GetPlayerCritChance(Attacker, Victim)
+		local strCritText = "Crit!"
+		if not Attacker.UD_AbilityHit and Attacker:IsMelee() and Attacker:HasBuff("buff_overpower") then
+			DamageInfo:SetDamage(DamageInfo:GetDamage() * (1 + Attacker:GetBuffPower("buff_overpower") / 100))
+			Attacker:RemoveBuff("buff_overpower")
+			flCritChance = 1
+			strCritText = "Overpower!"
+		end
+		if math.random() < flCritChance then
+			DamageInfo:SetDamage(math.Round(DamageInfo:GetDamage() * GAMEMODE:GetPlayerCritMultiplier(Attacker, Victim)))
+			Attacker:CreateIndicator(strCritText, DamageInfo:GetDamagePosition(), "blue", true)
 			DisplayColor = "blue"
 		end
 		if Victim:IsNPC() then

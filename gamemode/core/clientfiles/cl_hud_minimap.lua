@@ -66,16 +66,21 @@ hook.Add("RenderScene", "UD_RenderMiniMap", function()
 	IsRendering = false
 end)
 
-local function DrawMapIcon(ent, IconPath)
+local function MapPosition(ent)
 	local Distance = RenderOrigin - ent:GetPos()
 	Distance:Rotate(Angle(0, 180, 0))
 	local MapY = Distance.x * (MSizeW / ((CameraHeight * 1.5) + (Distance.z * 1.5)))
 	local MapX = Distance.y * (MSizeH / ((CameraHeight * 1.5) + (Distance.z * 1.5)))
-
 	if math.abs(MapX) < (MSizeH / 2.1) and math.abs(MapY) < (MSizeW / 2.1) then
-		surface.SetMaterial(GetIconMaterial(IconPath))
-		surface.DrawTexturedRect((MPositionX + (MSizeW / 2) - (IconSize / 2)) - MapX, (MPositionY + (MSizeH / 2 - (IconSize / 2))) - MapY, IconSize, IconSize)
+		return MPositionX + (MSizeW / 2) - MapX, MPositionY + (MSizeH / 2) - MapY
 	end
+end
+
+local function DrawMapIcon(ent, IconPath)
+	local x, y = MapPosition(ent)
+	if not x then return end
+	surface.SetMaterial(GetIconMaterial(IconPath))
+	surface.DrawTexturedRect(x - IconSize / 2, y - IconSize / 2, IconSize, IconSize)
 end
 
 local function DrawUDMiniMap()
@@ -96,7 +101,14 @@ local function DrawUDMiniMap()
 	for _, ent in ipairs(UD_EntCache.NPCs) do
 		if IsValid(ent) and ent:IsNPC() then
 			local NPCTable = NPCTable(ent:GetNWString("npc"))
-			if NPCTable then DrawMapIcon(ent, GetNPCIconPath(NPCTable)) end
+			local strMarker = NPCTable and GAMEMODE.GetQuestMarker and GAMEMODE:GetQuestMarker(ent)
+			if strMarker then
+				local x, y = MapPosition(ent)
+				if x then GAMEMODE:DrawQuestMarker(strMarker, x, y, true) end
+				surface.SetDrawColor(255, 255, 255, 255)
+			elseif NPCTable then
+				DrawMapIcon(ent, GetNPCIconPath(NPCTable))
+			end
 		end
 	end
 	for _, ply in ipairs(player.GetAll()) do

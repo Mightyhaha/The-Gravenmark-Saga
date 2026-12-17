@@ -275,34 +275,12 @@ if CLIENT then
 		NewFrame:SetTitle(Title)
 		NewFrame:SetDraggable(Draggable)
 		NewFrame:ShowCloseButton(Close)
-
-		-- this errors
-		--[[if Close then
-			NewFrame.CloseButton:SetFont("Marlett")
-			NewFrame.CloseButton:SetText("r")
-			NewFrame.CloseButton:SetColor(Color(200, 200, 200, 255))
-			NewFrame.CloseButton.Paint = function() end
-
-			NewFrame.Maxim:SetVisible(false)
-			NewFrame.Minim:SetVisible(false)
-		end]]
-
-		local PaintPanel = jdraw.NewPanel()
-		NewFrame.PaintPanel = PaintPanel
-			PaintPanel:SetStyle(4, Tan)
-			PaintPanel:SetBorder(1, DrakGray)
-
-		local PaintPanel2 = jdraw.NewPanel()
-		NewFrame.PaintPanel2 = PaintPanel2
-			PaintPanel2:SetStyle(4, Gray)
-			PaintPanel2:SetBorder(1, DrakGray)
+		if IsValid(NewFrame.btnMaxim) then NewFrame.btnMaxim:SetVisible(false) end
+		if IsValid(NewFrame.btnMinim) then NewFrame.btnMinim:SetVisible(false) end
+		if IsValid(NewFrame.lblTitle) then NewFrame.lblTitle:SetFont("UD_ThemeTitle") end
 
 		function NewFrame:Paint(w, h)
-			self.PaintPanel:SetDimensions(0, 0, w, h)
-			jdraw.DrawPanel(self.PaintPanel)
-
-			self.PaintPanel2:SetDimensions(5, 5, w - 10, 15)
-			jdraw.DrawPanel(self.PaintPanel2)
+			Theme.DrawFrame(w, h)
 		end
 
 		return NewFrame
@@ -315,14 +293,8 @@ if CLIENT then
 		NewList:EnableHorizontal(HorizontalScrollEnabled)
 		NewList:EnableVerticalScrollbar(VerticalScrollEnabled)
 
-		local PaintPanel = jdraw.NewPanel()
-		NewList.PaintPanel = PaintPanel
-			PaintPanel:SetStyle(4, Gray)
-			PaintPanel:SetBorder(1, DrakGray)
-
 		function NewList:Paint(w, h)
-			self.PaintPanel:SetDimensions(0, 0, w, h)
-			jdraw.DrawPanel(self.PaintPanel)
+			Theme.DrawParchment(0, 0, w, h, "inset")
 		end
 
 		return NewList
@@ -332,7 +304,7 @@ if CLIENT then
 		local Label = vgui.Create("FMultiLabel", Parent)
 		Label:SetFont(Font or "Default")
 		Label:SetText(Text or "Default")
-		Label:SetColor(Color or White)
+		Label:SetColor(Color or Theme.Ink)
 
 		return Label
 	end
@@ -358,24 +330,22 @@ if CLIENT then
 		local TabSheet = vgui.Create("DPropertySheet", Parent)
 
 		function TabSheet:Paint(w, h)
-			jdraw.QuickDrawPanel(Tan, 0, 20, w, h - 20)
+			Theme.DrawBoard(0, 20, w, h - 20)
 		end
 
 		function TabSheet:NewTab(Name, PanelObject, Icon, Desc)
 			local NewPanel = vgui.Create(PanelObject)
 			local tab = self:AddSheet(Name, NewPanel, Icon, false, false, Desc).Tab
+			tab:SetFont("UD_ThemeTab")
+
+			local fncTabClick = tab.DoClick
+			tab.DoClick = function(pnlTab, ...)
+				if TabSheet:GetActiveTab() ~= pnlTab then Theme.PlaySound("page") end
+				if fncTabClick then return fncTabClick(pnlTab, ...) end
+			end
 
 			function tab:Paint(w, h)
-				local active = TabSheet:GetActiveTab() == self
-				local BackColor = active and Tan or Gray
-
-				if active then
-					jdraw.QuickDrawPanel(BackColor, 0, 0, w, h - 6)
-					draw.RoundedBox(0, 0, h - 8, w, 2, BackColor)
-				else
-					jdraw.QuickDrawPanel(BackColor, 0, 0, w, h + 2)
-					draw.RoundedBox(0, 0, h - 4, w, 2, BackColor)
-				end
+				Theme.DrawTab(self, w, h, TabSheet:GetActiveTab() == self)
 			end
 
 			return NewPanel
@@ -427,26 +397,14 @@ if CLIENT then
 		return NewButton
 	end
 
-	local shade = Color(0, 0, 0, 100)
 	function CreateGenericButton(Parent, Text)
 		local NewButton = vgui.Create("DButton", Parent)
 		NewButton:SetText(Text)
-		NewButton:SetTextColor(Color(200, 200, 200, 255))
+		NewButton:SetFont("UD_ThemeButton")
+		NewButton.DoClickInternal = function() Theme.PlaySound("tap") end
 
 		function NewButton:Paint(w, h)
-			local DrawColor = Gray
-			local GradDir = 1
-
-			if self:GetDisabled() then
-				DrawColor = ColorCopy(Gray, 100)
-			elseif self.Depressed or self:IsDown() then
-				GradDir = -1
-			elseif NewButton.Hovered then
-				-- TODO: maybe more visual feedback?
-			end
-
-			jdraw.QuickDrawPanel(DrawColor, 0, 0, w, h)
-			jdraw.QuickDrawGrad(shade, 0, 0, w, h, GradDir)
+			Theme.DrawButton(self, w, h)
 		end
 
 		return NewButton
@@ -458,7 +416,7 @@ if CLIENT then
 		NewPanel:SetSize(Width, Hieght)
 
 		function NewPanel:Paint(w, h)
-			jdraw.QuickDrawPanel(Gray, 0, 0, w, h)
+			Theme.DrawParchment(0, 0, w, h, "inset")
 		end
 
 		return NewPanel

@@ -19,8 +19,8 @@ function PANEL:Init()
 		GAMEMODE.HelpMenu.Frame:Close()
 		GAMEMODE.HelpMenu = nil
 	end
-	self.Frame.CloseButton.Paint = function(w, h)
-		jdraw.QuickDrawPanel(Gray, 0, 0, w - 1, h - 1)
+	self.Frame.CloseButton.Paint = function(pnl, w, h)
+		Theme.DrawButton(pnl, w, h)
 	end
 	self.Frame:MakePopup()
 	self:PerformLayout()

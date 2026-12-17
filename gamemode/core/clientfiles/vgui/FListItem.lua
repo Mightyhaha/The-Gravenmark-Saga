@@ -24,12 +24,10 @@ PANEL.Expandable = false
 PANEL.ExpandedSize = nil
 PANEL.HeaderSize = nil
 PANEL.GradientTexture = nil
-PANEL.NameFont = "MenuLarge"
+PANEL.NameFont = "UD_ThemeLabel"
 
 function PANEL:Init()
-	self.Color = Gray
-	self.Color_hover = Gray
-	self:SetColor(Gray)
+	self.Color = nil
 	self.NameText = "Test"
 	self.DescText = ""
 	--RightClick Dectection--
@@ -71,26 +69,24 @@ end
 function PANEL:Paint(w, h)
 	local IconSize = 16
 	local IconSize_small = 12
-	local BackGroundColor
 	local x, y = self:CursorPos()
-	if x > 0 and x < w and y > 0 and y < h then
-		BackGroundColor = self.Color_hover
-	else
-		BackGroundColor = self.Color
+	local boolHovered = x > 0 and x < w and y > 0 and y < h
+	Theme.DrawParchment(0, 0, w, h, "row")
+	if self.Color then
+		surface.SetDrawColor(self.Color.r, self.Color.g, self.Color.b, self.Color.a >= 255 and 50 or self.Color.a)
+		surface.DrawRect(1, 1, w - 2, h - 2)
 	end
-	local PaintPanel = jdraw.NewPanel()
-	PaintPanel:SetDimensions(0, 0, w, h)
-	PaintPanel:SetStyle(4, BackGroundColor)
-	PaintPanel:SetBorder(1, DrakGray)
-	jdraw.DrawPanel(PaintPanel)
-	--Text
+	if boolHovered then
+		surface.SetDrawColor(Theme.HoverShade)
+		surface.DrawRect(1, 1, w - 2, math.min(h, self.HeaderSize or h) - 2)
+	end
 	surface.SetFont(self.NameFont)
 	local wide, high = surface.GetTextSize(self.NameText)
 	local XOffSet = 5
 	if self.AvatarImage then XOffSet = self.AvatarImage:GetWide() + 8 end
 	if self.Icon and not self.AvatarImage then XOffSet = 20 end
-	draw.SimpleText(self.NameText, self.NameFont, XOffSet, (self.HeaderSize / 2) - 1, White, 0, 1)
-	draw.SimpleText(self.DescText, "DefaultSmall", wide + XOffSet + 5, (self.HeaderSize / 2), DrakGray, 0, 1)
+	draw.SimpleText(self.NameText, self.NameFont, XOffSet, (self.HeaderSize / 2) - 1, Theme.Ink, 0, 1)
+	draw.SimpleText(self.DescText, "UD_ThemeSmall", wide + XOffSet + 6, (self.HeaderSize / 2), Theme.InkSoft, 0, 1)
 	--Icon
 	if self.Icon and not self.AvatarImage then
 		surface.SetDrawColor(255, 255, 255, 255)
@@ -106,13 +102,6 @@ end
 
 function PANEL:SetColor(clr)
 	self.Color = clr
-	local HoverChange = 20
-	local HoverColor = Color(
-		math.Clamp(clr.r + HoverChange, 0, 255),
-		math.Clamp(clr.g + HoverChange, 0, 255),
-		math.Clamp(clr.b + HoverChange, 0, 255),
-		clr.a)
-	self.Color_hover = HoverColor
 end
 function PANEL:GetIcon()
 	return self.Icon
@@ -190,12 +179,8 @@ function PANEL:AddContent(Item)
 		self.ContentList:SetPadding(2)
 		self.ContentList:EnableHorizontal(false)
 		self.ContentList:EnableVerticalScrollbar(true)
-		self.ContentList.Paint = function()
-			local PaintPanel = jdraw.NewPanel()
-			PaintPanel:SetDimensions(0, 0, self.ContentList:GetWide(), self.ContentList:GetTall())
-			PaintPanel:SetStyle(4, Gray)
-			PaintPanel:SetBorder(1, DrakGray)
-			jdraw.DrawPanel(PaintPanel)
+		self.ContentList.Paint = function(pnl, w, h)
+			Theme.DrawParchment(0, 0, w, h, "inset", 6)
 		end
 	end
 	self.ContentList:AddItem(Item)

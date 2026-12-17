@@ -78,6 +78,7 @@ function Player:LoadGame()
 				if ItemTable(Book) then self:AddBookToLibrary(Book) end
 			end
 			for Master, intExp in pairs(savedGameData.Masters or {}) do self:SetMaster(Master, intExp) end
+			hook.Run("UD_Hook_LoadSaveData", self, savedGameData)
 		else
 			self:NewGame()
 		end

@@ -100,3 +100,11 @@ SLOT.Position = Vector(75, 58, 0)
 SLOT.Group = "ring"
 SLOT.NoModel = true
 Register.Slot(SLOT)
+
+local SLOT = {}
+SLOT.Name = "slot_tool"
+SLOT.PrintName = "Tool"
+SLOT.Desc = "A fishing pole or another trade tool"
+SLOT.Position = Vector(25, 81, 0)
+SLOT.NoModel = true
+Register.Slot(SLOT)

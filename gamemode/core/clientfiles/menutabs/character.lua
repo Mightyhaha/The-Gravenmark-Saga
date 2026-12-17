@@ -43,7 +43,7 @@ end
 local function AddStatLabel(List, Text)
 	local Label = vgui.Create("DLabel")
 	Label:SetFont("UiBold")
-	Label:SetColor(clrDrakGray)
+	Label:SetTextColor(Theme.Ink)
 	Label:SetText("  " .. Text)
 	Label:SizeToContents()
 	List:AddItem(Label)
@@ -59,6 +59,12 @@ function PANEL:LoadHeader()
 		if StatTable(Row.Stat) then AddStatLabel(self.StatsList, Row.Label .. ": " .. ply:GetStat(Row.Stat)) end
 	end
 	AddStatLabel(self.StatsList, "Armor: " .. ((ply:GetArmorRating() or 1) - 1))
+	AddStatLabel(self.StatsList, "Critical hit: " .. math.Round(GAMEMODE:GetPlayerCritChance(ply) * 100, 1) .. "%")
+	AddStatLabel(self.StatsList, "Block: " .. math.Round(ply:GetBlockChance(), 1) .. "%" .. (ply:HasShield() and "" or " (needs a shield)"))
+	local strParryNote = ""
+	if not ply:CanParryWithWeapon() then strParryNote = " (sword or spear)" elseif ply:GetParryChance() <= 0 then strParryNote = " (learn Parry)" end
+	AddStatLabel(self.StatsList, "Parry: " .. math.Round(ply:GetParryChance(), 1) .. "%" .. strParryNote)
+	AddStatLabel(self.StatsList, "Dodge: " .. math.Round(ply:GetDodgeChance(), 1) .. "%")
 	if ply:GetLevel() < GAMEMODE.MaxLevel then
 		local intProgress = ply:GetNWInt("exp") - toExp(ply:GetLevel())
 		AddStatLabel(self.StatsList, "Experience: " .. intProgress .. " / " .. ExpToNextLevel(ply:GetLevel()))
@@ -97,7 +103,7 @@ function PANEL:LoadMasters()
 	self.MastersHeader:Clear()
 	local Total = vgui.Create("DLabel")
 	Total:SetFont("UiBold")
-	Total:SetColor(clrDrakGray)
+	Total:SetTextColor(Theme.Ink)
 	Total:SetText("  Total Tiers " .. LocalPlayer():GetTotalMasters() .. "/" .. GAMEMODE.MaxMaxtersTiers)
 	Total:SizeToContents()
 	self.MastersHeader:AddItem(Total)

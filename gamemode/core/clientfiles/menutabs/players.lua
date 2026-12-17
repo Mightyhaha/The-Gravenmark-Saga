@@ -5,7 +5,7 @@ local unmuteIcon = Material("icon16/sound.png")
 
 function PANEL:Init()
 	self.MainList = CreateGenericList(self, 2, false, true)
-	self.ServerPlayerList = CreateGenericListItem(20, "Server", player.GetCount() .. " Player(s)", "gui/server", Tan, true, true)
+	self.ServerPlayerList = CreateGenericListItem(20, "Server", player.GetCount() .. " Player(s)", "gui/server", Theme.SectionShade, true, true)
 	self.MainList:AddItem(self.ServerPlayerList)
 	self:LoadPlayers()
 end
@@ -20,7 +20,7 @@ function PANEL:LoadPlayers()
 	end
 	self.ServerPlayerList:SetDescText(player.GetCount() .. " Player(s)")
 	if #(LocalPlayer().Squad or {}) > 1 and not self.SquadPlayerList then
-		self.SquadPlayerList = CreateGenericListItem(20, "Your Squad", "", "icon16/group.png", Tan, true, true)
+		self.SquadPlayerList = CreateGenericListItem(20, "Your Squad", "", "icon16/group.png", Theme.SectionShade, true, true)
 		if LocalPlayer():GetNWEntity("SquadLeader") ~= LocalPlayer() then
 			self.SquadPlayerList:AddButton("icon16/delete.png", "Leave Squad", function() RunConsoleCommand("UD_LeaveSquad") end)
 		end
@@ -48,7 +48,6 @@ function PANEL:AddPlayer(Parent, ply)
 	ListItem:SetHeaderSize(25)
 	ListItem:SetNameText(ply:Nick())
 	ListItem:SetDescText("level " .. ply:GetLevel())
-	ListItem:SetColor(Gray)
 	ListItem:SetAvatar(ply, 20)
 	if ply:IsAdmin() then
 		ListItem:SetIcon("gui/admin")

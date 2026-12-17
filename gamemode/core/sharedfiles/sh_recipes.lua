@@ -18,9 +18,14 @@ GM.CraftingStations = {
 	},
 	tailoring = {},
 	leatherwork = {},
+	cooking = {
+		"models/props_c17/furniturestove001a.mdl",
+		"models/props_wasteland/kitchen_stove001a.mdl",
+		"models/props/de_inferno/clayoven.mdl",
+	},
 }
 
-GM.CraftingStationNames = {smithing = "an anvil or forge", workbench = "a workbench", tailoring = "a tailoring table", leatherwork = "a leatherworking bench"}
+GM.CraftingStationNames = {smithing = "an anvil or forge", workbench = "a workbench", tailoring = "a tailoring table", leatherwork = "a leatherworking bench", cooking = "a cooking hearth or stove"}
 
 GM.GearTrades = {
 	slot_primaryweapon = {"master_blacksmithing"},
@@ -49,6 +54,7 @@ GM.TradeStations = {
 	master_blacksmithing = "smithing",
 	master_leatherworking = "leatherwork",
 	master_tailoring = "tailoring",
+	master_cooking = "cooking",
 }
 
 function GM:GetGearTrades(tblItem)

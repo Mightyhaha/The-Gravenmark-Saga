@@ -1,4 +1,6 @@
 local Icon = Material("icon16/emoticon_smile.png")
+local SkullIcon = Material("gravenmark/ui/skull.png", "smooth")
+local ColorDanger = Color(200, 35, 30)
 
 local function DrawNPCIcon(NPC, NPCPos)
 	surface.SetDrawColor(255, 255, 255, 255)
@@ -28,9 +30,22 @@ local function DrawNameText(NPC, NPCPos, Friendly)
 	draw.SimpleTextOutlined(Title, "UiBold", NPCPos.x - 8, NPCPos.y - 20, DrawColor, 1, 1, 1, DrakGray)
 
 	local DrawText = NpcTable.PrintName
-	if not Friendly and not NPC:IsBuilding() then DrawText = DrawText .. " lv. " .. Level end
+	local boolDanger = not Friendly and not NPC:IsBuilding() and Level >= PLevel + (GAMEMODE.DangerLevelGap or 10)
+	if boolDanger then
+		DrawText = DrawText .. " lv. ??"
+		DrawColor = ColorDanger
+	elseif not Friendly and not NPC:IsBuilding() then
+		DrawText = DrawText .. " lv. " .. Level
+	end
 
 	draw.SimpleTextOutlined(DrawText, "UiBold", NPCPos.x - 8, NPCPos.y - 10, DrawColor, 1, 1, 1, DrakGray)
+	if boolDanger then
+		surface.SetFont("UiBold")
+		local intWide = surface.GetTextSize(DrawText)
+		surface.SetDrawColor(255, 255, 255, 255)
+		surface.SetMaterial(SkullIcon)
+		surface.DrawTexturedRect(NPCPos.x - 8 - intWide / 2 - 20, NPCPos.y - 10 - 8, 16, 16)
+	end
 
 	if Friendly then
 		surface.SetFont("UiBold")
