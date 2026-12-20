@@ -199,12 +199,13 @@ GM.KillExp = {
 	Scale = 1 / 12,
 	MinRatio = 0.25,
 	MaxRatio = 1.5,
+	LevelDivisor = 40,
 }
 
 function GM:GetKillExp(entNPC, flPlayerLevel)
 	local KillExp = self.KillExp
 	local flRatio = math.Clamp(entNPC:GetLevel() / math.max(flPlayerLevel or 1, 1), KillExp.MinRatio, KillExp.MaxRatio)
-	return entNPC:GetMaxHealth() * flRatio * KillExp.Scale
+	return entNPC:GetMaxHealth() * flRatio * KillExp.Scale * (1 + entNPC:GetLevel() / KillExp.LevelDivisor)
 end
 
 function GM:GetQuestExp(intLevel, strKind)

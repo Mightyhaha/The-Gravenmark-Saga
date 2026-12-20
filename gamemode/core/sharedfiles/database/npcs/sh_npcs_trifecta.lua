@@ -211,6 +211,25 @@ NPC = AddDrop(NPC, "weapon_melee_handaxe", 2)
 NPC = AddMultiplier(NPC, 18, 3)
 Register.NPC(NPC)
 
+local NPC = MorvaineMelee("morvaine_archer", "Morvaine Archer", 900, RedSide .. "archerrouge.mdl", {"weapon_ranged_yewlongbow"})
+NPC.Ranged = {Range = 1400}
+NPC = AddDrop(NPC, "money", 50, 25, 45)
+NPC = AddDrop(NPC, "item_arrows", 45)
+NPC = AddDrop(NPC, "trifecta_supplycrate", 25)
+NPC = AddDrop(NPC, "weapon_ranged_yewlongbow", 2)
+NPC = AddMultiplier(NPC, 14, 3)
+Register.NPC(NPC)
+
+local NPC = MorvaineMelee("morvaine_wallarcher", "Morvaine Wall Archer", 900, RedSide .. "archerrouge.mdl", {"weapon_ranged_steel_warbow"})
+NPC.Ranged = {Range = 1800, Hold = true, Interval = 2.8}
+NPC.DeathDistance = nil
+NPC = AddDrop(NPC, "money", 55, 30, 55)
+NPC = AddDrop(NPC, "item_arrows", 60)
+NPC = AddDrop(NPC, "dm_morvaine_banner", 15)
+NPC = AddDrop(NPC, "weapon_ranged_steel_warbow", 2)
+NPC = AddMultiplier(NPC, 14, 3)
+Register.NPC(NPC)
+
 local NPC = MorvaineMelee("morvaine_knight", "Morvaine Knight", 400, RedSide .. "chvrouge.mdl", {"weapon_melee_sword", "armor_shield_round"})
 NPC = AddDrop(NPC, "money", 60, 40, 70)
 NPC = AddDrop(NPC, "dm_morvaine_banner", 35)

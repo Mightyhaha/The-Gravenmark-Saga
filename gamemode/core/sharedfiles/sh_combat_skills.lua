@@ -56,7 +56,7 @@ end
 if SERVER then
 	function GM:RollAvoidance(ply, entAttacker)
 		if not IsValid(entAttacker) or not entAttacker:IsNPC() or entAttacker.UD_AbilityDamageMod then return nil end
-		local tblRolls = {{"dodge", ply:GetDodgeChance()}, {"parry", ply:GetParryChance()}, {"block", ply:GetBlockChance()}}
+		local tblRolls = {{"dodge", ply:GetDodgeChance()}, {"parry", entAttacker.UD_RangedHit and 0 or ply:GetParryChance()}, {"block", ply:GetBlockChance()}}
 		for _, tblRoll in ipairs(tblRolls) do
 			if tblRoll[2] > 0 and math.Rand(0, 100) < tblRoll[2] then return tblRoll[1] end
 		end

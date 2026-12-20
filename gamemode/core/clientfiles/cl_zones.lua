@@ -27,7 +27,7 @@ local function ShowTitle(Zone)
 		Discovered = (RecentlyDiscovered[Zone.Name] or -10) > RealTime() - 3,
 		Start = RealTime(),
 	}
-	if Shown.Discovered then surface.PlaySound("garrysmod/save_load1.wav") end
+	if Shown.Discovered then Theme.PlaySound("discover") end
 	LastTitled = Zone.Name
 end
 
@@ -46,7 +46,7 @@ hook.Add("UD_ZoneDiscovered", "UD_ZoneTitleDiscovered", function(strName)
 	RecentlyDiscovered[strName] = RealTime()
 	if Shown and Shown.Name == strName and RealTime() - Shown.Start < FadeIn + Hold then
 		Shown.Discovered = true
-		surface.PlaySound("garrysmod/save_load1.wav")
+		Theme.PlaySound("discover")
 	end
 end)
 

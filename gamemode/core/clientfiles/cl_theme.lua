@@ -262,8 +262,9 @@ Theme.Sounds = {
 	tap = {"gravenmark/ui/tap_1.wav", "gravenmark/ui/tap_2.wav"},
 	hover = {"gravenmark/ui/hover_1.wav", "gravenmark/ui/hover_2.wav"},
 	knock = {"gravenmark/ui/knock_1.wav"},
+	discover = {"gravenmark/ui/discover_1.wav", "gravenmark/ui/discover_2.wav"},
 }
-Theme.SoundGap = {page = 0.15, quill = 0.3, seal = 0.5, tap = 0.05, hover = 0.06, knock = 0.15}
+Theme.SoundGap = {page = 0.15, quill = 0.3, seal = 0.5, tap = 0.05, hover = 0.06, knock = 0.15, discover = 2}
 
 local SoundExists = {}
 local SoundLastPlayed = {}
