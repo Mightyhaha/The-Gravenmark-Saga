@@ -263,7 +263,7 @@ hook.Add("Think", "UD_WorldMapKey", function()
 		local ply = LocalPlayer()
 		local Focus = vgui.GetKeyboardFocus()
 		local boolTyping = IsValid(ply) and ply:IsTyping() or (IsValid(Focus) and Focus:GetClassName() == "TextEntry")
-		if IsValid(ply) and ply.Data and not boolTyping and not gui.IsGameUIVisible() and not gui.IsConsoleVisible() then
+		if IsValid(ply) and ply.Data and not boolTyping and not GAMEMODE.CinematicFreecam and not gui.IsGameUIVisible() and not gui.IsConsoleVisible() then
 			WorldMap.Toggle()
 		end
 	end

@@ -200,12 +200,21 @@ GM.KillExp = {
 	MinRatio = 0.25,
 	MaxRatio = 1.5,
 	LevelDivisor = 40,
+	EarlyBonus = 2,
+	EarlyFullUntil = 10,
+	EarlyEndsAt = 20,
 }
+
+function GM:GetEarlyExpBonus(flPlayerLevel)
+	local KillExp = self.KillExp
+	local flFade = math.Clamp((KillExp.EarlyEndsAt - (flPlayerLevel or 1)) / (KillExp.EarlyEndsAt - KillExp.EarlyFullUntil), 0, 1)
+	return 1 + (KillExp.EarlyBonus - 1) * flFade
+end
 
 function GM:GetKillExp(entNPC, flPlayerLevel)
 	local KillExp = self.KillExp
 	local flRatio = math.Clamp(entNPC:GetLevel() / math.max(flPlayerLevel or 1, 1), KillExp.MinRatio, KillExp.MaxRatio)
-	return entNPC:GetMaxHealth() * flRatio * KillExp.Scale * (1 + entNPC:GetLevel() / KillExp.LevelDivisor)
+	return entNPC:GetMaxHealth() * flRatio * KillExp.Scale * (1 + entNPC:GetLevel() / KillExp.LevelDivisor) * self:GetEarlyExpBonus(flPlayerLevel)
 end
 
 function GM:GetQuestExp(intLevel, strKind)

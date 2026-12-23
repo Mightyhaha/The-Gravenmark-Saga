@@ -23,7 +23,9 @@ if tblBase then
 	Item.Unique = true
 	Item.QuestReward = true
 	Item.Model = table.Copy(tblBase.Model)
-	Item.Model[1].Color = Color(95, 120, 95, 255)
+	for _, Part in ipairs(Item.Model) do
+		Part.Color = Color(95, 120, 95, 255)
+	end
 	Item.Effects = {{Type = "glow", Color = Color(60, 200, 90), Size = 0.7, Amount = 0.8, Pulse = 0.5}, {Type = "smoke", Color = Color(40, 70, 45), Size = 0.6, Amount = 0.4, Pulse = 1}}
 	GM:AddRarityStats(Item, {stat_strength = 0.5, stat_maxhealth = 0.5}, GM.Rarities.epic.Budget * GM.RarityTuning.PowerStatShare)
 	Item.Desc = "The Necromancer's staff, a long black haft shod with Gravensteel. It is cold to hold and colder to be struck by."

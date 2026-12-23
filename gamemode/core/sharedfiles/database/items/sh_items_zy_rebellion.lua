@@ -7,7 +7,7 @@ local FirstStage = "legendary_rebellion_1"
 
 local function Look(strItem, clrTint)
 	local tblItem = GM.DataBase.Items[strItem]
-	local tblModel = table.Copy(tblItem.Model)
+	local tblModel = table.Copy(tblItem.PlainModel or tblItem.Model)
 	if clrTint and tblModel[1] then tblModel[1].Color = clrTint end
 	return tblModel
 end

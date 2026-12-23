@@ -15,6 +15,26 @@ concommand.Add("UD_Dev_GiveItem", function(ply, command, args)
 	ply:ChatPrint("Gave " .. intAmount .. "x " .. (tblItemTable.PrintName or strItem))
 end)
 
+concommand.Add("UD_Dev_Wear", function(ply, command, args)
+	if not IsDeveloper(ply) then return end
+	local strItem = args[1]
+	local tblItemTable = strItem and ItemTable(strItem)
+	if not tblItemTable or not tblItemTable.Slot or not tblItemTable.Use then
+		ply:ChatPrint("Not a wearable item: " .. tostring(strItem))
+		return
+	end
+	if not ply:HasItem(strItem) then ply:AddItem(strItem, 1) end
+	ply.NextSwitch = 0
+	ply.UD_DevIgnoreLevel = true
+	ply:UseItem(strItem)
+	ply.UD_DevIgnoreLevel = nil
+	local boolWorn = false
+	for _, strWorn in pairs(ply.Data and ply.Data.Paperdoll or {}) do
+		if strWorn == strItem then boolWorn = true end
+	end
+	ply:ChatPrint((boolWorn and "Wearing " or "Could not wear ") .. (tblItemTable.PrintName or strItem))
+end)
+
 concommand.Add("UD_Dev_SetTrade", function(ply, command, args)
 	if not IsDeveloper(ply) then return end
 	local strTrade = string.lower(tostring(args[1] or ""))

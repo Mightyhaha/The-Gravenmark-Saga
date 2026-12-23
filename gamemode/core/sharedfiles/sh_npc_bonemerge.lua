@@ -30,6 +30,9 @@ if SERVER then
 		entProp:SetKeyValue("solid", "0")
 		entProp:Spawn()
 
+		local flScale = isnumber(tblPart.Scale) and tblPart.Scale or nil
+		if isvector(tblPart.Scale) then flScale = math.max(tblPart.Scale.x, tblPart.Scale.y, tblPart.Scale.z) end
+
 		if tblPart.BoneMerge then
 			entProp:SetParent(entNPC)
 			entProp:AddEffects(EF_BONEMERGE)
@@ -37,6 +40,9 @@ if SERVER then
 			entProp:SetParent(entNPC, intAttachment)
 			local angLocal = tblPart.Angle or Angle(0, 0, 0)
 			local vecLocal = Vector(tblPart.Position or vector_origin)
+			if isvector(tblPart.Scale) then
+				vecLocal = Vector(vecLocal.x / tblPart.Scale.x * flScale, vecLocal.y / tblPart.Scale.y * flScale, vecLocal.z / tblPart.Scale.z * flScale)
+			end
 			vecLocal:Rotate(angLocal)
 			entProp:SetLocalPos(vecLocal)
 			entProp:SetLocalAngles(angLocal)
@@ -47,7 +53,7 @@ if SERVER then
 		entProp:DrawShadow(false)
 		if tblPart.Material then entProp:SetMaterial(tblPart.Material) end
 		if tblPart.Color then entProp:SetColor(tblPart.Color) end
-		if isnumber(tblPart.Scale) then entProp:SetModelScale(tblPart.Scale) end
+		if flScale then entProp:SetModelScale(flScale) end
 		entNPC:DeleteOnRemove(entProp)
 		return entProp
 	end

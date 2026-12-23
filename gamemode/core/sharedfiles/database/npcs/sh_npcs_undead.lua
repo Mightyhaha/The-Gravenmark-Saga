@@ -87,7 +87,7 @@ NPC.Color = {200, 190, 160, 255}
 NPC = AddDrop(NPC, "money", 100, 600, 900)
 NPC = AddDrop(NPC, "ud_ledger_page", 100, 2, 2)
 NPC = AddMultiplier(NPC, 60, 6)
-NPC.EliteLoot = {}
+NPC.EliteLoot = {Epic = {"unique_ossuary_blade", "unique_skullbreaker"}}
 Register.NPC(NPC)
 
 local NPC = Skeleton("undead_necromancer", "The Necromancer", 300, {"unique_gravecaller"})
@@ -96,6 +96,7 @@ NPC.Title = "Who Wakes the Barrows"
 NPC.Boss = true
 NPC.Abilities = {
 	{Type = "blink", Interval = 9, Range = 200, FirstDelay = 3},
+	{Type = "drain", Interval = 14, FirstDelay = 6, Range = 900, Radius = 160, Windup = 1.4, Damage = 1.4, Heal = 0.03, Sound = "gravenmark/boss/necromancer_drain.wav"},
 	{Type = "summon", Health = 0.5, NPC = {"undead_barrowguard", "undead_gravespear"}, Count = 3, Max = 7, LevelOffset = -3, Sound = "npc/stalker/go_alert2a.wav", Line = "The Necromancer tears open the graves!"},
 	{Type = "enrage", Health = 0.2, Damage = 1.5, Line = "The Necromancer screams. The air goes cold."},
 }
@@ -103,7 +104,7 @@ NPC.DeathSound = {"npc/stalker/go_alert2a.wav"}
 NPC.Summon = {NPC = {"undead_risen", "undead_risen", "undead_gravespear"}, Max = 4, PerCast = 2, Interval = 12, LevelOffset = -3}
 NPC = AddDrop(NPC, "money", 100, 1500, 2500)
 NPC = AddMultiplier(NPC, 80, 6)
-NPC.EliteLoot = {Rolls = 2}
+NPC.EliteLoot = {Rolls = 2, Epic = {"unique_barrow_king", "unique_gravelight_bow"}}
 Register.NPC(NPC)
 
 local NPC = Zombie("undead_plaguedead", "Plague Dead", "npc_zombie", 800)

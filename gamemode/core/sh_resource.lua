@@ -58,6 +58,7 @@ if SERVER then
 	resource.AddDir("materials/gravenmark/worldmap", ".png")
 	resource.AddDir("sound/gravenmark/clash", ".wav")
 	resource.AddDir("sound/gravenmark/ui", ".wav")
+	resource.AddDir("sound/gravenmark/boss", ".wav")
 	resource.AddDir("sound/gravenmark/voice/hero", ".ogg")
 	resource.AddDir("sound/gravenmark/voice/dwarf", ".ogg")
 	resource.AddDir("sound/gravenmark/voice/keeper_groan", ".ogg")

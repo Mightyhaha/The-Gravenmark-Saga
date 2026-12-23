@@ -500,6 +500,7 @@ if SERVER then
 		entNewMonster.Quest = tblNPCTable.Quest
 		entNewMonster.Auction = tblNPCTable.Auction
 		entNewMonster.Appearance = tblNPCTable.Appearance
+		entNewMonster.Travel = tblNPCTable.Travel
 		local intTotalFlags = 1 + 8192
 		if tblNPCTable.Idle then
 			entNewMonster:SetNPCState(NPC_STATE_IDLE)

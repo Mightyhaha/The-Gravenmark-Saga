@@ -71,7 +71,7 @@ BaseEquipment.Slot = "slot_primaryweapon"
 BaseEquipment.Level = 1
 BaseEquipment.Buffs = {}
 function BaseEquipment:Use(usr, ItemTable, strSlot)
-	if not IsValid(usr) or usr:Health() <= 0 or usr:GetLevel() < ItemTable.Level then return false end
+	if not IsValid(usr) or usr:Health() <= 0 or (usr:GetLevel() < ItemTable.Level and not usr.UD_DevIgnoreLevel) then return false end
 	if usr.Loaded and (usr.NextSwitch or 0) > CurTime() then return false end
 	strSlot = usr:PickEquipSlot(ItemTable, strSlot)
 	if not strSlot then return false end

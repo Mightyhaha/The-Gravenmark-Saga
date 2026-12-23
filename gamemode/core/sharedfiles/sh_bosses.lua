@@ -52,6 +52,17 @@ if SERVER then
 		util.Effect("ThumperDust", Effect, true, true)
 	end
 
+	local function HitActors(entNPC, vecPos, flRadius, flShare)
+		local intHit = 0
+		for _, entActor in ipairs(ents.FindInSphere(vecPos, flRadius)) do
+			if entActor ~= entNPC and entActor.UD_CineActor and entActor:IsNPC() and entActor:Health() > 0 and entActor.Race ~= entNPC.Race then
+				entActor:TakeDamage(math.max(entActor:GetMaxHealth() * flShare, 1), entNPC, entNPC)
+				intHit = intHit + 1
+			end
+		end
+		return intHit
+	end
+
 	local Abilities = {}
 
 	Abilities.slam = function(entNPC, Ability, entEnemy)
@@ -81,7 +92,45 @@ if SERVER then
 					ply:SetVelocity((ply:GetPos() - vecPos):GetNormalized() * 250 + Vector(0, 0, 180))
 				end
 			end
+			HitActors(entNPC, vecPos, flRadius, Ability.ActorDamage or 0.4)
 			entNPC.UD_AbilityDamageMod = nil
+		end)
+		return true
+	end
+
+	Abilities.drain = function(entNPC, Ability, entEnemy)
+		if entNPC:GetPos():Distance(entEnemy:GetPos()) > (Ability.Range or 900) or not entNPC:Visible(entEnemy) then return false end
+		local vecPos = GroundAt(entEnemy:GetPos()) or entEnemy:GetPos()
+		local flRadius = Ability.Radius or 160
+		local flWindup = Ability.Windup or 1.4
+		Telegraph(vecPos, flRadius, flWindup, Color(110, 200, 90))
+		entNPC:EmitSound(Ability.Sound or "npc/stalker/breathing3.wav", 90, 100)
+		entNPC:StopMoving()
+		entNPC.UD_HoldUntil = CurTime() + flWindup
+		if Ability.Line then TellNearby(entNPC, Ability.Line, Color(150, 230, 130)) end
+		timer.Simple(flWindup, function()
+			if not IsValid(entNPC) or entNPC:Health() <= 0 then return end
+			Dust(vecPos, flRadius / 4)
+			sound.Play(Ability.HitSound or "ambient/wind/wind_hit2.wav", vecPos, 85, 70, 1)
+			entNPC.UD_AbilityDamageMod = Ability.Damage or 1.4
+			local intDrained = 0
+			for _, ply in ipairs(player.GetAll()) do
+				if ply:Alive() and ply:GetPos():Distance(vecPos) <= flRadius then
+					local Damage = DamageInfo()
+					Damage:SetAttacker(entNPC)
+					Damage:SetInflictor(entNPC)
+					Damage:SetDamage(1)
+					Damage:SetDamageType(DMG_SONIC)
+					Damage:SetDamagePosition(ply:GetPos() + Vector(0, 0, 40))
+					ply:TakeDamageInfo(Damage)
+					intDrained = intDrained + 1
+				end
+			end
+			entNPC.UD_AbilityDamageMod = nil
+			intDrained = intDrained + HitActors(entNPC, vecPos, flRadius, Ability.ActorDamage or 0.4)
+			if intDrained > 0 and (Ability.Heal or 0) > 0 then
+				entNPC:SetHealth(math.min(entNPC:GetMaxHealth(), entNPC:Health() + math.Round(entNPC:GetMaxHealth() * Ability.Heal * intDrained)))
+			end
 		end)
 		return true
 	end
@@ -148,6 +197,30 @@ if SERVER then
 		GAMEMODE:SummonForNPC(entNPC, {NPC = Ability.NPC, Max = Ability.Max or Ability.Count or 2, PerCast = Ability.Count or 2, LevelOffset = Ability.LevelOffset or -3, Rise = Ability.Rise, Bound = Ability.Bound})
 		if Ability.Sound then entNPC:EmitSound(Ability.Sound, 90, 100) end
 		TellNearby(entNPC, Ability.Line or (NPCName(entNPC) .. " calls for aid!"))
+		return true
+	end
+
+	function GM:BossAbilityTypes()
+		local tblTypes = table.GetKeys(Abilities)
+		table.sort(tblTypes)
+		return tblTypes
+	end
+
+	function GM:ForceBossAbility(entNPC, strType, entTarget)
+		local Run = Abilities[strType]
+		if not Run then return false, "there is no ability called " .. strType end
+		local tblNPC = NPCTable(entNPC:GetNWString("npc", ""))
+		local Ability
+		for _, Entry in ipairs(tblNPC and tblNPC.Abilities or {}) do
+			if Entry.Type == strType then
+				Ability = Entry
+				break
+			end
+		end
+		if not Ability and strType == "summon" then return false, "it has no summon list" end
+		local entEnemy = IsValid(entNPC:GetEnemy()) and entNPC:GetEnemy() or entTarget
+		if not IsValid(entEnemy) then return false, "it has no target" end
+		if not Run(entNPC, Ability or {Type = strType}, entEnemy) then return false, "the target is out of range or out of sight" end
 		return true
 	end
 

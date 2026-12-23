@@ -61,52 +61,63 @@ All of these are placed with the map editor (`UD_Dev_EditMap`). They are defined
 
 | NPC | Where | Quests |
 | --- | --- | --- |
-| Sergeant Osric Varne (`quest_sergeant`) | Levy camp | Levels 1 to 19: gear, first kills, looting, searching chests; ends by sending you to Ulric |
-| Ulric of Dunmarrow (`quest_ulric`) | His camp: the palisade with the mine, reached through the cave by the lighthouse | Levels 22 to 75: the Threefold Council main story |
-| Maren Holt (`quest_maren`) | North road | Levels 15 to 40: Kaelmoor smuggling side quests |
-| Halvard Grey (`quest_halvard`) | Near Ulric | Levels 45 to 68: Vestergrim side quests; receives Ulric's council writ |
-| Mother Edda (`quest_edda`) | Between the Harrow house and the chapel graveyard | Levels 36 to 125: the Barrow Dead chain (below) |
-| Hilde Rook (`shop_quartermaster`) | Levy camp | Sells gear up to level 20 and starter materials |
-| Old Bettany (`shop_provisioner`) | Levy camp | Camp cook, sells food and bedrolls |
-| Brannoc Hale (`shop_smith`) | Next to the anvil | Master smith, sells every crafting material |
-| Dunmarrow Levyman (`dunmarrow_levyman`) | Around the camp | Friendly guards that fight Morvaine and bandits |
+| Sergeant Osric Varne (`quest_sergeant`) | Levy Camp | Levels 1 to 19: gear, first kills, looting, searching chests; ends by sending you to Ulric |
+| Ulric of Dunmarrow (`quest_ulric`) | Ulric's Camp, far west | Levels 22 to 75: the Threefold Council main story |
+| Maren Holt (`quest_maren`) | The Old Mine Tunnel, by the west mouth | Levels 15 to 40: Kaelmoor smuggling side quests |
+| Halvard Grey (`quest_halvard`) | The Weeping Statue | Levels 45 to 68: Vestergrim side quests; receives Ulric's council writ |
+| Mother Edda (`quest_edda`) | Barrow House, east edge of the field | Levels 36 to 125: the Barrow Dead chain (below) |
+| Hilde Rook (`shop_quartermaster`) | Not placed yet | Sells gear up to level 20 and starter materials |
+| Old Bettany (`shop_provisioner`) | Ulric's Camp | Camp cook, sells food and bedrolls |
+| Brannoc Hale (`shop_smith`) | Ulric's Camp | Master smith, sells every crafting material |
+| Carter (`travel_carter`) | Levy Camp, Ulric's Camp, Bremer Mere, the Old Mine Tunnel, Barrow House, the Weeping Statue | Fast travel between carters for coins (see Carters below) |
+| Dunmarrow Levyman (`dunmarrow_levyman`) | Not placed yet | Friendly guards that fight Morvaine and bandits |
 
 Enemies are Morvaine (`morvaine_recruit`, `_warden`, `_soldier`, `_outrider`, `_captain`, `_knight`, `_royalguard`, boss `_marshal`) and the Gallows Company bandits (`bandit_deserter`, `_brigand`, `_sellsword`, `_veteran`, `_footknight`, `_hedgeknight`, named `bandit_jory` and `bandit_wat`, boss `bandit_raubritter`). Bandits are their own race, so they fight Morvaine too.
 
 The story is spread over levels 1 to 75, and the Rebellion legendary chain (Ulric, after "The First Sitting") runs from 100 to 150. Grinding is expected between quests. Quest experience, coin and gear scale with the quest's level (`GM.QuestRewards`, `GM:GetQuestExp`, `GM:GetQuestMoney` and `GM:GetQuestGear` in `sh_combat.lua`): the Dunmarrow quests give half a level's worth of experience, main story quests 0.9, side quests 0.4, and a gear reward is the best crafted item of its kind at or below the quest's level.
 
-The map zones on rp_bremergard_forest, in walking order:
+The map zones on rp_bremergard_forest, roughly in levelling order. Spawn levels are the spawn point's level; each enemy rolls up to 2 levels either side of it.
 
-| Zone | Levels | Enemies |
+| Zone | Levels | What's there |
 | --- | --- | --- |
-| Levy camp | 1 | None (Sergeant Varne) |
-| Road camp | 2 to 10 | Morvaine recruits 2 to 5, wardens 8 to 9, a few soldiers 10 to 14 |
-| The mountain | 8 to 30 | Deserters 8 to 12, brigands 14 to 17 with Black Jory 18, then sellswords 24 to 30 and Wat 26 near the top; Red Hal (`bandit_redhal`) as a rare around 30 |
-| Ulric's camp | hub | Ulric; the mine tunnel leads to the cave by the lighthouse |
-| The walled town | not decided | |
-| The lighthouse | 20 to 37 | Morvaine outriders 20 to 25, soldiers 30 to 35, a captain 37 |
-| The Harrow house | 35 to 60 | Plague Dead and Barrow Runners 35 to 45, Bloated Dead 44 to 50, skeletons 50 to 60 |
-| The Gallows tent camp | 40 to 61 | Veterans 40 to 48, Gallows knights 50 to 57, hedge knights 58 to 60, Sir Gaspard Thorne 61 |
-| Outpost outside the Morvaine castle | 40 to 55 | Knights 40 to 50, Hallowgate Guards 50 to 55 |
-| The Morvaine castle | 60 to 100 | Knights and Hallowgate Guards 60 to 100, Marshal Vane 70 |
-| The chapel graveyard and catacombs | 85 to 125 | Skeletons 85 to 105, Barrow Lord 92 to 100, zombie guards 110 to 115, the Necromancer 125 |
+| Levy Camp | 1 to 5 | Sergeant Varne and a carter |
+| Road Camp | 3 to 10 | Morvaine recruits 2 to 4 on the road from Levy Camp, then recruits 5 and 7, wardens 9, soldiers 10 |
+| Bremer Mere | 1 to 10 | The fisher and a carter |
+| Deserters' Hill | 8 to 20 | Deserters 11 to 12, brigands 16, Black Jory 18, sellswords 20, Red Hal (`bandit_redhal`) 20 |
+| Smugglers' Hollow | 10 to 18 | Deserters 12 to 13, brigands 15 to 17 |
+| The Old Mine Tunnel | 18 to 25 | Maren Holt and a carter by the west mouth; Morvaine outriders 14 to 16 in the valley west of it; sellswords 19 to 23 and veterans 25 on the east side |
+| Redhal's Crag | 20 to 30 | Veterans 25 to 30, Wat 26, Gallows knights 27 to 30 |
+| Morvaine Outpost | 30 to 45 | Soldiers, wardens and outriders 31 to 38 around the foot of the castle; a captain, soldiers and knights 41 to 43 inside |
+| Barrow House | 35 to 60 | Mother Edda and a carter at the east edge. By day: Plague Dead 36 to 39, Barrow Runners 37, Bloated Dead 40. At night: Plague Dead, Runners and Bloated Dead 33 to 42 and skeletons 51 in and around the house. Bloated Dead 60 on the house mound at all hours |
+| Ferryman's Rest | 45 to 55 | Gallows knights 46 to 55, hedge knights 56 and Sir Gaspard Thorne 58 on the east side; three Morvaine wall archers 56 on the wall |
+| River Watch | 50 to 60 | Soldiers 50, Hallowgate Guards 52 |
+| The Weeping Statue | hub | Halvard Grey and a carter |
+| Ulric's Camp | hub | Ulric, the smith, the cook, the weapon sellers and a carter |
+| Vane's Hold | 60 to 75 | Knights 62 to 64, archers 63 to 64, Hallowgate Guards 66 to 68, Marshal Vane 70 |
+| The Great Hideout | 60 to 85 | Empty so far |
+| Necromancer's Graveyard | 85 to 125 | At night: skeletons 115 to 120 and the Necromancer 125 |
+| Pond Mill | 110 to 135 | Empty so far |
+| Gravenmark Keep | 130 to 150 | Wall archers 131 |
 
-| Quest | Level | Kill targets and where |
+| Quest | Level | Targets and where |
 | --- | --- | --- |
-| Green Steel | 2 | Recruits 2 to 4, road camp |
-| Wardens on the Road | 8 | Wardens 8 to 9, road camp |
-| Turncloaks in the Pines | 10 | Deserters 10 to 11, the mountain |
-| Iron for the Levy | 13 | Soldiers 13 to 14, road camp |
-| Black Jory | 16 | Brigands 16 to 17, Jory 18, the mountain |
-| A Loose Tongue | 24 | Sellswords 24 to 25, Wat 26, the mountain |
-| The Threefold Council | 35 | Soldiers 34 to 35, a captain 37, the lighthouse |
-| Night Crossing, Grell's Pride | 40, 42 | Knights 40 to 43, outpost outside the castle |
-| The Nephew's Warning | 50 | Soldiers 48 to 50, Hallowgate Guards 50 to 52, outpost outside the castle |
-| Grell's Honour | 55 | Gallows knights 55 to 57, tent camp |
-| The Robber Knight | 58 | Hedge knights 58 to 60, Thorne 61, tent camp |
-| The Marshal of the Crossing | 67 | Knights 66 to 68, Vane 70, the Morvaine castle |
+| Green Steel | 2 | Recruits 2 to 4, on the road west of Levy Camp |
+| Wardens on the Road | 8 | Wardens 9, Road Camp |
+| Turncloaks in the Pines | 10 | Deserters 11 to 13, Deserters' Hill or Smugglers' Hollow |
+| Iron for the Levy | 13 | Soldiers 10, Road Camp |
+| Spilled Wagons (Maren) | 15 | Seized cargo from outriders 14 to 16, the valley west of the Old Mine Tunnel |
+| Black Jory | 16 | Brigands 16 and Jory 18, Deserters' Hill |
+| A Loose Tongue (Maren) | 24 | Sellswords 19 to 23 at the Old Mine Tunnel (or 20 on Deserters' Hill), Wat 26 at Redhal's Crag |
+| Toll-Silver (Maren) | 32 | Company tolls from Red Hal, sellswords and veterans |
+| The Threefold Council | 35 | Soldiers 34 to 38 around the outpost, the captain 41 inside |
+| Night Crossing (Maren), Grell's Pride | 40, 42 | Knights 41 to 43, Morvaine Outpost |
+| Trophies for Vestergrim (Halvard) | 45 | Banners from wall archers, knights and Hallowgate Guards |
+| The Nephew's Warning | 50 | Soldiers 50 and Hallowgate Guards 52, River Watch |
+| Grell's Honour (Halvard) | 55 | Gallows knights 46 to 55, Ferryman's Rest |
+| The Robber Knight | 58 | Hedge knights 56 and Sir Gaspard Thorne 58, Ferryman's Rest |
+| The Marshal of the Crossing | 67 | Knights 62 to 64 and Marshal Vane 70, Vane's Hold |
 
-Sir Gaspard Thorne (`bandit_raubritter`) belongs at the tent camp around level 61; spawned lower, he is far stronger than anything near him. Outriders and veterans aren't quest targets and are good grinding packs. Between 75 and 100 there are no new quests except Mother Edda's Barrow Lord (92) and Ledger (100); the Morvaine castle is the grinding ground for that range, and its top levels lead into the Rebellion chain. "The Old Caches" needs at least two searchable chests near the camp.
+Sir Gaspard Thorne (`bandit_raubritter`) respawns every 3 minutes and is far stronger than the knights around him. The Gallows camp at Ferryman's Rest is about 1,100 units from the three Morvaine wall archers, so the two sides may fight each other. Outriders and veterans aren't quest targets and are good grinding packs. Between 75 and 100 there are no new quests except Mother Edda's Barrow Lord (92) and Ledger (100); the Morvaine castle is the grinding ground for that range, and its top levels lead into the Rebellion chain. "The Old Caches" needs at least two searchable chests near the camp.
 
 **The Barrow Dead** (`sh_npcs_undead.lua`, race `undead`) fight everyone, Morvaine and bandits included. Skeletons are `npc_citizen` wearing Garry's Mod's own `models/player/skeleton.mdl` as a `SkinModel`, with held items and their voices muted (`NPC.Mute`); they clatter apart when they die (`NPC.DeathSound`). The zombies are HL2's own zombies, so they move and attack like them, with their headcrabs taken off (`NPC.NoHeadcrab`): the headcrab bodygroups are hidden at spawn, and any headcrab that pops out of one on death is removed. The Plague Dead and Barrow Runners wear one of the 11 zombie playermodels at random; the Bloated Dead keep HL2's poison zombie, tinted a grave grey-green.
 
@@ -215,6 +226,7 @@ Hostile humans and skeletons are `npc_citizen`, whose own AI hangs back, strafes
 | `warcry` | Every NPC of its race nearby hits harder for a while and glows amber. | `Radius`, `Damage`, `Duration`, `Line`, `Sound` |
 | `guard` | Takes much less damage for a few seconds and glows blue. Wait it out. | `Duration`, `Reduction`, `Line` |
 | `blink` | Vanishes in dust: away from a target that gets too close, or with `Behind = true` to just behind the target. | `Range`, `Behind`, `Sound` |
+| `drain` | The boss stops and chants while a green circle grows under its target, who must be within `Range` and in sight. Everyone still inside when it fills is hit (the boss's normal hit times `Damage`), and the boss heals `Heal` of its health for each player caught. Step out of the circle. | `Range` (900), `Radius` (160), `Windup` (1.4), `Damage` (1.4), `Heal`, `Line`, `Sound`, `HitSound` |
 | `summon` | Calls NPCs. By default they rise from the ground and crumble when the boss dies; `Rise = false` and `Bound = false` make them walk in and stay, for soldiers. They give a quarter of the experience and no loot. | `NPC` (list), `Count`, `Max`, `LevelOffset`, `Line`, `Sound` |
 
 `Line` is announced to players near the boss. The bosses so far:
@@ -226,7 +238,7 @@ Hostile humans and skeletons are `npc_citizen`, whose own AI hangs back, strafes
 | Sir Gaspard Thorne (61) | Slam, war cry at 60%, rages at 30% |
 | Lord-Marshal Vane (70) | Raises his guard every 16 seconds, slam, rings a bell for two soldiers or knights at 50%, rages at 25% |
 | Barrow Lord (92 to 100) | Slam, rages at 35% |
-| The Necromancer (125) | Raises skeletons every 12 seconds, blinks away when you close in, tears open the graves for three more at 50%, rages at 20% |
+| The Necromancer (125) | Raises skeletons every 12 seconds, blinks away when you close in, drains life from under you every 14 seconds (healing 3% for each player caught), tears open the graves for three more at 50%, rages at 20% |
 | The Gravewight, The Pale Knight, The Night Beast | See Night monsters |
 
 ### Medieval weapons
@@ -257,7 +269,7 @@ Damage comes from `GM:GetWeaponTierPower(class, level)` in `gamemode/core/shared
 
 **Removed Underdone items.** The old sci-fi gear is gone: all guns and gun ammo, the cyborg, Overseer and Combine armor, the jetpack, gas mask, headcrab hat, scanner goggles, meta-carbon and composite shields, the EMP tool, power hammer, circular saw, car exhaust and anti-virus. Their two quests (Arsenal Upgrade and An offer you can't refuse) and the two sets went with them. A saved character that still holds one of these items is paid its old sell price in denars when it loads (`GM.RemovedItemValues` in `sh_items_removed.lua`). New characters start with a Rusty Sword, a Hunting Bow and 40 arrows.
 
-Only a few weapon shapes exist (Bremergard sword, axe, spear and hammer, the five NPC Melee Weapons models, and the six Morrowind longswords), so most tiers recolour a shape with the metal's tint. Swap in a better model or adjust positions with the armor builder (below). The NPC Melee Weapons models use the hand positions from that addon. Item ids did not change, so old saves still load, but levels moved: the Iron Longsword went from 10 to 30, the Steel Longsword from 25 to 50 and the Glass Longsword from 70 to 80.
+Only a few weapon shapes exist (Bremergard sword, axe, spear and hammer, the five NPC Melee Weapons models, and the six Morrowind longswords), so every tier is built from one of them and then given its own fittings out of props (see Crafted looks below). Swap in a better model or adjust positions with the armor builder (below). The NPC Melee Weapons models use the hand positions from that addon. Item ids did not change, so old saves still load, but levels moved: the Iron Longsword went from 10 to 30, the Steel Longsword from 25 to 50 and the Glass Longsword from 70 to 80.
 
 ### Medieval armor
 
@@ -284,7 +296,36 @@ How the numbers are set, all in `sh_combat.lua`:
 - Price is `16 x level^1.5` for weapons (`GM:GetGearPrice`). Armor uses 0.6 times its slot share of that (`GM:GetArmorPrice`).
 - Piece buffs: helmets give max health equal to half the level; shoulders and belts give strength equal to level / 60 from level 30. Boots are mostly for speed: they add `6 + level / 4` move speed (`stat_movespeed`, a hidden stat added straight to walk and run speed, base 270; `GM.Combat.BootSpeedBase` and `BootSpeedPerLevel`) and agility equal to level / 60 from level 30. The set bonus is max health equal to the level and strength equal to level / 40 (at least 1).
 
-The sets reuse the same prop-built shapes (three helmet shapes, the gambeson and breastplate, one pair of pauldrons, the sword belt and quilted belt, and the buckler, round and guard shields) with the metal parts re-textured and tinted per tier. Fit and tweak any of them with the armor builder.
+The sets reuse the same prop-built shapes (three helmet shapes, the gambeson and breastplate, one pair of pauldrons, the sword belt and quilted belt, and the buckler, round and guard shields) with the metal parts re-textured and tinted per tier, and each tier from 40 up adds its own fittings on top (see Crafted looks). Fit and tweak any of them with the armor builder.
+
+### Crafted looks
+
+Every crafted weapon, and every armor piece from the Warden's tier up, has a look of its own. The looks live in `sh_items_medieval_looks.lua`, which loads after `sh_items_medieval.lua` and `sh_items_armor_medieval.lua` and before `sh_items_zy_rarity.lua`, so the rarity variants ("of the Bear" and so on) get the same looks as their base item.
+
+- **Weapons.** `Looks` replaces each weapon's `Model`. Each weapon keeps its base shape and gets a kit for its metal, plus extras for its variant: rag wraps on the Rusty Sword, a crossbar on the Boar Spear, wings on partisans, flanges on maces, plates on mauls, horn tips on the short bow, curled tips on recurves, and winch gears on arbalests.
+- **Armor.** `Extras` adds parts to the end of the shapes in `sh_items_armor_medieval.lua`, so changes to a shape there still carry through. The Recruit's Kit, Garrison Plate, Leather and Iron-Shod Boots, the Buckler and the Round Shield stay plain, as the base look of their shapes.
+- **Kits by metal.**
+
+  | Metal | Kit |
+  | --- | --- |
+  | Iron | Rivets and side lugs |
+  | Steel | Spikes, langets and rows of rivets |
+  | Silver | Gear rosettes and blue gems |
+  | Glass | Crystal shards |
+  | Moonglass | Glowing orbs |
+  | Ebony | Black spikes |
+  | Ashen | Bone ribs and a skull pommel |
+  | Gravensteel | Battlement blocks, matching the wall, and violet gems |
+  | Dreadforged | Red claws, skulls and ember gems |
+  | Oathblade | A gold crown of spikes |
+
+- **Effects.** Glass, moonglass, ashen, gravensteel and dreadforged weapons and the Oathblade carry a faint effect from the Item effects system. On armor, only the glass, gravensteel and dreadforged helmets and shields do, so a full set does not turn into a light show.
+- **Old models kept.** The old model is kept in `Item.PlainModel`. The Rebellion legendaries copy that one, so they still look different from the crafted swords they are built on. Gravecaller tints the whole decorated Gravensteel Spear green.
+- **Morrowind longswords.** They used to bonemerge to the hand. They now attach at the hand like the other weapons, with the same position for all six, so their fittings also show on icons and dropped weapons.
+- **Hammers.** They now have a wrapped grip extension, with the pommel below the fist.
+- **NPCs.** An NPC holding a weapon with a `Vector` scale (the archers' yew longbow and steel warbow) now holds it at the right size (`sh_npc_bonemerge.lua`).
+
+The part positions were worked out outside the game against the real model meshes. If something sits wrong, wear the item with `UD_Dev_Wear <item>`, move the part in `UD_Dev_EditPaperDoll`, and copy the numbers into that item's entry in `sh_items_medieval_looks.lua`. Old icons show the old looks: run `UD_Dev_RenderIcons weapon_ force` and `UD_Dev_RenderIcons armor_ force`, then copy the files as described in Item icons.
 
 ### Jewelry
 
@@ -315,7 +356,7 @@ Loot sells for less than the crafted item it is based on because elites drop it 
 
 Greens and blues are generated at load time: every crafted weapon and armor piece (not jewelry) gets one copy per fitting suffix in `GM.LootSuffixes`, named `<item>_<suffix>` (for example `weapon_melee_steel_longsword_bear`, "Steel Longsword of the Bear"). Melee weapons get strength suffixes, ranged weapons dexterity ones, and armor both plus health. Rare suffixes "of Embers" (hits can set the target alight) and "of the Leech" (kills heal) carry powers. Bonuses scale with the expected stats and health at the item's level, so a suffix is worth about the same at level 10 and level 150. Copies keep their base item's model, icon and equipment set (a variant counts as the set piece), and are never crafted or sold in shops.
 
-Epics are hand-made uniques built on a crafted item, defined at the bottom of `sh_items_zy_rarity.lua` with `Unique(...)`. The first is Thorne's Oath, Sir Gaspard Thorne's sword (based on the Knight's Longsword, kills restore 5% health).
+Epics are hand-made uniques built on a crafted item with `GM:MakeUniqueItem(base, name, print name, info)` from `sh_items_zy_rarity.lua`. The first is Thorne's Oath, Sir Gaspard Thorne's sword (based on the Knight's Longsword, kills restore 5% health). An epic can bring its own `Model` and `Effects` in `info`; it then gets its own icon from the icon renderer instead of using its base item's. The boss trophies below are built this way.
 
 Items with powers use the skill hooks: anything in an item's `Hooks` runs from `Player:CallSkillHook` while it is worn, at rank 1, and there is a new `on_hit` hook (`ply, rank, victim, damage`) called whenever a player damages an NPC.
 
@@ -332,6 +373,25 @@ NPC.EliteLoot = {
 ```
 
 Sir Gaspard Thorne is the first elite. Rare and epic drops are announced in chat. All numbers are in `GM.Rarities` and `GM.RarityTuning` in `sh_rarity.lua`. Give yourself a variant with its name, for example `udk_edit_items_giveitem weapon_melee_longsword_warlord`; the item editor's give menu leaves the variants out.
+
+### Trophy weapons
+
+`sh_items_zy_trophies.lua`. Eight epic boss trophies, each a crafted weapon dressed up with HL2 bone, gib and antlion props: skulls, ribs, a spine, shoulder blades, claws, fangs and a meathook. The bosses' `NPC.EliteLoot.Epic` lists name their trophies, so every elite roll has the usual 5% epic chance to drop one. The Necromancer and the Night Beast roll twice.
+
+| Item | Built on | Level | Dropped by | Power |
+| --- | --- | --- | --- | --- |
+| Gravemaw (`unique_gravemaw`) | War Axe | 15 | Red Hal | +5% critical chance, and critical hits deal x2.5 instead of x2 |
+| Ossuary Blade (`unique_ossuary_blade`) | Steel Longsword | 50 | Barrow Lord | Kills burst into bone shards that hit every enemy within 160 units for 40% weapon damage |
+| Skullbreaker (`unique_skullbreaker`) | Steel Maul | 53 | Barrow Lord | Hits have a 12% chance to stagger for 1.5 seconds (0.75 on bosses) |
+| Butcher's Hymn (`unique_butchers_hymn`) | Steel Bearded Axe | 55 | Sir Gaspard Thorne | Each kill: attack 5% faster for 8 seconds, up to 3 stacks |
+| Barrow King's Blade (`unique_barrow_king`) | Gravensteel Longsword | 120 | The Necromancer | Blocking, parrying or dodging heals 2% and hits the attacker for 50% weapon damage |
+| Gravelight Bow (`unique_gravelight_bow`) | Gravensteel Recurve | 126 | The Necromancer | A ranged kill makes the next ranged hit within 8 seconds a critical hit |
+| Wyrmfang Partisan (`unique_wyrmfang`) | Dreadforged Spear | 148 | The Night Beast | Hits have a 15% chance to strike again for 60% weapon damage |
+| Sawtooth (`unique_sawtooth`) | Dreadforged Oathblade | 150 | The Night Beast | Hits on enemies below 30% health are always critical hits |
+
+Every power reacts to something (a kill, a hit, an avoided blow or a critical hit); none of them tick. Butcher's Hymn and Gravelight use two buffs defined in the same file, `buff_butchers_hymn` and `buff_gravelight`.
+
+To try them, `UD_Dev_Wear <item>` gives you the item if you don't have it and equips it whatever your level (single player, or superadmin). `UD_Dev_RenderIcons unique_` renders their icons. The part positions were worked out outside the game, so if a skull or claw sits wrong, wear the weapon, open `UD_Dev_EditPaperDoll` on the primary weapon slot, move the part, and copy the new numbers from **Copy item Lua** into that part's line in the `Model` table.
 
 ### Legendaries: the Rebellion
 
@@ -560,14 +620,17 @@ Characters can reach level 150. Each level needs more experience than the last (
 
 | Level | Experience to next level | Equal-level kills per level |
 | --- | --- | --- |
-| 1 | 26 | about 15 |
-| 10 | 400 | about 19 |
+| 1 | 26 | about 8 (15 without the early bonus) |
+| 10 | 400 | about 10 (19 without) |
+| 15 | 712 | about 14 (21 without) |
 | 25 | 1,562 | about 23 |
 | 50 | 5,000 | about 27 |
 | 100 | 17,500 | about 30 |
 | 149 | 37,026 | about 32 |
 
 A kill gives the enemy's max health x its level / your level / 12 x (1 + its level / 40) (`GM.KillExp` in `sh_combat.lua`). The level ratio is held between 0.25 and 1.5, so enemies far above you don't give runaway experience and grey enemies still give a little. The last factor (`LevelDivisor`) makes kills worth more as levels rise, so the number of kills per level stays between about 15 and 32 instead of climbing to 150. The table counts a standard enemy (`HealthPerLevel` 20) at your level; quests cover part of each level, so you need fewer kills than this.
+
+The first levels go faster: kills give double experience up to level 10, and the bonus shrinks evenly to nothing at level 20 (1.5x at level 15). Change it with `EarlyBonus`, `EarlyFullUntil` and `EarlyEndsAt` in `GM.KillExp`; `GM:GetEarlyExpBonus(level)` returns the current multiplier.
 
 You get one skill point per level and a bonus point every 10 levels (165 at level 150). The Skills tab in the main menu shows one linked tree with six columns: **Vitality** (health, armor, shields), **Strength** (melee, parrying), **Agility** (speed, dodging), **Dexterity** (bows and crossbows), **Fortune** (luck, coin, experience, squad) and **Wayfarer** (food, rest, carrying, fishing). Rows unlock at levels 1, 5, 12, 20, 30, 45, 60, 80, 105, 130 and 150. A skill needs at least one rank in **any one** of the skills it is linked to, and many skills link to the column next door as well as the one above, so you can cross from one column to another partway down. Agility has no starting skill of its own: Footwork opens from Steel Discipline (Strength) or Steady Aim (Dexterity). Hover a skill to light up its links. **Large view** opens the whole tree in a bigger window. Click a skill with a gold border to learn it; **Forget skills** refunds everything for 20 denars per level (at least 100).
 
@@ -634,6 +697,12 @@ Use the Wayfarer's Bedroll (or press E on a bed or bedroll prop) to sleep for a 
 
 The world map's picture is made once per map: stand somewhere in daylight (`UD_Dev_SetTime 12`) in single player and run `UD_Dev_RenderWorldMap`. It renders the area around the zones (`UD_Dev_RenderWorldMap world` renders the whole map instead) to `data/gravenmark_worldmap/<map>.png` and sets the map's bounds; press **Save map** in the map editor to keep the bounds. Copy the picture to `content/materials/gravenmark/worldmap/<map>.png` to ship it. If the picture comes out mirrored top to bottom compared with the player arrows, run `UD_Dev_RenderWorldMap keep flip`. Without a picture the map still shows zones and players on parchment.
 
+### Carters
+
+`sh_travel.lua`. A carter (`travel_carter`) is a wagon driver you place with the map editor like any other NPC. Press E on one to see the other carters' posts, each named after the zone it stands in, with its fare. Posts in zones you haven't discovered can't be picked until you have walked there once. Paying fades the screen to black, moves you next to the other carter and fades back in. You can't travel within 10 seconds of being hit or with an enemy chasing you, and you have to stay next to the carter while you choose.
+
+The fare is (2 + distance / 1000) x (0.3 + your level x 0.02) coins, at least 5 (`GM.Travel`). The longest trip, Levy Camp to Ulric's Camp (about 30,000 units), costs 16 coins at level 10, 29 at level 30 and 42 at level 50. Carters stand at Levy Camp, Ulric's Camp, Bremer Mere, the Old Mine Tunnel, Barrow House and the Weeping Statue. Moving or adding a carter in the map editor changes the destinations straight away. Two carters in the same zone count as one post, and a carter outside every zone is listed as "the wilds".
+
 ### Name plates and quest markers
 
 `cl_questmarkers.lua` and `cl_hud_npcinfo.lua`. Quest givers show a marker above their head, seen from far away, and the same marker on the minimap and world map:
@@ -668,14 +737,19 @@ Using a prop whose model is listed in `GM.SearchableProps` (`gamemode/init.lua`)
 | `UD_Dev_EditMap` | Opens or closes the map editor for NPC spawn points, props, player spawns, ore veins, patrol routes and zones. Layouts are saved per map to `data/underdone/Maps/<map>.txt`. |
 | `UD_Dev_RenderWorldMap [world\|keep] [flip]` | Renders the world map's picture from above and sets the map's bounds (see Zones and the world map). Run it in daylight, then press Save map in the map editor. |
 | `UD_Dev_SetTime <hour>` | Sets the time of day, 0 to 24. Without a number it prints the time. |
+| `UD_Dev_Cinematic` | Opens or closes the cinematic camera for trailers (see Cinematic camera below). Shots are saved per map to `data/underdone/cinematics/<map>.txt`. |
 | `UD_Dev_NightCheck` | Lists every NPC with a day or night spawn time in the console: whether it is allowed out now, whether it counts as fighting, its enemy and how long until it is forced out. |
 | `UD_Dev_SummonRoamer [route] [npc]` | Spawns a night monster on a ticked route, or on the route number given. |
+| `UD_Dev_SpawnNPC <npc> [level] [count]` | Spawns any NPC where you aim, facing you (Tab completes the name, and part of a name works, such as `necro`). The level defaults to the level of that NPC's spawn point on the map, otherwise yours. They are not saved to the map and do not respawn; `UD_Dev_SpawnNPC clear` removes them and anything they summoned. They fight, drop loot and give experience as normal. |
+| `UD_Dev_BossAbility <type>` | Makes the NPC you aim at, or else the nearest NPC with abilities within 3000 units, use an ability right now: `slam`, `enrage`, `warcry`, `guard`, `blink`, `summon` or `drain`. It uses the settings from that NPC's own ability list when it has one. It targets you if it has no enemy, and the ability's own range and sight checks still apply. |
+| `UD_Dev_God` | Turns god mode on or off, so you take no damage (handy when filming a fight). |
 | `UD_Dev_GiveGems <grade>` | Gives one gem of each kind, grade 1 to 8. |
 | `UD_ResetCharacter confirm` | Wipes your character (level, items, bank, skills, quests, trades) and starts a new one. Your old save is copied to `data/underdone/backups/` first. In single player the map restarts; on a server you are kicked and start fresh when you rejoin. Anyone can use it on themselves. |
 | `UD_Dev_EditPaperDoll` | The armor builder: design or adjust worn equipment from props and copy the item Lua. |
 | `UD_Dev_RenderIcons [filter] [force]` | Renders item icons from the item models into `data/gravenmark_icons/` (see Item icons). |
 | `UD_Dev_EditPaperDoll_Debug` | Prints what the armor builder and your character are drawing, for tracking down display problems. |
 | `UD_Dev_GiveItem <item> [amount]` | Gives you an item (single player, or superadmin). |
+| `UD_Dev_Wear <item>` | Gives you a wearable item if you don't have it and equips it, ignoring its level (single player, or superadmin). |
 | `UD_Dev_SetTrade <blacksmithing\|leatherworking\|tailoring\|mining\|fishing\|cooking\|all> <tier>` | Sets a trade to tier 1 to 15 (single player, or superadmin). |
 | `UD_Dev_FishingKit [tier]` | Admin or single player. Gives every pole, 3 of each fish, junk, a strongbox, both recipe cards and the market food used in recipes. With a tier, also sets Fishing and Cooking to that tier. |
 | `UD_OpenCraftMenu [smithing\|leatherwork\|tailoring]` | Opens the crafting window on that trade. Press E on a station to open it in game. |
@@ -698,6 +772,85 @@ Using the map editor:
 - **Zones** mode: click the ground for a zone's centre, give it a name, a radius and optionally a level range, and press **Add zone**. Its circle is drawn on the ground. Click near a zone's centre to change, move or remove it.
 - Press **Save map** when you are done; the window shows when there are unsaved changes.
 
+### Cinematic camera
+
+`UD_Dev_Cinematic` turns the view into a free camera for making trailers. Your character stays where it was, and NPCs ignore it and cannot hurt it while the editor is open. A cinematic is a list of **shots**. Each shot is a camera path through **keyframes** (position, angle, zoom and roll), and the camera glides along a smooth curve through them over the shot's length. A shot with no keyframes plays as a black title card. Shots save by themselves after every change.
+
+| Key | In the editor |
+| --- | --- |
+| Mouse, movement keys | Look and fly. Jump and crouch fly up and down, sprint is fast, walk is slow |
+| Mouse wheel, Z / C | Zoom |
+| Q / E, R | Roll the camera; R resets roll and zoom |
+| Left click | Add a keyframe after the selected one |
+| Right click | Retake the selected keyframe from the current view |
+| Backspace | Delete the selected keyframe |
+| Left / Right arrow | Select the previous or next keyframe (the camera jumps to it) |
+| Up / Down arrow | Select the previous or next shot |
+| N | New shot after the selected one |
+| P | Preview the selected shot (P again stops) |
+| Enter | Play every shot |
+| G | Move your character to the ground below the camera |
+| U | Undo |
+| F, H, X | Show or hide paths, show or hide the key list, close the editor |
+
+The screen shows the letterbox bars and a rule-of-thirds grid so you can frame shots, and every shot's path is drawn in the world, with numbered camera markers for the selected shot.
+
+`UD_Cine_Shot <field> <value>` changes the selected shot. Run it alone to see the shot's values; `-` clears a field.
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Label in the editor and in `UD_Cine_List` |
+| `length` | Seconds the shot lasts (default 6) |
+| `ease` | 0 moves at a steady speed, 1 starts and stops slowly (default 0.35) |
+| `fadein`, `fadeout` | Seconds of fade from and to black (default 0.8); 0 makes a hard cut |
+| `title`, `subtitle` | Large centred title in gold with a line under it, and a smaller line below. Use them on a shot with no keyframes for a title card |
+| `caption`, `captionsub` | Place name in the lower left with a small line under it, such as `Vane's Hold` and `Seat of the Morvaine` |
+| `hour` | Time of day set just before the shot. When it changes day to night the screen stays black for about 3 seconds while the light changes |
+| `command` | A console command run just before the shot, such as `UD_Dev_SummonRoamer 2` |
+| `follow` | The camera path moves with your character, so you can play while the camera tracks you |
+| `lookat` | The camera always aims at your character |
+| `hideplayer` | Hides your character and its gear for the shot (NPCs also ignore it) |
+| `keepactors` | Keeps the actors of the shot before instead of spawning new ones, so one staged fight can be filmed from several angles (see Actors and events) |
+| `lookatactor` | The camera always aims at this actor number, following it as it moves. Replaces `lookat` |
+| `followactor` | The camera path moves with this actor number, so the camera travels alongside it. Replaces `follow`; the keyframes you already placed keep their place around the actor |
+
+Other commands: `UD_Cine_List`, `UD_Cine_Select <n or name>`, `UD_Cine_New [name]`, `UD_Cine_Copy`, `UD_Cine_Delete [n]`, `UD_Cine_MoveShot <position>`, `UD_Cine_Undo`, `UD_Cine_Stop`, and `UD_Cine_Reload`, which reloads the shots from the data file after it was edited outside the game.
+
+#### Actors and events
+
+**Actors** are NPCs that belong to a shot. They spawn while the screen is black just before the shot (at least 1.5 seconds of black) and are removed when it ends. They fight, use their own abilities and react like any NPC, but they are not saved to the map and never respawn. Actors of different sides fight each other, and inside a cinematic `slam` and `drain` also hurt actors of the other side (40% of their health per hit), so a boss can be filmed fighting soldiers.
+
+- `UD_Cine_Actor <npc> [level] [count] [hold]` places an actor on the ground where the editor camera aims, facing the camera. Tab completes the name and part of a name works, such as `necro`. The level defaults to the level of that NPC's spawn point on the map; `-` keeps the default, so `UD_Cine_Actor morvaine_soldier - 3` places three at the map level. With a count, the copies stand in a ring around the first one.
+- The editor draws each actor as a red ring with a line showing which way it faces, labelled `#1 The Necromancer (map level)`. The numbers are used by events. The info box lists the shot's actors and events and shows any problems in red.
+- Adding `hold` (`UD_Cine_Actor morvaine_soldier 120 3 hold`) makes the actor stand still and ignore everyone, so the shot opens calm instead of with a fight already under way. A held actor wakes at a `wake` event, when it is hit, or when it is given an ability or `attack` event. Without `hold`, actors of different sides start fighting the moment they spawn. `UD_Cine_Actor hold <n> [on|off]` changes it later; held actors are labelled `held`.
+- `UD_Cine_Actor list`, `UD_Cine_Actor move <n>` (to where the camera aims), `UD_Cine_Actor remove <n>`, `UD_Cine_Actor clear`.
+- `UD_Cine_Actor spawn` spawns the shot's actors now so you can frame the shot around them; `UD_Cine_Actor despawn`, a preview or closing the editor removes them.
+
+**Events** happen at a set second of a shot: `UD_Cine_Event <seconds> <ability> [actor] [target]`. For example, `UD_Cine_Event 1.5 drain 1 2` makes actor #1 use `drain` on actor #2 one and a half seconds into the shot. Any actor can use `slam`, `drain`, `enrage`, `warcry`, `guard` and `blink` (with that NPC's own settings when it has the ability, otherwise the defaults); `summon` only works for NPCs with a summon list. `attack` sends the actor after the target without an ability. With no actor number it is #1; with no target it is the actor's current enemy, otherwise the nearest actor of another side, otherwise you. The ability's own range and sight checks still apply; if one fails, the console says why. Tab completes the ability after the seconds. `UD_Cine_Event list`, `UD_Cine_Event remove <n>` and `UD_Cine_Event clear` manage them.
+
+Other events:
+
+| Event | What happens |
+| --- | --- |
+| `UD_Cine_Event 3 wake [actor or all] [target]` | Wakes held actors (all of them when no number is given). With a target they go straight for it. |
+| `UD_Cine_Event 2 say 1 "The dead do not forget."` | A subtitle at the bottom of the picture with the speaker's name above it in gold. Use `0` instead of an actor number for a narrator with no name. Put a sound file after the line to play a voice with it, such as `... "Hold the line!" gravenmark/voice/hero/underattack_01.ogg`. The voice is played from the camera, so it is always heard and recorded. The subtitle stays up for a time that suits its length, or for the voice's length, whichever is longer. |
+| `UD_Cine_Event 4 lightning [delay]` | A flicker of blue-white light over the scene, with thunder `delay` seconds later (default 0.6; a longer delay sounds further away). Best at night. |
+
+To film one fight from several angles, put the actors in the first shot and turn on `keepactors` for the shots after it (`UD_Cine_Shot keepactors on`). Those shots use the first shot's actors and numbers, so their events can go on with the same fight, and they can cut hard (`fadeout 0` on the shot before, `fadein 0` on this one) because nothing new has to spawn. Previewing a `keepactors` shot on its own spawns the actors of the shot it keeps them from.
+
+Checking shots without watching them:
+
+- `UD_Cine_Snapshots [n | a-b | name]` flies to points along each shot (with its actors spawned) and saves a picture of each to `data/underdone/cinematics/preview/`, with `report.txt`: every keyframe's height above the ground, whether the path goes through walls, where each actor stands and any problems with the events.
+- `UD_Cine_Survey` writes the ground, roof and water height on a grid over the whole map to `data/underdone/cinematics/survey.txt`, for planning camera paths.
+
+Playing and recording:
+
+- `UD_Cine_Play` plays every shot. `UD_Cine_Play 3` plays one shot, `UD_Cine_Play 2-4` a range, or give a shot's name. The HUD is hidden, black letterbox bars are added and the picture gets a warm grade and vignette (`ud_cine_grade 0` turns those off).
+- `UD_Cine_Record` takes the same arguments and records to `garrysmod/videos/gravenmark_<label>_<date>.webm` (VP8 video, Vorbis sound), with GMod's built-in recorder. The game runs at a locked frame rate while recording, so the video is smooth even if the game is slow, and it may play slower than real time while it records. To get an MP4: `ffmpeg -i in.webm -c:v libx264 -crf 16 -c:a aac out.mp4`.
+- `UD_Cine_Clean` hides the HUD and adds the bars and grade while you play normally, for gameplay footage; `UD_Cine_Clean record` also records it. Run it again to stop.
+- To record with OBS instead, play with `UD_Cine_Play` while OBS records the game window.
+- While a cinematic plays or the editor is open, the area around the camera is sent to you even when your character is far away. NPCs far from every player barely move, so press G to put your character near a shot (and set `hideplayer` if it should not be seen). Sounds are also heard from where your character stands, not from the camera, so this matters for actor shots too.
+
 ## Client options
 
 | Console variable | Default | Effect |
@@ -708,6 +861,13 @@ Using the map editor:
 | `ud_zonetitles` | 1 | Show a zone's name when you walk into it |
 | `ud_worldmapkey` | m | Key that opens the world map (`ud_worldmap` toggles it too) |
 | `ud_lantern` | 1 | Carry a small light at night |
+| `ud_cine_aspect` | 2.39 | Letterbox shape during cinematics (0 turns the bars off) |
+| `ud_cine_grade` | 1 | Warm colour grade and vignette during cinematics |
+| `ud_cine_fps` | 30 | Frames per second of recorded cinematics (10 to 60) |
+| `ud_cine_width` | 0 | Width of recorded video; 0 uses your screen width |
+| `ud_cine_quality` | 1 | Video quality, 0 to 1 (1 is best and slowest) |
+| `ud_cine_bitrate` | 25000 | Video bitrate in kbit/s |
+| `ud_cine_sound` | 1 | Record game sound |
 
 ## Credits
 
@@ -715,3 +875,4 @@ Using the map editor:
 | --- | --- | --- |
 | Weapon clash sounds, from [Medieval sound effects - Weapon impacts](https://opengameart.org/content/medieval-sound-effects-weapon-impacts) | Ben Jaszczak and Brian Nelson (Still North Media) | CC0 |
 | NPC voices, from [Voice acting sketch [Open Dungeons]](https://opengameart.org/content/voice-acting-sketch-open-dungeons) | Eugene Loza | CC0 (dual-licensed CC0 and CC-BY-SA 3.0; used under CC0) |
+| The Necromancer's drain sound (`content/sound/gravenmark/boss/necromancer_drain.wav`), from unused sounds made for another game | Fjumberg Games | Used with permission |

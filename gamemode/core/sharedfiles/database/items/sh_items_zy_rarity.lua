@@ -67,19 +67,25 @@ for _, strBase in ipairs(tblBases) do
 	end
 end
 
-local function Unique(strBase, strName, strPrintName, tblInfo)
-	local tblBase = GM.DataBase.Items[strBase]
+function GM:MakeUniqueItem(strBase, strName, strPrintName, tblInfo)
+	local tblBase = self.DataBase.Items[strBase]
 	if not tblBase then return end
-	local Item = GM:MakeRarityItem(tblBase, strName, strPrintName, "epic")
-	local flBudget = GM.Rarities.epic.Budget
-	if tblInfo.Hooks then flBudget = flBudget * GM.RarityTuning.PowerStatShare end
-	GM:AddRarityStats(Item, tblInfo.Stats, flBudget)
+	local Item = self:MakeRarityItem(tblBase, strName, strPrintName, "epic")
+	local flBudget = self.Rarities.epic.Budget
+	if tblInfo.Hooks then flBudget = flBudget * self.RarityTuning.PowerStatShare end
+	self:AddRarityStats(Item, tblInfo.Stats, flBudget)
+	if tblInfo.Model then
+		Item.Model = table.Copy(tblInfo.Model)
+		Item.Generated = nil
+	end
+	if tblInfo.Effects then Item.Effects = table.Copy(tblInfo.Effects) end
 	Item.Desc = tblInfo.Desc or Item.Desc
 	Item.Lore = tblInfo.Lore
 	Item.Hooks = tblInfo.Hooks
 	Item.PowerDesc = tblInfo.PowerDesc
 	Item.Unique = true
 	RegisterLoot(Item)
+	return Item
 end
 
 function GM:MakeLegendaryItem(tblBase, strName, strPrintName, tblInfo)
@@ -105,7 +111,7 @@ function GM:MakeLegendaryItem(tblBase, strName, strPrintName, tblInfo)
 	return Item
 end
 
-Unique("weapon_melee_longsword", "unique_thornes_oath", "Thorne's Oath", {
+GM:MakeUniqueItem("weapon_melee_longsword", "unique_thornes_oath", "Thorne's Oath", {
 	Desc = "Sir Gaspard's own blade, its crossguard bent from a joust he did not lose.",
 	Lore = "He swore to protect the road. He never said from whom.",
 	Stats = {stat_strength = 0.7, stat_maxhealth = 0.3},

@@ -47,6 +47,7 @@ NPC.Abilities = {
 Register.NPC(NPC)
 
 local NPC = Roamer("roamer_nightbeast", "The Night Beast", "That Which Hunts the Dark", nil, nil, 110, 12)
+NPC.EliteLoot = {Rolls = 2, Epic = {"unique_wyrmfang", "unique_sawtooth"}}
 NPC.SpawnName = "npc_antlionguard"
 NPC.Race = "beast"
 NPC.Weapon = nil

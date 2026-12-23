@@ -160,6 +160,13 @@ NPC.Voice = "dwarf"
 NPC.DeathDistance = 14
 Register.NPC(NPC)
 
+local NPC = QuickNPC("travel_carter", "Carter", "npc_breen", "human", nil, "models/Humans/Group02/Male_08.mdl")
+NPC = AddBool(NPC, false, true, true)
+NPC.Title = "Wagon Driver"
+NPC.Travel = true
+NPC.DeathDistance = 14
+Register.NPC(NPC)
+
 local NPC = QuickNPC("dunmarrow_levyman", "Dunmarrow Levyman", "npc_citizen", "human", 400, Mercs .. "englishconscript.mdl")
 NPC = AddMultiplier(NPC, 25, 3)
 NPC.Weapon = "npc_short_sword_shield"
@@ -294,7 +301,7 @@ NPC.Abilities = {
 	{Type = "warcry", Interval = 22, Radius = 700, Damage = 1.3, Duration = 10, Line = "Red Hal bellows for the Company!"},
 	{Type = "enrage", Health = 0.35, Damage = 1.4},
 }
-NPC.EliteLoot = {}
+NPC.EliteLoot = {Epic = {"unique_gravemaw"}}
 NPC = AddDrop(NPC, "money", 100, 200, 350)
 NPC = AddDrop(NPC, "dm_company_toll", 100, 2, 3)
 NPC = AddDrop(NPC, "dm_ashbeads", 100, 1, 2)
@@ -346,7 +353,7 @@ NPC.Abilities = {
 	{Type = "warcry", Health = 0.6, Radius = 800, Damage = 1.35, Duration = 12, Line = "Thorne roars: \"To me, you dogs!\""},
 	{Type = "enrage", Health = 0.3, Damage = 1.5, Line = "Sir Gaspard Thorne will not yield!"},
 }
-NPC.EliteLoot = {Epic = {"unique_thornes_oath"}}
+NPC.EliteLoot = {Epic = {"unique_thornes_oath", "unique_butchers_hymn"}}
 NPC = AddDrop(NPC, "money", 100, 300, 500)
 NPC = AddDrop(NPC, "weapon_melee_longsword", 12)
 NPC = AddDrop(NPC, "armor_helm_greathelm", 10)

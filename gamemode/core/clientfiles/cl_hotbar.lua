@@ -75,10 +75,10 @@ local KeyEventsDebug = false
 local KeyEventsDebugChaty = false
 local function ThinkKeyDetect()
 	if IsValid(GAMEMODE.HotBarPanel) then
-		GAMEMODE.HotBarPanel:SetVisible(GAMEMODE.ConVarShowHUD:GetBool())
+		GAMEMODE.HotBarPanel:SetVisible(GAMEMODE.ConVarShowHUD:GetBool() and not GAMEMODE.CinematicHideHUD)
 	end
 
-	if LocalPlayer().UD_IsChating then return end
+	if LocalPlayer().UD_IsChating or GAMEMODE.CinematicFreecam then return end
 	for i = 1, 130 do
 		KeyEvents[i] = KeyEvents[i] or 0
 		if input.IsKeyDown(i) then
