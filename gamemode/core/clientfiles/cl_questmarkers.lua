@@ -38,6 +38,7 @@ local function ComputeMarker(strNPC)
 	local ply = LocalPlayer()
 	local tblNPC = NPCTable(strNPC)
 	if not IsValid(ply) or not ply.Data or not tblNPC then return nil end
+	if not GAMEMODE:IsNPCInPhase(ply, strNPC) then return nil end
 	local strMarker
 	for strQuest, tblInfo in pairs(ply.Data.Quests or {}) do
 		local tblQuest = QuestTable(strQuest)
@@ -59,16 +60,19 @@ local function ComputeMarker(strNPC)
 end
 
 local Cache = {}
-function GM:GetQuestMarker(ent)
-	if not IsValid(ent) then return nil end
-	local strNPC = ent:GetNWString("npc")
-	if strNPC == "" then return nil end
+function GM:GetQuestMarkerByName(strNPC)
+	if not strNPC or strNPC == "" then return nil end
 	local tblCached = Cache[strNPC]
 	if tblCached and tblCached.Expires > RealTime() then return tblCached.Marker end
 	local boolOk, strMarker = pcall(ComputeMarker, strNPC)
 	if not boolOk then strMarker = nil end
 	Cache[strNPC] = {Marker = strMarker, Expires = RealTime() + CacheTime}
 	return strMarker
+end
+
+function GM:GetQuestMarker(ent)
+	if not IsValid(ent) then return nil end
+	return self:GetQuestMarkerByName(ent:GetNWString("npc"))
 end
 
 function GM:DrawQuestMarker(strMarker, x, y, boolSmall, intAlpha)
@@ -79,6 +83,58 @@ function GM:DrawQuestMarker(strMarker, x, y, boolSmall, intAlpha)
 	local Outline = intAlpha and Color(ColorOutline.r, ColorOutline.g, ColorOutline.b, intAlpha) or ColorOutline
 	draw.SimpleTextOutlined(Style.Text, boolSmall and "UD_QuestMarkerSmall" or "UD_QuestMarker", x, y, Col, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, boolSmall and 1 or 2, Outline)
 end
+
+GM.RouteMarkerColor = Color(110, 190, 255)
+local ColorRouteText = Color(235, 225, 200)
+
+function GM:GetActiveRouteSteps()
+	local ply = LocalPlayer()
+	local tblSteps = {}
+	if not IsValid(ply) or not ply.Data then return tblSteps end
+	for strQuest in pairs(ply.Data.Quests or {}) do
+		local intNext, Step = ply:GetRouteStep(strQuest)
+		if intNext then table.insert(tblSteps, {Quest = strQuest, Index = intNext, Step = Step, Route = QuestTable(strQuest).Route}) end
+	end
+	return tblSteps
+end
+
+function GM:GetRouteDistanceText(vecPosition)
+	return math.Round(LocalPlayer():GetPos():Distance(vecPosition) * 0.01905) .. " m"
+end
+
+function GM:DrawRouteMarker(x, y, intSize, intAlpha)
+	local Col = self.RouteMarkerColor
+	local intA = intAlpha or 255
+	local tblPoly = {{x = x, y = y - intSize}, {x = x + intSize * 0.7, y = y}, {x = x, y = y + intSize}, {x = x - intSize * 0.7, y = y}}
+	draw.NoTexture()
+	surface.SetDrawColor(Col.r, Col.g, Col.b, intA)
+	surface.DrawPoly(tblPoly)
+	surface.SetDrawColor(ColorOutline.r, ColorOutline.g, ColorOutline.b, intA)
+	for i = 1, #tblPoly do
+		local A, B = tblPoly[i], tblPoly[i % #tblPoly + 1]
+		surface.DrawLine(A.x, A.y, B.x, B.y)
+	end
+end
+
+hook.Add("HUDPaint", "UD_DrawRouteMarkers", function()
+	local ply = LocalPlayer()
+	if not IsValid(ply) or not ply.Data or GAMEMODE.CinematicFreecam then return end
+	local intMargin = 40
+	for _, Active in ipairs(GAMEMODE:GetActiveRouteSteps()) do
+		local vecTarget = Active.Step.Position + Vector(0, 0, 48)
+		local Screen = vecTarget:ToScreen()
+		local x, y = Screen.x, Screen.y
+		if not Screen.visible then
+			local flYaw = math.AngleDifference((vecTarget - EyePos()):Angle().y, EyeAngles().y)
+			x = flYaw > 0 and intMargin or ScrW() - intMargin
+			y = ScrH() / 2
+		end
+		x = math.Clamp(x, intMargin, ScrW() - intMargin)
+		y = math.Clamp(y, intMargin, ScrH() - intMargin)
+		GAMEMODE:DrawRouteMarker(x, y, 11)
+		draw.SimpleTextOutlined(GAMEMODE:GetRouteDistanceText(Active.Step.Position), "UD_QuestMarkerSmall", x, y + 22, ColorRouteText, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, ColorOutline)
+	end
+end)
 
 hook.Add("HUDPaint", "UD_DrawQuestMarkers", function()
 	local ply = LocalPlayer()

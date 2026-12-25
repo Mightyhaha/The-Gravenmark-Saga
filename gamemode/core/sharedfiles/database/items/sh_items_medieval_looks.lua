@@ -1426,78 +1426,78 @@ Extras.armor_helm_dread = {
 
 Extras.armor_chest_steel = {
 	Parts = {
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.81, 2.4, 1.95), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.81, 2.4, 4.58), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.81, 2.4, 7.2), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.81, 2.4, 9.83), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.81, 2.4, 12.45), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.81, -2.4, 1.95), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.81, -2.4, 4.58), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.81, -2.4, 7.2), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.81, -2.4, 9.82), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.81, -2.4, 12.45), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(5.7, -5.4, 13.55), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.49, -3.6, 13.55), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.92, -1.8, 13.55), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(7.06, 0, 13.55), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.92, 1.8, 13.55), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.49, 3.6, 13.55), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(5.7, 5.4, 13.55), Angle = Angle(0, 180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.53, 2.4, -2.4), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal", Bone = "ValveBiped.Bip01_Spine1"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.9, 2.4, 0.23), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.9, 2.4, 2.85), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.9, 2.4, 5.47), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.9, 2.4, 8.1), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.53, -2.4, -2.4), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal", Bone = "ValveBiped.Bip01_Spine1"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.9, -2.4, 0.23), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.9, -2.4, 2.85), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.9, -2.4, 5.48), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.9, -2.4, 8.1), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(5.79, -5.4, 9.2), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.58, -3.6, 9.2), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(7.01, -1.8, 9.2), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(7.47, 0, 9.2), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(7.01, 1.8, 9.2), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.58, 3.6, 9.2), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(5.79, 5.4, 9.2), Angle = Angle(0, -180, 0), Scale = Vector(0.0506, 0.0506, 0.0506), Color = Color(120, 120, 130, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
 	},
 }
 
 Extras.armor_chest_silver = {
 	Parts = {
-		{Model = "models/mechanics/gears/gear12x6_small.mdl", Position = Vector(0, -8.95, 7.27), Angle = Angle(0, 90, -90), Scale = Vector(0.3235, 0.3235, 0.1262), Color = Color(238, 238, 248, 255), Material = "models/shiny"},
-		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(0, -8.95, 6.82), Angle = Angle(0, 90, -90), Scale = Vector(0.2842, 0.2842, 0.2842), Color = Color(80, 130, 255, 255), Material = "models/shiny"},
-		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(-1.8, -12.95, 6.87), Angle = Angle(0, 113.38, -90), Scale = Vector(0.1776, 0.1776, 0.1776), Color = Color(80, 130, 255, 255), Material = "models/shiny"},
-		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(1.8, -12.95, 6.87), Angle = Angle(0, 66.62, -90), Scale = Vector(0.1776, 0.1776, 0.1776), Color = Color(80, 130, 255, 255), Material = "models/shiny"},
+		{Model = "models/mechanics/gears/gear12x6_small.mdl", Position = Vector(0, -4.6, 7.42), Angle = Angle(0, 90, -90), Scale = Vector(0.3235, 0.3235, 0.1262), Color = Color(238, 238, 248, 255), Material = "models/shiny"},
+		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(0, -4.6, 6.97), Angle = Angle(0, 90, -90), Scale = Vector(0.2842, 0.2842, 0.2842), Color = Color(80, 130, 255, 255), Material = "models/shiny"},
+		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(-1.74, -8.6, 6.96), Angle = Angle(0, 113.55, -90), Scale = Vector(0.1776, 0.1776, 0.1776), Color = Color(80, 130, 255, 255), Material = "models/shiny"},
+		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(1.74, -8.6, 6.96), Angle = Angle(0, 66.45, -90), Scale = Vector(0.1776, 0.1776, 0.1776), Color = Color(80, 130, 255, 255), Material = "models/shiny"},
 	},
 }
 
 Extras.armor_chest_glass = {
 	Parts = {
-		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(0, -9.45, 6.12), Angle = Angle(0, 90, -90), Scale = Vector(0.3908, 0.3908, 0.3908), Color = Color(150, 255, 200, 255), Material = "models/shiny"},
-		{Model = "models/gibs/glass_shard01.mdl", Position = Vector(-9.45, 2.16, 7.17), Angle = Angle(90, -174.78, 0), Scale = Vector(0.0992, 0.1803, 0.1803), Color = Color(130, 225, 175, 255), Material = "models/shiny"},
-		{Model = "models/gibs/glass_shard01.mdl", Position = Vector(-4.91, 10.88, 7.16), Angle = Angle(29.99, -88.26, 90), Scale = Vector(0.0992, 0.1803, 0.1803), Color = Color(130, 225, 175, 255), Material = "models/shiny"},
-		{Model = "models/gibs/glass_shard01.mdl", Position = Vector(4.91, 10.88, 7.16), Angle = Angle(-29.99, -91.74, 90), Scale = Vector(0.0992, 0.1803, 0.1803), Color = Color(130, 225, 175, 255), Material = "models/shiny"},
-		{Model = "models/gibs/glass_shard01.mdl", Position = Vector(9.45, 2.16, 7.17), Angle = Angle(-90, -5.22, 0), Scale = Vector(0.0992, 0.1803, 0.1803), Color = Color(130, 225, 175, 255), Material = "models/shiny"},
-		{Model = "models/gibs/glass_shard01.mdl", Position = Vector(4.54, -5.49, 7.16), Angle = Angle(-29.99, 88.26, -90), Scale = Vector(0.0992, 0.1803, 0.1803), Color = Color(130, 225, 175, 255), Material = "models/shiny"},
-		{Model = "models/gibs/glass_shard01.mdl", Position = Vector(-4.54, -5.49, 7.16), Angle = Angle(29.99, 91.74, -90), Scale = Vector(0.0992, 0.1803, 0.1803), Color = Color(130, 225, 175, 255), Material = "models/shiny"},
+		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(0, -5.1, 6.27), Angle = Angle(0, 90, -90), Scale = Vector(0.3908, 0.3908, 0.3908), Color = Color(150, 255, 200, 255), Material = "models/shiny"},
+		{Model = "models/gibs/glass_shard01.mdl", Position = Vector(-5.1, 2.14, 7.27), Angle = Angle(90, -174.74, 0), Scale = Vector(0.0992, 0.1803, 0.1803), Color = Color(130, 225, 175, 255), Material = "models/shiny"},
+		{Model = "models/gibs/glass_shard01.mdl", Position = Vector(-2.74, 7.11, 7.25), Angle = Angle(29.99, -88.25, 90), Scale = Vector(0.0992, 0.1803, 0.1803), Color = Color(130, 225, 175, 255), Material = "models/shiny"},
+		{Model = "models/gibs/glass_shard01.mdl", Position = Vector(2.74, 7.11, 7.25), Angle = Angle(-29.99, -91.75, 90), Scale = Vector(0.0992, 0.1803, 0.1803), Color = Color(130, 225, 175, 255), Material = "models/shiny"},
+		{Model = "models/gibs/glass_shard01.mdl", Position = Vector(5.1, 2.14, 7.27), Angle = Angle(-90, -5.26, 0), Scale = Vector(0.0992, 0.1803, 0.1803), Color = Color(130, 225, 175, 255), Material = "models/shiny"},
+		{Model = "models/gibs/glass_shard01.mdl", Position = Vector(2.36, -1.73, 7.25), Angle = Angle(-29.99, 88.25, -90), Scale = Vector(0.0992, 0.1803, 0.1803), Color = Color(130, 225, 175, 255), Material = "models/shiny"},
+		{Model = "models/gibs/glass_shard01.mdl", Position = Vector(-2.36, -1.73, 7.25), Angle = Angle(29.99, 91.75, -90), Scale = Vector(0.0992, 0.1803, 0.1803), Color = Color(130, 225, 175, 255), Material = "models/shiny"},
 	},
 }
 
 Extras.armor_chest_ebony = {
 	Parts = {
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(0, -0.79, 8.19), Angle = Angle(0, 90, -70.71), Scale = Vector(0.0253, 0.0253, 0.0527), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(0, -3.62, 9.18), Angle = Angle(0, 90, -70.71), Scale = Vector(0.0253, 0.0253, 0.0527), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(0, -6.45, 10.17), Angle = Angle(0, 90, -70.71), Scale = Vector(0.0253, 0.0253, 0.0527), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(0, -9.28, 11.16), Angle = Angle(0, 90, -70.71), Scale = Vector(0.0253, 0.0253, 0.0527), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(0.12, -5.74, 17.1), Angle = Angle(0, -178.74, -36.65), Scale = Vector(0.0211, 0.0211, 0.0379), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(-0.12, -5.74, 17.1), Angle = Angle(0, -1.27, -36.65), Scale = Vector(0.0211, 0.0211, 0.0379), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(1.05, 3.15, 6.28), Angle = Angle(0, 98.76, -70.71), Scale = Vector(0.0253, 0.0253, 0.0527), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal", Bone = "ValveBiped.Bip01_Spine1"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(0, 0.54, 7.89), Angle = Angle(0, 90, -70.71), Scale = Vector(0.0253, 0.0253, 0.0527), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(0, -2.3, 8.88), Angle = Angle(0, 90, -70.71), Scale = Vector(0.0253, 0.0253, 0.0527), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(0, -5.13, 9.87), Angle = Angle(0, 90, -70.71), Scale = Vector(0.0253, 0.0253, 0.0527), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(0.11, -8.21, 14.66), Angle = Angle(0, -178.34, -48.74), Scale = Vector(0.0211, 0.0211, 0.0379), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(-0.11, -8.21, 14.66), Angle = Angle(0, -1.67, -48.74), Scale = Vector(0.0211, 0.0211, 0.0379), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
 	},
 }
 
 Extras.armor_chest_graven = {
 	Parts = {
-		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.62, 0, 9.95), Angle = Angle(0, 180, 0), Scale = Vector(0.0592, 0.7445, 0.1354), Color = Color(95, 75, 130, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.67, -1.22, 11.65), Angle = Angle(0, 160.41, 0), Scale = Vector(0.0592, 0.1269, 0.1523), Color = Color(95, 75, 130, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.42, -0.56, 11.65), Angle = Angle(0, 174.78, 0), Scale = Vector(0.0592, 0.1269, 0.1523), Color = Color(95, 75, 130, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.42, 0.56, 11.65), Angle = Angle(0, -174.78, 0), Scale = Vector(0.0592, 0.1269, 0.1523), Color = Color(95, 75, 130, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.67, 1.22, 11.65), Angle = Angle(0, -160.41, 0), Scale = Vector(0.0592, 0.1269, 0.1523), Color = Color(95, 75, 130, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(0, -6.95, 6.37), Angle = Angle(0, 90, -90), Scale = Vector(0.3197, 0.3197, 0.3197), Color = Color(180, 90, 255, 255), Material = "models/shiny"},
+		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.77, 0, 5.6), Angle = Angle(0, -180, 0), Scale = Vector(0.0592, 0.7445, 0.1354), Color = Color(95, 75, 130, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.76, -1.17, 7.3), Angle = Angle(0, 160.26, 0), Scale = Vector(0.0592, 0.1269, 0.1523), Color = Color(95, 75, 130, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.52, -0.54, 7.3), Angle = Angle(0, 174.74, 0), Scale = Vector(0.0592, 0.1269, 0.1523), Color = Color(95, 75, 130, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.52, 0.54, 7.3), Angle = Angle(0, -174.74, 0), Scale = Vector(0.0592, 0.1269, 0.1523), Color = Color(95, 75, 130, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.76, 1.17, 7.3), Angle = Angle(0, -160.26, 0), Scale = Vector(0.0592, 0.1269, 0.1523), Color = Color(95, 75, 130, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(0, -2.6, 6.52), Angle = Angle(0, 90, -90), Scale = Vector(0.3197, 0.3197, 0.3197), Color = Color(180, 90, 255, 255), Material = "models/shiny"},
 	},
 }
 
 Extras.armor_chest_dread = {
 	Parts = {
-		{Model = "models/gibs/hgibs.mdl", Position = Vector(8.22, 0, 10.45), Angle = Angle(0, 180, 0), Scale = Vector(0.3864, 0.3864, 0.3864), Color = Color(170, 60, 50, 255)},
-		{Model = "models/gibs/hgibs_rib.mdl", Position = Vector(5.43, -2.86, 7.07), Angle = Angle(3.76, -122.02, 0.62), Scale = Vector(0.36, 0.36, 0.36), Color = Color(120, 35, 30, 255)},
-		{Model = "models/gibs/hgibs_rib.mdl", Position = Vector(5.44, -3.58, -6.93), Angle = Angle(3.76, 122.12, -174.67), Scale = Vector(0.36, 0.36, 0.36), Color = Color(120, 35, 30, 255)},
-		{Model = "models/gibs/hgibs_rib.mdl", Position = Vector(5.59, -2.88, 4.68), Angle = Angle(3.76, -122.02, 0.62), Scale = Vector(0.36, 0.36, 0.36), Color = Color(120, 35, 30, 255)},
-		{Model = "models/gibs/hgibs_rib.mdl", Position = Vector(5.6, -3.35, -4.54), Angle = Angle(3.76, 122.12, -174.67), Scale = Vector(0.36, 0.36, 0.36), Color = Color(120, 35, 30, 255)},
-		{Model = "models/gibs/hgibs_rib.mdl", Position = Vector(5.75, -2.91, 2.28), Angle = Angle(3.76, -122.02, 0.62), Scale = Vector(0.36, 0.36, 0.36), Color = Color(120, 35, 30, 255)},
-		{Model = "models/gibs/hgibs_rib.mdl", Position = Vector(5.76, -3.13, -2.16), Angle = Angle(3.76, 122.12, -174.67), Scale = Vector(0.36, 0.36, 0.36), Color = Color(120, 35, 30, 255)},
+		{Model = "models/gibs/hgibs.mdl", Position = Vector(8.37, 0, 6.1), Angle = Angle(0, -180, 0), Scale = Vector(0.3864, 0.3864, 0.3864), Color = Color(170, 60, 50, 255)},
+		{Model = "models/gibs/hgibs_rib.mdl", Position = Vector(5.93, -2.86, 2.72), Angle = Angle(3.43, -123.45, 0.71), Scale = Vector(0.36, 0.36, 0.36), Color = Color(120, 35, 30, 255)},
+		{Model = "models/gibs/hgibs_rib.mdl", Position = Vector(5.93, -3.14, -2.6), Angle = Angle(3.43, 123.45, -174.77), Scale = Vector(0.36, 0.36, 0.36), Color = Color(120, 35, 30, 255)},
+		{Model = "models/gibs/hgibs_rib.mdl", Position = Vector(6.04, -2.91, 0.33), Angle = Angle(3.51, -123.18, 0.68), Scale = Vector(0.36, 0.36, 0.36), Color = Color(120, 35, 30, 255)},
+		{Model = "models/gibs/hgibs_rib.mdl", Position = Vector(6.04, -2.94, -0.22), Angle = Angle(3.51, 123.18, -174.74), Scale = Vector(0.36, 0.36, 0.36), Color = Color(120, 35, 30, 255)},
+		{Model = "models/gibs/hgibs_rib.mdl", Position = Vector(6.16, -2.48, -2.09), Angle = Angle(3.45, -124.86, 0.57), Scale = Vector(0.36, 0.36, 0.36), Color = Color(120, 35, 30, 255), Bone = "ValveBiped.Bip01_Spine"},
+		{Model = "models/gibs/hgibs_rib.mdl", Position = Vector(6.16, -2.26, 2.14), Angle = Angle(3.45, 124.86, -174.63), Scale = Vector(0.36, 0.36, 0.36), Color = Color(120, 35, 30, 255), Bone = "ValveBiped.Bip01_Spine"},
 	},
 }
 
@@ -1571,71 +1571,71 @@ Extras.armor_shoulder_dread = {
 
 Extras.armor_belt_steel = {
 	Parts = {
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(5.05, 6.33, 0.81), Angle = Angle(0, 0, 0), Scale = Vector(0.0675, 0.0675, 0.0675), Color = Color(205, 212, 225, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-5.05, 6.33, 0.81), Angle = Angle(0, 0, 0), Scale = Vector(0.0675, 0.0675, 0.0675), Color = Color(205, 212, 225, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-6.58, 3.17, 0.81), Angle = Angle(0, 0, 0), Scale = Vector(0.0675, 0.0675, 0.0675), Color = Color(205, 212, 225, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-7.07, 0, 0.81), Angle = Angle(0, 0, 0), Scale = Vector(0.0675, 0.0675, 0.0675), Color = Color(205, 212, 225, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-6.58, -3.17, 0.81), Angle = Angle(0, 0, 0), Scale = Vector(0.0675, 0.0675, 0.0675), Color = Color(205, 212, 225, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-5.05, -6.33, 0.81), Angle = Angle(0, 0, 0), Scale = Vector(0.0675, 0.0675, 0.0675), Color = Color(205, 212, 225, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(5.05, -6.33, 0.81), Angle = Angle(0, 0, 0), Scale = Vector(0.0675, 0.0675, 0.0675), Color = Color(205, 212, 225, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(5.18, 6.07, -0.44), Angle = Angle(0, 180, 180), Scale = Vector(0.0675, 0.0675, 0.0675), Color = Color(205, 212, 225, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-4.87, 6.53, -0.44), Angle = Angle(0, 180, 180), Scale = Vector(0.0675, 0.0675, 0.0675), Color = Color(205, 212, 225, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-6.56, 3.32, -0.44), Angle = Angle(0, 180, 180), Scale = Vector(0.0675, 0.0675, 0.0675), Color = Color(205, 212, 225, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-7.07, 0, -0.44), Angle = Angle(0, 180, 180), Scale = Vector(0.0675, 0.0675, 0.0675), Color = Color(205, 212, 225, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-6.56, -3.32, -0.44), Angle = Angle(0, 180, 180), Scale = Vector(0.0675, 0.0675, 0.0675), Color = Color(205, 212, 225, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-4.87, -6.53, -0.44), Angle = Angle(0, 180, 180), Scale = Vector(0.0675, 0.0675, 0.0675), Color = Color(205, 212, 225, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(5.18, -6.07, -0.44), Angle = Angle(0, 180, 180), Scale = Vector(0.0675, 0.0675, 0.0675), Color = Color(205, 212, 225, 255), Material = "nayrbarr/round shield/steelplt"},
 	},
 }
 
 Extras.armor_belt_silver = {
 	Parts = {
-		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(0, -0.81, 6.9), Angle = Angle(0, -90, -90), Scale = Vector(0.1954, 0.1954, 0.1954), Color = Color(80, 130, 255, 255), Material = "models/shiny"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.05, 4.4, 0.81), Angle = Angle(0, 0, 0), Scale = Vector(0.054, 0.054, 0.054), Color = Color(238, 238, 248, 255), Material = "models/shiny"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-6.05, 4.4, 0.81), Angle = Angle(0, 0, 0), Scale = Vector(0.054, 0.054, 0.054), Color = Color(238, 238, 248, 255), Material = "models/shiny"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-7.07, 0, 0.81), Angle = Angle(0, 0, 0), Scale = Vector(0.054, 0.054, 0.054), Color = Color(238, 238, 248, 255), Material = "models/shiny"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-6.05, -4.4, 0.81), Angle = Angle(0, 0, 0), Scale = Vector(0.054, 0.054, 0.054), Color = Color(238, 238, 248, 255), Material = "models/shiny"},
-		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.05, -4.4, 0.81), Angle = Angle(0, 0, 0), Scale = Vector(0.054, 0.054, 0.054), Color = Color(238, 238, 248, 255), Material = "models/shiny"},
+		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(0, 0.44, 7.24), Angle = Angle(0, -90, 90), Scale = Vector(0.1954, 0.1954, 0.1954), Color = Color(80, 130, 255, 255), Material = "models/shiny"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.15, 4.22, -0.44), Angle = Angle(0, 180, 180), Scale = Vector(0.054, 0.054, 0.054), Color = Color(238, 238, 248, 255), Material = "models/shiny"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-5.96, 4.58, -0.44), Angle = Angle(0, 180, 180), Scale = Vector(0.054, 0.054, 0.054), Color = Color(238, 238, 248, 255), Material = "models/shiny"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-7.07, 0, -0.44), Angle = Angle(0, 180, 180), Scale = Vector(0.054, 0.054, 0.054), Color = Color(238, 238, 248, 255), Material = "models/shiny"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(-5.96, -4.58, -0.44), Angle = Angle(0, 180, 180), Scale = Vector(0.054, 0.054, 0.054), Color = Color(238, 238, 248, 255), Material = "models/shiny"},
+		{Model = "models/hunter/misc/sphere025x025.mdl", Position = Vector(6.15, -4.22, -0.44), Angle = Angle(0, 180, 180), Scale = Vector(0.054, 0.054, 0.054), Color = Color(238, 238, 248, 255), Material = "models/shiny"},
 	},
 }
 
 Extras.armor_belt_glass = {
 	Parts = {
-		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(0, -0.81, 6.7), Angle = Angle(0, -90, -90), Scale = Vector(0.2487, 0.2487, 0.2487), Color = Color(150, 255, 200, 255), Material = "models/shiny"},
-		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(-2.34, -0.81, 6.9), Angle = Angle(0, -62.53, -90), Scale = Vector(0.1421, 0.1421, 0.1421), Color = Color(150, 255, 200, 255), Material = "models/shiny"},
-		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(2.34, -0.81, 6.9), Angle = Angle(0, 62.53, -90), Scale = Vector(0.1421, 0.1421, 0.1421), Color = Color(150, 255, 200, 255), Material = "models/shiny"},
-		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(-1.08, -0.81, 6.49), Angle = Angle(0, 81.2, -90), Scale = Vector(0.1421, 0.1421, 0.1421), Color = Color(150, 255, 200, 255), Material = "models/shiny"},
-		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(-2.34, -0.81, 6.9), Angle = Angle(0, 117.47, -90), Scale = Vector(0.1421, 0.1421, 0.1421), Color = Color(150, 255, 200, 255), Material = "models/shiny"},
-		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(2.34, -0.81, 6.9), Angle = Angle(0, -117.47, -90), Scale = Vector(0.1421, 0.1421, 0.1421), Color = Color(150, 255, 200, 255), Material = "models/shiny"},
+		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(0, 0.44, 7.04), Angle = Angle(0, -90, 90), Scale = Vector(0.2487, 0.2487, 0.2487), Color = Color(150, 255, 200, 255), Material = "models/shiny"},
+		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(-2.09, 0.44, 6.9), Angle = Angle(0, -117.47, 90), Scale = Vector(0.1421, 0.1421, 0.1421), Color = Color(150, 255, 200, 255), Material = "models/shiny"},
+		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(2.59, 0.44, 6.9), Angle = Angle(0, 117.47, 90), Scale = Vector(0.1421, 0.1421, 0.1421), Color = Color(150, 255, 200, 255), Material = "models/shiny"},
+		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(-1.08, 0.44, 6.49), Angle = Angle(0, 98.8, 90), Scale = Vector(0.1421, 0.1421, 0.1421), Color = Color(150, 255, 200, 255), Material = "models/shiny"},
+		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(-2.59, 0.44, 6.9), Angle = Angle(0, 62.53, 90), Scale = Vector(0.1421, 0.1421, 0.1421), Color = Color(150, 255, 200, 255), Material = "models/shiny"},
+		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(2.09, 0.44, 6.9), Angle = Angle(0, -62.53, 90), Scale = Vector(0.1421, 0.1421, 0.1421), Color = Color(150, 255, 200, 255), Material = "models/shiny"},
 	},
 }
 
 Extras.armor_belt_ebony = {
 	Parts = {
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(-1.11, -0.81, 7.35), Angle = Angle(0, -62.53, -90), Scale = Vector(0.0147, 0.0147, 0.0232), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(1.11, -0.81, 7.35), Angle = Angle(0, 62.53, -90), Scale = Vector(0.0147, 0.0147, 0.0232), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(-1.08, -0.81, 6.94), Angle = Angle(0, 81.2, -90), Scale = Vector(0.0147, 0.0147, 0.0232), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(-1.11, -0.81, 7.35), Angle = Angle(0, 117.47, -90), Scale = Vector(0.0147, 0.0147, 0.0232), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(1.11, -0.81, 7.35), Angle = Angle(0, -117.47, -90), Scale = Vector(0.0147, 0.0147, 0.0232), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(-0.91, 0.44, 7.35), Angle = Angle(0, -117.47, 90), Scale = Vector(0.0147, 0.0147, 0.0232), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(1.31, 0.44, 7.35), Angle = Angle(0, 117.47, 90), Scale = Vector(0.0147, 0.0147, 0.0232), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(-1.08, 0.44, 6.94), Angle = Angle(0, 98.8, 90), Scale = Vector(0.0147, 0.0147, 0.0232), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(-1.31, 0.44, 7.35), Angle = Angle(0, 62.53, 90), Scale = Vector(0.0147, 0.0147, 0.0232), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(0.91, 0.44, 7.35), Angle = Angle(0, -62.53, 90), Scale = Vector(0.0147, 0.0147, 0.0232), Color = Color(60, 60, 72, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
 	},
 }
 
 Extras.armor_belt_graven = {
 	Parts = {
-		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.6, 0.33, 0.81), Angle = Angle(0, 27.47, 0), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(8.33, 1.53, 0.81), Angle = Angle(0, 49.35, 0), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(8.33, -1.53, 0.81), Angle = Angle(0, 130.65, 0), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.6, -0.33, 0.81), Angle = Angle(0, 152.53, 0), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.19, 1.08, 0.81), Angle = Angle(0, 171.2, 0), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.6, 0.33, 0.81), Angle = Angle(0, -152.53, 0), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(8.33, 1.53, 0.81), Angle = Angle(0, -130.65, 0), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(8.33, -1.53, 0.81), Angle = Angle(0, -49.35, 0), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.6, -0.33, 0.81), Angle = Angle(0, -27.47, 0), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
-		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(0, -0.81, 6.95), Angle = Angle(0, -90, -90), Scale = Vector(0.1776, 0.1776, 0.1776), Color = Color(180, 90, 255, 255), Material = "models/shiny"},
+		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.6, 0.16, -0.44), Angle = Angle(0, 152.53, -180), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(8.33, 1.23, -0.44), Angle = Angle(0, 130.65, -180), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(8.33, -1.83, -0.44), Angle = Angle(0, 49.35, -180), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.6, -0.5, -0.44), Angle = Angle(0, 27.47, -180), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.19, 1.08, -0.44), Angle = Angle(0, 8.8, -180), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.6, 0.5, -0.44), Angle = Angle(0, -27.47, 180), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(8.33, 1.83, -0.44), Angle = Angle(0, -49.35, 180), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(8.33, -1.23, -0.44), Angle = Angle(0, -130.65, 180), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/hunter/blocks/cube025x025x025.mdl", Position = Vector(7.6, -0.16, -0.44), Angle = Angle(0, -152.53, 180), Scale = Vector(0.0338, 0.1438, 0.1607), Color = Color(150, 125, 190, 255), Material = "nayrbarr/round shield/steelplt"},
+		{Model = "models/props_phx/misc/egg.mdl", Position = Vector(0, 0.44, 7.29), Angle = Angle(0, -90, 90), Scale = Vector(0.1776, 0.1776, 0.1776), Color = Color(180, 90, 255, 255), Material = "models/shiny"},
 	},
 }
 
 Extras.armor_belt_dread = {
 	Parts = {
-		{Model = "models/gibs/hgibs.mdl", Position = Vector(8.45, 0, 0.81), Angle = Angle(0, 0, 0), Scale = Vector(0.2955, 0.2955, 0.2955), Color = Color(170, 60, 50, 255)},
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(-1.11, -0.81, 7.35), Angle = Angle(0, -62.53, -90), Scale = Vector(0.0126, 0.0126, 0.019), Color = Color(110, 30, 30, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(1.11, -0.81, 7.35), Angle = Angle(0, 62.53, -90), Scale = Vector(0.0126, 0.0126, 0.019), Color = Color(110, 30, 30, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(-1.08, -0.81, 6.94), Angle = Angle(0, 81.2, -90), Scale = Vector(0.0126, 0.0126, 0.019), Color = Color(110, 30, 30, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(-1.11, -0.81, 7.35), Angle = Angle(0, 117.47, -90), Scale = Vector(0.0126, 0.0126, 0.019), Color = Color(110, 30, 30, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
-		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(1.11, -0.81, 7.35), Angle = Angle(0, -117.47, -90), Scale = Vector(0.0126, 0.0126, 0.019), Color = Color(110, 30, 30, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/gibs/hgibs.mdl", Position = Vector(8.79, 0, -0.44), Angle = Angle(0, -180, 180), Scale = Vector(0.2955, 0.2955, 0.2955), Color = Color(170, 60, 50, 255)},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(-0.91, 0.44, 7.35), Angle = Angle(0, -117.47, 90), Scale = Vector(0.0126, 0.0126, 0.019), Color = Color(110, 30, 30, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(1.31, 0.44, 7.35), Angle = Angle(0, 117.47, 90), Scale = Vector(0.0126, 0.0126, 0.019), Color = Color(110, 30, 30, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(-1.08, 0.44, 6.94), Angle = Angle(0, 98.8, 90), Scale = Vector(0.0126, 0.0126, 0.019), Color = Color(110, 30, 30, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(-1.31, 0.44, 7.35), Angle = Angle(0, 62.53, 90), Scale = Vector(0.0126, 0.0126, 0.019), Color = Color(110, 30, 30, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
+		{Model = "models/hunter/misc/cone1x1.mdl", Position = Vector(0.91, 0.44, 7.35), Angle = Angle(0, -62.53, 90), Scale = Vector(0.0126, 0.0126, 0.019), Color = Color(110, 30, 30, 255), Material = "nayrbarr/hammer/dark scuffed metal"},
 	},
 }
 

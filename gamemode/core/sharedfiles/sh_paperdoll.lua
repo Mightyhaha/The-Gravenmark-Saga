@@ -277,6 +277,85 @@ if CLIENT then
 		return vecBone, angBone
 	end
 
+	local FollowOffsets = {}
+	local FollowRetry = {}
+	local BoneIDs = {}
+
+	local function RestSequence(entRest)
+		for _, strSequence in ipairs({"reference", "ragdoll"}) do
+			local intSequence = entRest:LookupSequence(strSequence)
+			if intSequence and intSequence >= 0 then return intSequence end
+		end
+		return 0
+	end
+
+	function GM:GetFollowOffset(strModel, strAttachment, strBone)
+		local strKey = strModel .. "|" .. strAttachment .. "|" .. strBone
+		if FollowOffsets[strKey] ~= nil then return FollowOffsets[strKey] or nil end
+		if (FollowRetry[strKey] or 0) > RealTime() then return end
+		FollowRetry[strKey] = RealTime() + 2
+		local entRest = ClientsideModel(strModel, RENDERGROUP_OTHER)
+		if not IsValid(entRest) then return end
+		entRest:SetNoDraw(true)
+		entRest:SetPos(vector_origin)
+		entRest:SetAngles(angle_zero)
+		entRest:ResetSequence(RestSequence(entRest))
+		entRest:SetCycle(0)
+		entRest:SetupBones()
+		local vecSlot, angSlot
+		local intAttachment = entRest:LookupAttachment(strAttachment)
+		local tblAttachment = intAttachment and intAttachment > 0 and entRest:GetAttachment(intAttachment)
+		if tblAttachment then
+			vecSlot, angSlot = tblAttachment.Pos, tblAttachment.Ang
+		else
+			local intSlotBone = entRest:LookupBone(strAttachment)
+			local matSlot = intSlotBone and entRest:GetBoneMatrix(intSlotBone)
+			if matSlot then vecSlot, angSlot = matSlot:GetTranslation(), matSlot:GetAngles() end
+		end
+		local intBone = entRest:LookupBone(strBone)
+		local matBone = intBone and entRest:GetBoneMatrix(intBone)
+		entRest:Remove()
+		if not vecSlot or not matBone then
+			FollowOffsets[strKey] = false
+			return
+		end
+		local vecOffset, angOffset = WorldToLocal(vecSlot, angSlot, matBone:GetTranslation(), matBone:GetAngles())
+		FollowOffsets[strKey] = {vecOffset, angOffset}
+		return FollowOffsets[strKey]
+	end
+
+	local function BoneID(plyPlayer, strBone)
+		local strModel = plyPlayer:GetModel()
+		BoneIDs[strModel] = BoneIDs[strModel] or {}
+		local intBone = BoneIDs[strModel][strBone]
+		if intBone == nil then
+			intBone = plyPlayer:LookupBone(strBone) or false
+			BoneIDs[strModel][strBone] = intBone
+		end
+		return intBone or nil
+	end
+
+	local function FollowTransform(plyPlayer, entTarget, strBone, vecSlot, angSlot)
+		if not strBone or not entTarget.Attachment then return vecSlot, angSlot end
+		local tblOffset = GAMEMODE:GetFollowOffset(plyPlayer:GetModel(), entTarget.Attachment, strBone)
+		local intBone = tblOffset and BoneID(plyPlayer, strBone)
+		local matBone = intBone and plyPlayer:GetBoneMatrix(intBone)
+		if not matBone then return vecSlot, angSlot end
+		return LocalToWorld(tblOffset[1], tblOffset[2], matBone:GetTranslation(), matBone:GetAngles())
+	end
+
+	local function RootPlacement(Root, vecSlot, angSlot)
+		local _, angRoot = LocalToWorld(vector_origin, Root.Angle or angle_zero, vector_origin, angSlot)
+		local vecRoot = LocalToWorld(Root.Position or vector_origin, angle_zero, vecSlot, angRoot)
+		return vecRoot, angRoot
+	end
+
+	local function KidPlacement(Info, vecRoot, angRoot)
+		local _, angKid = LocalToWorld(vector_origin, Info.Angle or angle_zero, vector_origin, angRoot)
+		local vecKid = LocalToWorld(Info.Position or vector_origin, angle_zero, vecRoot, angKid)
+		return vecKid, angKid
+	end
+
 	local LastPositionedFrame = -1
 	local function PositionPaperDolls()
 		if FrameNumber() == LastPositionedFrame then return end
@@ -305,23 +384,38 @@ if CLIENT then
 						PlaceMirrored(entTarget, tblModel, vecSlot, angSlot)
 					elseif vecSlot then
 						local Root = tblModel[1]
-						local _, angRoot = LocalToWorld(vector_origin, Root.Angle or angle_zero, vector_origin, angSlot)
-						local vecRoot = LocalToWorld(Root.Position or vector_origin, angle_zero, vecSlot, angRoot)
-						if not entTarget.UD_BoneMerged then
+						local boolMerged = entTarget.UD_BoneMerged
+						local strRootBone = not boolMerged and Root.Bone or nil
+						local vecRoot, angRoot = RootPlacement(Root, FollowTransform(plyPlayer, entTarget, strRootBone, vecSlot, angSlot))
+						if not boolMerged then
 							entTarget:SetAngles(angRoot)
 							entTarget:SetPos(vecRoot)
 						end
-						if EditorOpen or entTarget.UD_BoneMerged or not entTarget.UD_ChildrenPlaced then
-							entTarget.UD_ChildrenPlaced = true
-							for k, kid in pairs(entTarget.Children or {}) do
-								local Info = tblModel[k + 1]
-								if IsValid(kid) and Info then
-									local _, angKid = LocalToWorld(vector_origin, Info.Angle or angle_zero, vector_origin, angRoot)
-									local vecKid = LocalToWorld(Info.Position or vector_origin, angle_zero, vecRoot, angKid)
-									if entTarget.UD_BoneMerged and IsValid(kid:GetParent()) then kid:SetParent(NULL) end
+						local boolAll = EditorOpen or boolMerged or not entTarget.UD_ChildrenPlaced
+						entTarget.UD_ChildrenPlaced = true
+						local tblBases
+						for k, kid in pairs(entTarget.Children or {}) do
+							local Info = tblModel[k + 1]
+							if IsValid(kid) and Info then
+								local strBone = not boolMerged and Info.Bone or nil
+								local boolOwn = strBone ~= strRootBone
+								if boolAll or boolOwn then
+									local vecBase, angBase = vecRoot, angRoot
+									if boolOwn then
+										tblBases = tblBases or {}
+										local strKey = strBone or ""
+										if not tblBases[strKey] then tblBases[strKey] = {RootPlacement(Root, FollowTransform(plyPlayer, entTarget, strBone, vecSlot, angSlot))} end
+										vecBase, angBase = tblBases[strKey][1], tblBases[strKey][2]
+									end
+									local vecKid, angKid = KidPlacement(Info, vecBase, angBase)
+									if boolMerged then
+										if IsValid(kid:GetParent()) then kid:SetParent(NULL) end
+									elseif boolOwn and kid:GetParent() ~= plyPlayer then
+										kid:SetParent(plyPlayer)
+									end
 									kid:SetAngles(angKid)
 									kid:SetPos(vecKid)
-									if not entTarget.UD_BoneMerged and kid:GetParent() ~= entTarget then kid:SetParent(entTarget) end
+									if not boolMerged and not boolOwn and kid:GetParent() ~= entTarget then kid:SetParent(entTarget) end
 								end
 							end
 						end

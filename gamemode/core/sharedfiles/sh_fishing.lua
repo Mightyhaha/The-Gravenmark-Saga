@@ -18,6 +18,9 @@ GM.Fishing = {
 	RodChance = 0.3,
 	RodTier = 6,
 	RodItem = "fishing_pole_drowned",
+	OneRingItem = "legendary_one_ring",
+	OneRingTier = 15,
+	OneRingChance = 0.1,
 	StrongboxChance = 2,
 	StrongboxItem = "fish_strongbox",
 	StrongboxGemChance = 25,
@@ -107,6 +110,14 @@ if SERVER then
 		return tblPool[#tblPool] and tblPool[#tblPool].Fish
 	end
 
+	local function OwnsItem(ply, strItem)
+		if ply:HasItem(strItem) or ply:HasBankItem(strItem) then return true end
+		for _, strWorn in pairs(ply.Data and ply.Data.Paperdoll or {}) do
+			if strWorn == strItem then return true end
+		end
+		return false
+	end
+
 	local function GiveCatch(ply, strItem)
 		local tblItem = ItemTable(strItem)
 		if not tblItem then return end
@@ -123,6 +134,16 @@ if SERVER then
 		local intTier = ply:GetMasterLevel("master_fishing")
 		local flLuckMult = 1 + math.min(math.max(ply:GetStat("stat_luck") or 0, 0), 100) / Config.GearLuckDivisor
 		sound.Play("ambient/water/water_splash3.wav", vecWater, 70, 100)
+
+		local tblRing = ItemTable(Config.OneRingItem)
+		if tblRing and intTier >= Config.OneRingTier and not OwnsItem(ply, Config.OneRingItem) and math.Rand(0, 100) < Config.OneRingChance * flLuckMult then
+			GiveCatch(ply, Config.OneRingItem)
+			self:Announce(ply:Nick() .. " cut open a fish from " .. Config.Lake .. " and found " .. tblRing.PrintName .. " inside!", self.Rarities.legendary.Color)
+			ply:ChatPrint("A plain gold ring, warm as if it had just left someone's finger. You feel watched.")
+			ply:EmitSound("ambient/levels/citadel/strange_talk3.wav", 60, 90)
+			ply:AddMaster("master_fishing", Config.ExpTreasure, true)
+			return
+		end
 
 		local tblRod = ItemTable(Config.RodItem)
 		if tblRod and intTier >= Config.RodTier and math.Rand(0, 100) < Config.RodChance * flLuckMult then

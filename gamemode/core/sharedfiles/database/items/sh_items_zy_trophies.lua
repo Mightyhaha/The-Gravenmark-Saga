@@ -29,6 +29,21 @@ RegisterBuff({
 	},
 })
 
+RegisterBuff({
+	Name = "buff_kings_warrant",
+	PrintName = "The King's Warrant",
+	Icon = "icon16/script.png",
+	Category = "combat",
+	Duration = 6,
+	Desc = function() return "Your next melee hit is a critical hit" end,
+	Hooks = {
+		crit_chance_mod = function(ply, Power, flChance, entVictim)
+			if ply:IsMelee() then flChance = 100 end
+			return flChance, entVictim
+		end,
+	},
+})
+
 local function BoneBurst(vecPos)
 	local Effect = EffectData()
 	Effect:SetOrigin(vecPos)
@@ -202,6 +217,99 @@ GM:MakeUniqueItem("weapon_melee_steel_beardedaxe", "unique_butchers_hymn", "Butc
 		return entNPC
 	end},
 	PowerDesc = "Each kill adds a verse to the Hymn: attack 5% faster for 8 seconds, up to 3 verses.",
+})
+
+GM:MakeUniqueItem("weapon_melee_silver_beardedaxe", "unique_long_drop", "The Long Drop", {
+	Desc = "Jasper Crane's axe, black from the haft to the edge. He used it on the men the rope didn't finish.",
+	Lore = "The Gallows Company had one rule. Somebody always falls.",
+	Model = {
+		{Model = "models/items/weapons/axes/axe.mdl", Position = Vector(0, -0.76, -0.2), Angle = Angle(-90, 10, 0), Color = Color(85, 80, 82, 255)},
+		{Model = "models/gibs/hgibs.mdl", Position = Vector(2.98, -22.5, -2.11), Angle = Angle(0, 90, 0.01), Scale = Vector(0.45, 0.45, 0.45), Color = Color(225, 215, 190, 255)},
+	},
+	Effects = {{Type = "smoke", Color = Color(40, 35, 35), Size = 0.6, Amount = 0.4, Pulse = 1}},
+	Stats = {stat_strength = 0.6, stat_luck = 0.4},
+	Hooks = {on_kill = function(ply, Rank, entNPC)
+		if SERVER and IsValid(ply) and IsValid(entNPC) then
+			local vecPos = entNPC:GetPos()
+			local entNext, flBest
+			for _, ent in ipairs(ents.FindInSphere(vecPos, 320)) do
+				if ent ~= entNPC and IsHostileSkillTarget(ent) then
+					local flDist = ent:GetPos():DistToSqr(vecPos)
+					if not flBest or flDist < flBest then entNext, flBest = ent, flDist end
+				end
+			end
+			if entNext then
+				entNext:EmitSound("physics/wood/wood_box_impact_hard" .. math.random(1, 3) .. ".wav", 75, math.random(80, 95))
+				StrikeLater(ply, entNext, 0.8, 0.3)
+			end
+		end
+		return entNPC
+	end},
+	PowerDesc = "Each kill springs the trap on the nearest enemy within 320 units, hitting it for 80% of your weapon damage.",
+})
+
+GM:MakeUniqueItem("weapon_melee_glass_maul", "unique_hill_kings_maul", "Hill-King's Maul", {
+	Desc = "Hrothmund's second weapon, buried at his feet in case the first one failed him. Nobody had to lift it until he woke without his sword.",
+	Lore = "The barrow kings went into the ground armed twice. They had enemies on both sides of death.",
+	Model = {
+		{Model = "models/nayrbarr/hammer/hammer.mdl", Position = Vector(-10, 0, -0.32), Angle = Angle(88.2, 180, 180), Scale = Vector(2, 2, 2), Color = Color(200, 180, 120, 255)},
+		{Model = "models/gibs/hgibs.mdl", Position = Vector(8.5, 0, 10.11), Angle = Angle(0, 90, -90), Scale = Vector(0.75, 0.75, 0.75), Color = Color(225, 215, 190, 255)},
+	},
+	Effects = {{Type = "sparkle", Color = Color(230, 200, 120), Size = 0.6, Amount = 0.35, Pulse = 1}},
+	Stats = {stat_strength = 0.7, stat_maxhealth = 0.3},
+	Hooks = {crit_chance_mod = function(ply, Rank, flChance, entVictim)
+		if IsValid(entVictim) and entVictim:IsNPC() and EntityHealthFraction(entVictim) >= 0.9 then flChance = flChance + 30 end
+		return flChance, entVictim
+	end},
+	PowerDesc = "Hits on an enemy above 90% health have +30% critical hit chance.",
+})
+
+GM:MakeUniqueItem("weapon_melee_gravensteel_mace", "unique_kings_warrant", "The King's Warrant", {
+	Desc = "Ser Roderick Quaile's mace, black iron banded with gold. The Hand of the King never needed a writ to open a door. He carried this instead.",
+	Lore = "Every blow it lands is entered in the record. Every blow it turns aside is answered.",
+	Model = {
+		{Model = "models/nayrbarr/hammer/hammer.mdl", Position = Vector(-5, 0, -0.16), Angle = Angle(88.2, 180, 180), Scale = Vector(1.15, 1.15, 1.15), Color = Color(62, 60, 70, 255)},
+	},
+	Effects = {{Type = "glow", Color = Color(230, 190, 90), Size = 0.4, Amount = 1, Pulse = 0.6}, {Type = "sparkle", Color = Color(235, 210, 140), Size = 0.4, Amount = 0.25, Pulse = 1}},
+	Stats = {stat_strength = 0.6, stat_maxhealth = 0.4},
+	Hooks = {
+		on_avoid = function(ply, Rank, strKind, entAttacker)
+			if SERVER and IsValid(ply) and ply:Alive() then ply:AddBuff("buff_kings_warrant", 6, 1) end
+			return strKind, entAttacker
+		end,
+		on_hit = function(ply, Rank, entVictim, intDamage)
+			if SERVER and not ply.UD_AbilityHit and ply:IsMelee() and ply:HasBuff("buff_kings_warrant") then ply:RemoveBuff("buff_kings_warrant") end
+			return entVictim, intDamage
+		end,
+	},
+	PowerDesc = "Blocking, parrying or dodging a hit makes your next melee hit within 6 seconds a critical hit.",
+})
+
+GM:MakeUniqueItem("weapon_melee_daedric_longsword", "unique_the_other_hand", "The Other Hand", {
+	Desc = "Corvin Valcrest's sword, pale steel with a gilded hilt, balanced to the ounce for either hand. He never lost a duel with it, until he did.",
+	Lore = "Everyone watches the right hand.",
+	Model = {
+		{Model = "models/nayrbarr/sword/sword.mdl", Position = Vector(-16.4, -0.3, 0), Angle = Angle(98.3, 0, 0), Color = Color(232, 222, 190, 255)},
+	},
+	Effects = {{Type = "glow", Color = Color(240, 225, 170), Size = 0.35, Amount = 1, Pulse = 0.8}, {Type = "sparkle", Color = Color(245, 235, 200), Size = 0.4, Amount = 0.3, Pulse = 1}},
+	Stats = {stat_strength = 0.5, stat_agility = 0.5},
+	Hooks = {on_hit = function(ply, Rank, entVictim, intDamage)
+		if SERVER and not ply.UD_AbilityHit and ply:IsMelee() and IsHostileSkillTarget(entVictim) then
+			if ply.UD_OtherHandTarget ~= entVictim or CurTime() - (ply.UD_OtherHandLast or 0) > 3 then
+				ply.UD_OtherHandTarget = entVictim
+				ply.UD_OtherHandCount = 0
+			end
+			ply.UD_OtherHandLast = CurTime()
+			ply.UD_OtherHandCount = (ply.UD_OtherHandCount or 0) + 1
+			if ply.UD_OtherHandCount >= 3 then
+				ply.UD_OtherHandCount = 0
+				entVictim:EmitSound("physics/metal/metal_solid_impact_bullet" .. math.random(1, 4) .. ".wav", 70, math.random(120, 135))
+				StrikeLater(ply, entVictim, 0.7, 0.15)
+			end
+		end
+		return entVictim, intDamage
+	end},
+	PowerDesc = "Every third melee hit in a row on the same enemy is followed by a strike from the other hand for 70% of your weapon damage.",
 })
 
 GM:MakeUniqueItem("weapon_melee_dreadforged_spear", "unique_wyrmfang", "Wyrmfang Partisan", {

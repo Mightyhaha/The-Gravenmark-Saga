@@ -55,6 +55,7 @@ if SERVER then
 	resource.AddDir("materials/icons", ".vtf")
 	resource.AddDir("materials/icons/gen", ".png")
 	resource.AddDir("materials/gravenmark/ui", ".png")
+	resource.AddDir("materials/gravenmark/armor", ".vmt")
 	resource.AddDir("materials/gravenmark/worldmap", ".png")
 	resource.AddDir("sound/gravenmark/clash", ".wav")
 	resource.AddDir("sound/gravenmark/ui", ".wav")

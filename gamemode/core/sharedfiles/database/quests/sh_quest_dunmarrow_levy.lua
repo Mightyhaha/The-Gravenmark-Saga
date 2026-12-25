@@ -82,11 +82,19 @@ Quest.GainedItems = {[GM:GetQuestGear("axe", 16)] = 1, money = GM:GetQuestMoney(
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_dm_sealedletter", "A Letter for the Lord", 19, "quest_dm_blackjory",
-	"You've done more for this camp than most who come through here. Lord Ulric wants fighters he can trust with harder work than mine. Take this letter to him, and don't break the seal. He's the last of the three brothers who ruled the Trifecta, so mind your manners. He keeps his camp behind the hills past the old lighthouse. Morvaine holds the lighthouse, so don't walk up to it. Just before it, there's a cave in the rocks by the path, with an iron gate inside. Go through. The tunnel comes out in the mine at Lord Ulric's camp, and nobody on the lighthouse will see you go.",
+	"You've done more for this camp than most who come through here. Lord Ulric wants fighters he can trust with harder work than mine. Take this letter to him, and don't break the seal. He's the last of the three brothers who ruled the Trifecta, so mind your manners. He keeps his camp behind the hills past the old lighthouse. Morvaine holds the lighthouse, so don't walk up to it. Just before it, there's a cave in the rocks by the path, with an iron gate inside. Go through. The tunnel comes out in the mine at Lord Ulric's camp, and nobody on the lighthouse will see you go. I've marked the way on your map.",
 	"Varne writes that you are stubborn, reckless, and the best recruit he's had since the war. From Varne, that is practically a knighthood. You came through the tunnel? Good. Smugglers dug it, back when this was their mine. Use it whenever you need to go back to the levy. It's quicker than the road, and safer. Sit down. We have a great deal to discuss.")
 Quest.StartingItems = {dm_sealed_letter = 1}
 Quest.ObtainItems = {dm_sealed_letter = 1}
 Quest.TurnInNPC = "quest_ulric"
+if game.GetMap() == "rp_bremergard_forest" then
+	Quest.Route = {
+		{Text = "Find the cave in the rocks before the lighthouse", Position = Vector(11230, -5790, -500), Radius = 300},
+		{Text = "Go through the iron gate in the cave", Position = Vector(10336, -4992, -1060), Radius = 220},
+		{Text = "Follow the tunnel to its end", Position = Vector(10036, -4552, -1056), Radius = 260},
+		{Text = "Come out in the mine at Ulric's camp", Position = Vector(-12852, 3528, -1031), Radius = 600},
+	}
+end
 Quest.GainedExp = GM:GetQuestExp(19, "main")
 Quest.GainedItems = {money = GM:GetQuestMoney(19, "main")}
 Register.Quest(Quest)

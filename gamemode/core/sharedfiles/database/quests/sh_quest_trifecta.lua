@@ -67,10 +67,10 @@ Register.Quest(Quest)
 
 local Quest = NewQuest("quest_ulric_writ", "The First Sitting", 75, "quest_ulric_marshal",
 	"It's time. Take this writ to Halvard Grey, Grell's envoy. It names the day and place of the Threefold Council's first sitting: Dunmarrow, Kaelmoor and Vestergrim, three seats and no throne. If Grell signs it, the Trifecta stands as one for the first time since my brothers died.",
-	"Lord Grell will sit. He asks me to tell Lord Ulric that he does it for the glory of the old Trifecta, not for Dunmarrow. He will also want the seat nearest the fire.")
+	"Lord Grell will sit. He asks me to tell Lord Ulric that he does it for the glory of the old Trifecta, not for Dunmarrow. He will also want the seat nearest the fire. He sends you this knot. Three cords, one for each country, and none of them comes free without the others. He had his own cord made the thickest, naturally.")
 Quest.StartingItems = {dm_council_writ = 1}
 Quest.ObtainItems = {dm_council_writ = 1}
 Quest.TurnInNPC = "quest_halvard"
 Quest.GainedExp = GM:GetQuestExp(75, "main")
-Quest.GainedItems = {money = GM:GetQuestMoney(75, "main")}
+Quest.GainedItems = {neck_reward_threefold = 1, money = GM:GetQuestMoney(75, "main")}
 Register.Quest(Quest)

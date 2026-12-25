@@ -136,7 +136,7 @@ function GM:UseKeyPressed(ply)
 	for _, ent in ipairs(ents.FindInSphere(trace.HitPos, 20)) do
 		local pos = ent:GetPos()
 
-		if (ent.Item or ent.Shop or ent.Quest or ent.Bank or ent.Auction or ent.Appearance or ent.Travel) and not ignoreClasses[ent:GetClass()] and pos:DistToSqr(ply:GetPos()) <= UseDistance then
+		if (ent.Item or ent.Shop or ent.Quest or ent.Bank or ent.Auction or ent.Appearance or ent.Travel) and not ignoreClasses[ent:GetClass()] and pos:DistToSqr(ply:GetPos()) <= UseDistance and (not ent:IsNPC() or GAMEMODE:IsNPCInPhase(ply, ent:GetNWString("npc"))) then
 			local testDist = pos:DistToSqr(trace.HitPos)
 
 			if pos:DistToSqr(trace.HitPos) < dist then
@@ -176,9 +176,6 @@ function GM:UseKeyPressed(ply)
 		ply:ConCommand("UD_OpenAuctionMenu")
 	elseif UseTarget.Appearance then
 		ply:ConCommand("UD_OpenAppearanceMenu")
-	elseif UseTarget.Travel then
-		GAMEMODE:PlayNPCVoice(UseTarget, "greeting", ply)
-		ply:OpenTravel(UseTarget)
 	end
 end
 

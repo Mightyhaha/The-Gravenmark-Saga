@@ -130,6 +130,63 @@ NPC = AddDrop(NPC, "ud_grave_token", 50)
 NPC = AddMultiplier(NPC, 50, 6)
 Register.NPC(NPC)
 
+local NPC = Zombie("undead_ghoul", "Grave Ghoul", "npc_fastzombie", 900)
+NPC.SkinModel = ZombieModels
+NPC.Color = {170, 180, 205, 255}
+NPC = AddDrop(NPC, "money", 40, 90, 160)
+NPC = AddMultiplier(NPC, 18, 5)
+Register.NPC(NPC)
+
+local NPC = Skeleton("undead_wight", "Barrow Wight", 400, {"weapon_melee_steel_longsword", "armor_shield_guard"})
+NPC.Color = {125, 130, 150, 255}
+NPC.Abilities = {
+	{Type = "guard", Interval = 15, Duration = 3, Reduction = 0.7, FirstDelay = 5, Quiet = true},
+}
+NPC = AddDrop(NPC, "money", 50, 110, 190)
+NPC = AddDrop(NPC, "ud_bone_candle", 30)
+NPC = AddDrop(NPC, "ud_ledger_page", 15)
+NPC = AddMultiplier(NPC, 32, 5)
+Register.NPC(NPC)
+
+local function Acolyte(Name, PrintName, Distance, HeldItems)
+	local NPC = QuickNPC(Name, PrintName, "npc_citizen", Distance, SkeletonBase)
+	NPC.Weapon = "weapon_crowbar"
+	NPC.KeyValues = {citizentype = 4}
+	NPC.SkinModel = "models/mailer/characters/arantir.mdl"
+	NPC.HeldItems = HeldItems
+	NPC.Mute = true
+	return AddMaterialDrops(NPC, true)
+end
+
+local NPC = Acolyte("undead_acolyte", "Grave Acolyte", 500, {"weapon_melee_spear"})
+NPC.Color = {150, 150, 140, 255}
+NPC.Abilities = {
+	{Type = "drain", Interval = 13, FirstDelay = 4, Range = 800, Radius = 130, Windup = 1.6, Damage = 1.2, Heal = 0.05, Sound = "npc/stalker/breathing3.wav"},
+}
+NPC.Summon = {NPC = {"undead_risen"}, Max = 2, PerCast = 1, Interval = 20, LevelOffset = -6}
+NPC = AddDrop(NPC, "money", 60, 120, 200)
+NPC = AddDrop(NPC, "ud_grave_silver", 55)
+NPC = AddDrop(NPC, "ud_bone_candle", 40)
+NPC = AddMultiplier(NPC, 16, 4)
+Register.NPC(NPC)
+
+local NPC = Skeleton("undead_gravelord", "Hrothmund the Hill-King", 350, {"unique_hill_kings_maul"})
+NPC.Title = "First of the Barrow Kings"
+NPC.Boss = true
+NPC.Color = {215, 195, 150, 255}
+NPC.Abilities = {
+	{Type = "slam", Interval = 11, Radius = 200, Range = 220, Windup = 1.3, Damage = 1.8, Sound = "npc/zombie/zombie_alert1.wav"},
+	{Type = "guard", Interval = 18, Duration = 4, Reduction = 0.75, FirstDelay = 9, Line = "The Hill-King raises his shield of bone. Wait it out!"},
+	{Type = "summon", Health = 0.5, NPC = {"undead_wight"}, Count = 2, LevelOffset = -4, Sound = "npc/stalker/go_alert2a.wav", Line = "The Hill-King calls his household up from the earth!"},
+	{Type = "enrage", Health = 0.25, Damage = 1.5, Sound = "npc/zombie/zombie_pain6.wav", Line = "The Hill-King howls for his stolen sword!"},
+}
+NPC = AddDrop(NPC, "money", 100, 1000, 1600)
+NPC = AddDrop(NPC, "ud_ledger_page", 100, 2, 2)
+NPC = AddDrop(NPC, "unique_hill_kings_torc", 8)
+NPC = AddMultiplier(NPC, 85, 8)
+NPC.EliteLoot = {Epic = {"unique_hill_kings_maul"}}
+Register.NPC(NPC)
+
 local NPC = {}
 NPC.Name = "quest_edda"
 NPC.PrintName = "Mother Edda"
@@ -149,7 +206,31 @@ NPC.Quest = {
 	"quest_barrow_gravehouse",
 	"quest_barrow_spears",
 	"quest_barrow_lord",
+}
+Register.NPC(NPC)
+
+local NPC = {}
+NPC.Name = "quest_wystan"
+NPC.PrintName = "Wystan"
+NPC.Title = "Last Sexton of the Old Graveyard"
+NPC.SpawnName = "npc_breen"
+NPC.Race = "human"
+NPC.Model = "models/monk.mdl"
+NPC.Frozen = false
+NPC.Invincible = true
+NPC.Idle = true
+NPC.DeathDistance = 14
+NPC.Voice = "keeper_groan"
+NPC.Quest = {
+	"quest_wystan_ghouls",
+	"quest_wystan_silver",
+	"quest_wystan_wights",
+	"quest_wystan_candles",
+	"quest_wystan_rows",
+	"quest_wystan_hillking",
+	"quest_wystan_crypt",
 	"quest_barrow_ledger",
+	"quest_wystan_pit",
 	"quest_barrow_necromancer",
 }
 Register.NPC(NPC)

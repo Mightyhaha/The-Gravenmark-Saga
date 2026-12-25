@@ -71,6 +71,7 @@ if SERVER then
 			end
 		end
 		SendSpawnPoint(intKey)
+		GAMEMODE:QueueLandmarks()
 	end
 
 	function GM:RemoveSpawnPoint(intKey)
@@ -80,6 +81,7 @@ if SERVER then
 		table.remove(GAMEMODE.MapEntities.NPCSpawnPoints, intKey)
 		local ply = EditorPlayer()
 		if ply then SendNetworkMessage("UD_RemoveSpawnPoint", ply, {intKey}) end
+		GAMEMODE:QueueLandmarks()
 	end
 
 	local function ReindexWorldProps()
@@ -500,7 +502,7 @@ if SERVER then
 		entNewMonster.Quest = tblNPCTable.Quest
 		entNewMonster.Auction = tblNPCTable.Auction
 		entNewMonster.Appearance = tblNPCTable.Appearance
-		entNewMonster.Travel = tblNPCTable.Travel
+		if tblNPCTable.PhaseAfter or tblNPCTable.PhaseUntil then entNewMonster:SetCustomCollisionCheck(true) end
 		local intTotalFlags = 1 + 8192
 		if tblNPCTable.Idle then
 			entNewMonster:SetNPCState(NPC_STATE_IDLE)

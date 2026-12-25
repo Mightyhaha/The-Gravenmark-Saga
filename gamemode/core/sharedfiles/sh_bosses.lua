@@ -155,7 +155,7 @@ if SERVER then
 			end
 		end
 		entNPC:EmitSound(Ability.Sound or "ambient/alarms/warningbell1.wav", 90, 85)
-		TellNearby(entNPC, Ability.Line or (NPCName(entNPC) .. " rallies his men!"), Color(255, 190, 90))
+		if not Ability.Quiet then TellNearby(entNPC, Ability.Line or (NPCName(entNPC) .. " rallies his men!"), Color(255, 190, 90)) end
 		return true
 	end
 
@@ -164,7 +164,52 @@ if SERVER then
 		entNPC.UD_GuardReduction = Ability.Reduction or 0.7
 		entNPC:SetNWFloat("UD_GuardUntil", entNPC.UD_GuardUntil)
 		entNPC:EmitSound(Ability.Sound or "physics/metal/metal_solid_impact_hard1.wav", 85, 80)
-		TellNearby(entNPC, Ability.Line or (NPCName(entNPC) .. " raises a guard. Wait it out!"), Color(140, 180, 255))
+		if not Ability.Quiet then TellNearby(entNPC, Ability.Line or (NPCName(entNPC) .. " raises a guard. Wait it out!"), Color(140, 180, 255)) end
+		return true
+	end
+
+	Abilities.parry = function(entNPC, Ability, entEnemy)
+		if entNPC:GetPos():Distance(entEnemy:GetPos()) > (Ability.Range or 260) then return false end
+		local flDuration = Ability.Duration or 2
+		entNPC.UD_ParryUntil = CurTime() + flDuration
+		entNPC.UD_ParryRiposte = Ability.Riposte or 1.3
+		entNPC:SetNWFloat("UD_ParryUntil", entNPC.UD_ParryUntil)
+		entNPC:StopMoving()
+		entNPC.UD_HoldUntil = CurTime() + flDuration
+		if Ability.FaceEnemy ~= false then entNPC:SetAngles(Angle(0, (entEnemy:GetPos() - entNPC:GetPos()):Angle().y, 0)) end
+		entNPC:EmitSound(Ability.Sound or "physics/metal/metal_solid_impact_soft1.wav", 85, 125)
+		if not Ability.Quiet then TellNearby(entNPC, Ability.Line or (NPCName(entNPC) .. " takes a parrying stance. Hold your swing!"), Color(225, 225, 240)) end
+		return true
+	end
+
+	function GM:NPCParry(entNPC, ply)
+		if not IsValid(entNPC) or (entNPC.UD_ParryUntil or 0) <= CurTime() then return false end
+		if not IsValid(ply) or not ply:IsPlayer() or ply.UD_AbilityHit or not ply:IsMelee() then return false end
+		local vecPos = entNPC:GetPos() + Vector(0, 0, 55)
+		ply:CreateIndicator("Parried!", vecPos, "white", true)
+		local tblSounds = self.ClashSounds and self.ClashSounds.sword
+		if tblSounds and #tblSounds > 0 then
+			sound.Play(tblSounds[math.random(#tblSounds)], vecPos, 80, math.random(104, 112), 1)
+		else
+			entNPC:EmitSound("physics/metal/metal_solid_impact_hard" .. math.random(1, 5) .. ".wav", 80, 120)
+		end
+		if (entNPC.UD_NextRiposte or 0) <= CurTime() then
+			entNPC.UD_NextRiposte = CurTime() + 0.8
+			timer.Simple(0.2, function()
+				if not IsValid(entNPC) or entNPC:Health() <= 0 or not IsValid(ply) or not ply:Alive() then return end
+				if ply:GetPos():Distance(entNPC:GetPos()) > 200 then return end
+				entNPC:SetAngles(Angle(0, (ply:GetPos() - entNPC:GetPos()):Angle().y, 0))
+				entNPC.UD_AbilityDamageMod = entNPC.UD_ParryRiposte or 1.3
+				local Damage = DamageInfo()
+				Damage:SetAttacker(entNPC)
+				Damage:SetInflictor(entNPC)
+				Damage:SetDamage(1)
+				Damage:SetDamageType(DMG_SLASH)
+				Damage:SetDamagePosition(ply:GetPos() + Vector(0, 0, 45))
+				ply:TakeDamageInfo(Damage)
+				entNPC.UD_AbilityDamageMod = nil
+			end)
+		end
 		return true
 	end
 
@@ -193,11 +238,100 @@ if SERVER then
 		return true
 	end
 
+	Abilities.lunge = function(entNPC, Ability, entEnemy)
+		local flDistance = entNPC:GetPos():Distance(entEnemy:GetPos())
+		if flDistance > (Ability.Range or 600) or flDistance < (Ability.MinRange or 180) or not entNPC:Visible(entEnemy) then return false end
+		local vecPos = GroundAt(entEnemy:GetPos()) or entEnemy:GetPos()
+		local flRadius = Ability.Radius or 120
+		local flWindup = Ability.Windup or 0.9
+		Telegraph(vecPos, flRadius, flWindup, Color(235, 235, 255))
+		entNPC:StopMoving()
+		entNPC.UD_HoldUntil = CurTime() + flWindup + 0.4
+		entNPC:SetAngles(Angle(0, (vecPos - entNPC:GetPos()):Angle().y, 0))
+		entNPC:EmitSound(Ability.Sound or "weapons/iceaxe/iceaxe_swing1.wav", 85, 125)
+		if not Ability.Quiet then TellNearby(entNPC, Ability.Line or (NPCName(entNPC) .. " gathers to lunge. Move!"), Color(225, 225, 240)) end
+		timer.Simple(flWindup, function()
+			if not IsValid(entNPC) or entNPC:Health() <= 0 or entNPC.UD_Surrendered then return end
+			local vecFrom = entNPC:GetPos()
+			local vecDir = Vector(vecPos.x - vecFrom.x, vecPos.y - vecFrom.y, 0)
+			vecDir:Normalize()
+			local vecLand = GroundAt(vecPos - vecDir * 40) or vecPos
+			local trc = util.TraceHull({start = vecFrom + Vector(0, 0, 12), endpos = vecLand + Vector(0, 0, 12), mins = entNPC:OBBMins(), maxs = entNPC:OBBMaxs(), filter = entNPC, mask = MASK_NPCSOLID_BRUSHONLY})
+			if not trc.StartSolid then
+				Dust(vecFrom, 30)
+				entNPC:SetPos(GroundAt(trc.HitPos) or (trc.HitPos - Vector(0, 0, 12)))
+				entNPC:SetAngles(Angle(0, vecDir:Angle().y, 0))
+			end
+			Dust(vecPos, flRadius / 4)
+			sound.Play("physics/metal/metal_solid_impact_hard" .. math.random(1, 5) .. ".wav", vecPos, 85, math.random(110, 125), 1)
+			entNPC.UD_AbilityDamageMod = Ability.Damage or 1.5
+			for _, ply in ipairs(player.GetAll()) do
+				if ply:Alive() and ply:GetPos():Distance(vecPos) <= flRadius then
+					local Damage = DamageInfo()
+					Damage:SetAttacker(entNPC)
+					Damage:SetInflictor(entNPC)
+					Damage:SetDamage(1)
+					Damage:SetDamageType(DMG_SLASH)
+					Damage:SetDamagePosition(ply:GetPos() + Vector(0, 0, 45))
+					ply:TakeDamageInfo(Damage)
+				end
+			end
+			HitActors(entNPC, vecPos, flRadius, Ability.ActorDamage or 0.4)
+			entNPC.UD_AbilityDamageMod = nil
+		end)
+		return true
+	end
+
 	Abilities.summon = function(entNPC, Ability)
 		GAMEMODE:SummonForNPC(entNPC, {NPC = Ability.NPC, Max = Ability.Max or Ability.Count or 2, PerCast = Ability.Count or 2, LevelOffset = Ability.LevelOffset or -3, Rise = Ability.Rise, Bound = Ability.Bound})
 		if Ability.Sound then entNPC:EmitSound(Ability.Sound, 90, 100) end
 		TellNearby(entNPC, Ability.Line or (NPCName(entNPC) .. " calls for aid!"))
 		return true
+	end
+
+	local function StandDown(entNPC)
+		entNPC.UD_Surrendered = true
+		entNPC.UD_HoldUntil = CurTime() + 120
+		entNPC.UD_ParryUntil = nil
+		entNPC.UD_GuardUntil = nil
+		entNPC:SetNWFloat("UD_ParryUntil", 0)
+		entNPC:SetNWFloat("UD_GuardUntil", 0)
+		entNPC:SetNWBool("UD_Enraged", false)
+		entNPC:StopMoving()
+		entNPC:ClearSchedule()
+		entNPC:SetEnemy(NULL)
+		entNPC:ClearEnemyMemory()
+		for _, ply in ipairs(player.GetAll()) do entNPC:AddEntityRelationship(ply, D_NU, 99) end
+	end
+
+	function GM:NPCSurrender(entNPC, ply)
+		if not IsValid(entNPC) or entNPC.UD_Surrendered then return end
+		local tblNPC = NPCTable(entNPC:GetNWString("npc", "")) or {}
+		local Surrender = tblNPC.Surrender or {}
+		StandDown(entNPC)
+		local tblGone = {entNPC}
+		for _, entSummon in ipairs(entNPC.UD_Summons or {}) do
+			if IsValid(entSummon) and entSummon:Health() > 0 then
+				StandDown(entSummon)
+				table.insert(tblGone, entSummon)
+			end
+		end
+		entNPC:EmitSound(Surrender.Sound or "physics/metal/metal_solid_impact_soft3.wav", 85, 90)
+		TellNearby(entNPC, Surrender.Line or (NPCName(entNPC) .. " lowers his weapon and yields."), Color(235, 225, 190))
+		timer.Simple(0.5, function()
+			if not IsValid(entNPC) then return end
+			local entKiller = IsValid(ply) and ply or entNPC.LastPlayerAttacker
+			if not IsValid(entKiller) or not entKiller:IsPlayer() then return end
+			hook.Run("OnNPCKilled", entNPC, entKiller, entKiller:GetActiveWeapon())
+		end)
+		timer.Simple(Surrender.Linger or 5, function()
+			for _, entLeaving in ipairs(tblGone) do
+				if IsValid(entLeaving) then
+					Dust(entLeaving:GetPos(), 40)
+					entLeaving:Remove()
+				end
+			end
+		end)
 	end
 
 	function GM:BossAbilityTypes()
@@ -225,6 +359,7 @@ if SERVER then
 	end
 
 	local function RunAbilities(entNPC, tblAbilities)
+		if entNPC.UD_Surrendered then return end
 		local entEnemy = entNPC:GetEnemy()
 		if not IsValid(entEnemy) then return end
 		local flHealth = entNPC:Health() / math.max(entNPC:GetMaxHealth(), 1)
@@ -320,7 +455,9 @@ if CLIENT then
 		for _, entNPC in ipairs(UD_EntCache and UD_EntCache.NPCs or {}) do
 			if IsValid(entNPC) and not entNPC:IsDormant() then
 				local clr
-				if entNPC:GetNWFloat("UD_GuardUntil", 0) > CurTime() then
+				if entNPC:GetNWFloat("UD_ParryUntil", 0) > CurTime() then
+					clr = Color(235, 235, 255)
+				elseif entNPC:GetNWFloat("UD_GuardUntil", 0) > CurTime() then
 					clr = Color(110, 160, 255)
 				elseif entNPC:GetNWBool("UD_Enraged", false) then
 					clr = Color(255, 50, 30)

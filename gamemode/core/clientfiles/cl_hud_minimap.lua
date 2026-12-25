@@ -39,6 +39,10 @@ local function GetNPCIconPath(NPCTable)
 	return "icon16/exclamation.png"
 end
 
+function GM:GetNPCMapIcon(NPCTable)
+	return GetIconMaterial(GetNPCIconPath(NPCTable))
+end
+
 hook.Add("RenderScene", "UD_RenderMiniMap", function()
 	if IsRendering or not ConVarShowMiniMap:GetBool() or RealTime() < NextRender then return end
 	local ply = LocalPlayer()
@@ -66,14 +70,23 @@ hook.Add("RenderScene", "UD_RenderMiniMap", function()
 	IsRendering = false
 end)
 
-local function MapPosition(ent)
-	local Distance = RenderOrigin - ent:GetPos()
+local function MapPoint(vecPosition, boolClamp)
+	local Distance = RenderOrigin - vecPosition
 	Distance:Rotate(Angle(0, 180, 0))
-	local MapY = Distance.x * (MSizeW / ((CameraHeight * 1.5) + (Distance.z * 1.5)))
-	local MapX = Distance.y * (MSizeH / ((CameraHeight * 1.5) + (Distance.z * 1.5)))
-	if math.abs(MapX) < (MSizeH / 2.1) and math.abs(MapY) < (MSizeW / 2.1) then
-		return MPositionX + (MSizeW / 2) - MapX, MPositionY + (MSizeH / 2) - MapY
+	local flDepth = math.max((CameraHeight * 1.5) + (Distance.z * 1.5), 1)
+	local MapY = Distance.x * (MSizeW / flDepth)
+	local MapX = Distance.y * (MSizeH / flDepth)
+	local flLimit = MSizeW / 2.1
+	local flFar = math.max(math.abs(MapX), math.abs(MapY))
+	if flFar >= flLimit then
+		if not boolClamp then return end
+		MapX, MapY = MapX * flLimit / flFar, MapY * flLimit / flFar
 	end
+	return MPositionX + (MSizeW / 2) - MapX, MPositionY + (MSizeH / 2) - MapY
+end
+
+local function MapPosition(ent)
+	return MapPoint(ent:GetPos())
 end
 
 local function DrawMapIcon(ent, IconPath)
@@ -111,6 +124,11 @@ local function DrawUDMiniMap()
 			end
 		end
 	end
+	for _, Active in ipairs(GAMEMODE:GetActiveRouteSteps()) do
+		local x, y = MapPoint(Active.Step.Position, true)
+		GAMEMODE:DrawRouteMarker(x, y, 6)
+	end
+	surface.SetDrawColor(255, 255, 255, 255)
 	for _, ply in ipairs(player.GetAll()) do
 		DrawMapIcon(ply, "gui/player")
 	end

@@ -15,6 +15,9 @@ local ColorUnknown = Color(110, 90, 70)
 local ColorText = Color(245, 232, 205)
 local ColorPlayer = Color(80, 160, 255)
 local ColorSelf = Color(255, 215, 60)
+local ColorLabel = Color(235, 222, 195, 235)
+local LandmarkIconSize = 12
+local HoverRange = 10
 
 local WorldMap = {}
 GM.WorldMap = WorldMap
@@ -188,13 +191,41 @@ function WorldMap.PaintMap(x, y, intSize, sx, sy)
 		end
 	end
 
-	if GAMEMODE.GetQuestMarker then
-		for _, ent in ipairs(UD_EntCache.NPCs) do
-			local strMarker = IsValid(ent) and GAMEMODE:GetQuestMarker(ent)
+	local tblHover = {}
+	local tblShown = {}
+	for _, Mark in ipairs(GAMEMODE.Landmarks or {}) do
+		local tblNPCTable = NPCTable(Mark.NPC)
+		if tblNPCTable and GAMEMODE:IsNPCInPhase(ply, Mark.NPC) then
+			tblShown[Mark.NPC] = true
+			local mx, my = WorldMap.ToMap(Mark.Position, x, y, intSize, Bounds)
+			local strMarker = GAMEMODE:GetQuestMarkerByName(Mark.NPC)
+			local Zone = GAMEMODE:GetZoneAt(Mark.Position)
 			if strMarker then
-				local mx, my = WorldMap.ToMap(ent:GetPos(), x, y, intSize, Bounds)
 				GAMEMODE:DrawQuestMarker(strMarker, mx, my - 6, true)
+				table.insert(tblHover, {X = mx, Y = my, Text = GAMEMODE:GetLandmarkLabel(tblNPCTable)})
+			elseif not Zone or ply:HasDiscoveredZone(Zone.Name) then
+				surface.SetDrawColor(255, 255, 255, 255)
+				surface.SetMaterial(GAMEMODE:GetNPCMapIcon(tblNPCTable))
+				surface.DrawTexturedRect(mx - LandmarkIconSize / 2, my - LandmarkIconSize / 2, LandmarkIconSize, LandmarkIconSize)
+				table.insert(tblHover, {X = mx, Y = my, Text = GAMEMODE:GetLandmarkLabel(tblNPCTable)})
 			end
+		end
+	end
+	for _, ent in ipairs(UD_EntCache.NPCs) do
+		local strMarker = IsValid(ent) and not tblShown[ent:GetNWString("npc")] and GAMEMODE:GetQuestMarker(ent)
+		if strMarker then
+			local mx, my = WorldMap.ToMap(ent:GetPos(), x, y, intSize, Bounds)
+			GAMEMODE:DrawQuestMarker(strMarker, mx, my - 6, true)
+		end
+	end
+
+	for _, Active in ipairs(GAMEMODE:GetActiveRouteSteps()) do
+		for intStep = #Active.Route, Active.Index, -1 do
+			local Step = Active.Route[intStep]
+			local mx, my = WorldMap.ToMap(Step.Position, x, y, intSize, Bounds)
+			local boolNext = intStep == Active.Index
+			GAMEMODE:DrawRouteMarker(mx, my, boolNext and 8 or 5, boolNext and 255 or 160)
+			table.insert(tblHover, {X = mx, Y = my, Text = intStep .. ". " .. Step.Text})
 		end
 	end
 
@@ -208,6 +239,25 @@ function WorldMap.PaintMap(x, y, intSize, sx, sy)
 	local px, py = WorldMap.ToMap(ply:GetPos(), x, y, intSize, Bounds)
 	DrawArrow(px, py, ply:EyeAngles().y, 12, ColorSelf)
 	render.SetScissorRect(0, 0, 0, 0, false)
+
+	local intMouseX, intMouseY = gui.MousePos()
+	local flMouseX, flMouseY = intMouseX - sx + x, intMouseY - sy + y
+	local Hover, flBest
+	for _, Spot in ipairs(tblHover) do
+		local flDist = (Spot.X - flMouseX) ^ 2 + (Spot.Y - flMouseY) ^ 2
+		if flDist <= HoverRange ^ 2 and (not flBest or flDist < flBest) then Hover, flBest = Spot, flDist end
+	end
+	if Hover then
+		surface.SetFont("UD_WorldMapSmall")
+		local intW, intH = surface.GetTextSize(Hover.Text)
+		local lx = math.Clamp(Hover.X - intW / 2 - 4, x, x + intSize - intW - 8)
+		local ly = math.Clamp(Hover.Y - intH - 18, y, y + intSize - intH - 4)
+		surface.SetDrawColor(ColorLabel)
+		surface.DrawRect(lx, ly, intW + 8, intH + 4)
+		surface.SetDrawColor(ColorInk)
+		surface.DrawOutlinedRect(lx, ly, intW + 8, intH + 4, 1)
+		draw.SimpleText(Hover.Text, "UD_WorldMapSmall", lx + 4, ly + 2, ColorInk)
+	end
 
 	surface.SetDrawColor(ColorInk)
 	surface.DrawOutlinedRect(x, y, intSize, intSize, 2)

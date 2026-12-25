@@ -57,10 +57,57 @@ Quest.GainedExp = GM:GetQuestExp(55, "side")
 Quest.GainedItems = {money = GM:GetQuestMoney(55, "side"), [GM:GetQuestGear("slot_waist", 55)] = 1}
 Register.Quest(Quest)
 
-local Quest = NewQuest("quest_halvard_seal", "The Marshal's Seal", 68, "quest_halvard_honour",
+local Quest = NewQuest("quest_halvard_count", "A Count of Knights", 62, "quest_halvard_honour",
+	"Casimir has given the old castle in the north to Vane's knights, and Lord Grell wants to know how many there are. He doesn't trust a number he can't hold in his hands. Go up to the hold and thin them out: six Morvaine knights. I'll send him the count. He'll tell everyone else it was twelve.",
+	"Six. Lord Grell has already written to Kaelmoor and Dunmarrow. In his letter it's a dozen, and he led the charge himself.")
+Quest.Kill = {morvaine_knight = 6}
+Quest.GainedExp = GM:GetQuestExp(62, "side")
+Quest.GainedItems = {money = GM:GetQuestMoney(62, "side"), [GM:GetQuestGear("slot_shoulder", 62)] = 1}
+Register.Quest(Quest)
+
+local Quest = NewQuest("quest_halvard_manifests", "Maren's Manifests", 65, "quest_halvard_count",
+	"A message came through Vestergrim from Maren, the Kaelmoor wagon-mistress. Vestergrim and Kaelmoor use the same back roads, and the same blind eyes. Vane's knights stopped one of her wagons on the north road and found the false floor: grain and arrowheads for Dunmarrow, and four pages of manifest in Kaelmoor's cipher. Vane means to send them to Hallowgate. Casimir has suspected Lord Aldric for years. Those pages would end the suspecting. The knights and the Hallowgate Guard at the hold are passing them between them. Bring me all four before a rider leaves the castle.",
+	"All four, and the cipher unbroken. They go in the fire. Casimir keeps his suspicions and loses his proof. Maren asked me to give you this. It's her signet. She says it opens doors in Kaelmoor that officially don't exist, and that if anyone asks, she has never heard of you.")
+Quest.ObtainItems = {dm_kaelmoor_manifest = 4}
+Quest.GainedExp = GM:GetQuestExp(65, "side")
+Quest.GainedItems = {ring_reward_smuggler = 1, money = GM:GetQuestMoney(65, "side")}
+Register.Quest(Quest)
+
+local Quest = NewQuest("quest_halvard_bowmen", "Bowmen of the Hold", 64, "quest_halvard_count",
+	"Vane keeps bowmen in the yards of his hold, by the stables and under the south wall. While they're there, nobody reaches the keep doors alive. That includes Lord Grell, who means to walk through those doors one day. Kill five of the Morvaine archers.",
+	"The yards are quiet. Lord Grell asks whether you saw a good spot to plant Vestergrim's banner. I told him you were busy.")
+Quest.Kill = {morvaine_archer = 5}
+Quest.GainedExp = GM:GetQuestExp(64, "side")
+Quest.GainedItems = {money = GM:GetQuestMoney(64, "side"), item_healthkit = 4}
+Register.Quest(Quest)
+
+local Quest = NewQuest("quest_halvard_seal", "The Marshal's Seal", 68, "quest_halvard_bowmen",
 	"Lord Grell will sit at no council that cannot prove it has beaten Morvaine in the field. Lord-Marshal Vane wears the seal of the crossing on his belt. Bring it to me, and Lord Grell will lay it on the council table himself.",
 	"The Marshal's seal, still bloody. Lord Grell will be very proud of himself. Lord Ulric will be proud of you. Try to make sure only one of them hears about it.")
 Quest.ObtainItems = {dm_marshal_seal = 1}
 Quest.GainedExp = GM:GetQuestExp(68, "side")
 Quest.GainedItems = {money = GM:GetQuestMoney(68, "side")}
+Register.Quest(Quest)
+
+local Quest = NewQuest("quest_halvard_kingsown", "The King's Own", 71, "quest_halvard_seal",
+	"With Vane dead, Casimir has sent his own Hallowgate Guard to hold the castle until a new marshal arrives. They are the king's household, every one of them sworn to him by name. Lord Grell wants them gone before the new marshal comes, so that he rides in to an empty hall. Kill six of the Hallowgate Guard at the hold.",
+	"The new marshal will find no one to hand him the keys. Lord Grell calls it the finest insult Vestergrim has given Morvaine in twenty years. For once, I agree with him.")
+Quest.Kill = {morvaine_royalguard = 6}
+Quest.GainedExp = GM:GetQuestExp(71, "side")
+Quest.GainedItems = {money = GM:GetQuestMoney(71, "side"), [GM:GetQuestGear("slot_boots", 71)] = 1}
+Register.Quest(Quest)
+
+local Quest = NewQuest("quest_halvard_aldric", "The Lord of Kaelmoor", 76, "quest_ulric_writ",
+	"One more thing. A letter came through Vestergrim for you, in Lord Aldric of Kaelmoor's own cipher. Casimir has ordered Kaelmoor to clear the Gallows Company out of the Great Hideout, and Aldric has obeyed, very loudly. His levy is camped on the high ground west of the Hideout, and he asks for you by name. Take him the letter, and don't let anyone in red see you do it.",
+	"You're my uncle's blade. Sit. He writes that you are reliable. That word is usually a mistake, but I'm told it isn't in your case. Casimir wants the Gallows Company broken, and he wants Kaelmoor to do it where he can watch. So we will. And while his eyes are on the Hideout, my wagons will be on the road to Dunmarrow.")
+Quest.StartingItems = {dm_aldric_cipher = 1}
+Quest.ObtainItems = {dm_aldric_cipher = 1}
+Quest.TurnInNPC = "quest_aldric"
+if game.GetMap() == "rp_bremergard_forest" then
+	Quest.Route = {
+		{Text = "Find Aldric's camp on the high ground west of the Great Hideout", Position = Vector(7168, 9472, -512), Radius = 450},
+	}
+end
+Quest.GainedExp = GM:GetQuestExp(76, "main")
+Quest.GainedItems = {money = GM:GetQuestMoney(76, "main")}
 Register.Quest(Quest)

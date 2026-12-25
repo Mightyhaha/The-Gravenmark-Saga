@@ -99,6 +99,11 @@ function PANEL:SellectQuest(Quest)
 		if PlayerQuestTable.Done or ItemsGot >= Amount then Text = Text .. " (Done)" end
 		self.QuestDescription:AddItem(ObjectiveLabel(Text))
 	end
+	for intStep, Step in ipairs(quest.Route or {}) do
+		local Text = Step.Text
+		if PlayerQuestTable.Done or intStep <= (tonumber(PlayerQuestTable.Route) or 0) then Text = Text .. " (Done)" end
+		self.QuestDescription:AddItem(ObjectiveLabel(Text))
+	end
 	if quest.TurnInNPC then
 		local Text = "Speak to " .. TurnInName(quest)
 		if PlayerQuestTable.Done then Text = Text .. " (Done)" end

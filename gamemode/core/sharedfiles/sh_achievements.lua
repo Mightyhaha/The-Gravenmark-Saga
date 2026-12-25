@@ -29,6 +29,11 @@ Achievement({Name = "ach_boss_jory", Category = "Bosses", PrintName = "Black Jor
 Achievement({Name = "ach_boss_redhal", Category = "Bosses", PrintName = "Red Hal Runs No More", Desc = "Hunt down Red Hal.", Kills = {NPCs = {"bandit_redhal"}}, Count = 1, Title = "the Tracker"})
 Achievement({Name = "ach_boss_thorne", Category = "Bosses", PrintName = "Unhorsed", Desc = "Defeat Sir Gaspard Thorne, the Robber Knight.", Kills = {NPCs = {"bandit_raubritter"}}, Count = 1, Title = "Knightbreaker"})
 Achievement({Name = "ach_boss_vane", Category = "Bosses", PrintName = "The Crossing Is Ours", Desc = "Defeat Marshal Vane.", Kills = {NPCs = {"morvaine_marshal"}}, Count = 1, Title = "Marshal's Bane"})
+Achievement({Name = "ach_boss_gallowsmaster", Category = "Bosses", PrintName = "Cut Down", Desc = "Defeat Jasper Crane, the Gallowsmaster.", Kills = {NPCs = {"bandit_gallowsmaster"}}, Count = 1, Title = "the Ropecutter"})
+Achievement({Name = "ach_boss_hillking", Category = "Bosses", PrintName = "Back Under the Hill", Desc = "Put Hrothmund the Hill-King back in his mound.", Kills = {NPCs = {"undead_gravelord"}}, Count = 1, Title = "the Gravewarden"})
+Achievement({Name = "ach_boss_hand", Category = "Bosses", PrintName = "Struck from the Record", Desc = "Defeat Ser Roderick Quaile, the Hand of the King.", Kills = {NPCs = {"hand_quaile"}}, Count = 1, Title = "the Unwritten"})
+Achievement({Name = "ach_boss_castellan", Category = "Bosses", PrintName = "The Wall Remembers", Desc = "Defeat Gerold Voss, Castellan of Gravenmark Keep.", Kills = {NPCs = {"keep_castellan"}}, Count = 1, Title = "the Wallbreaker"})
+Achievement({Name = "ach_boss_corvin", Category = "Bosses", PrintName = "His First Defeat", Desc = "Make Corvin Valcrest, the Prince Who Never Lost, yield to you.", Kills = {NPCs = {"valcrest_corvin"}}, Count = 1, Title = "the Prince's Equal"})
 Achievement({Name = "ach_boss_barrowlord", Category = "Bosses", PrintName = "The Lord Beneath", Desc = "Defeat the Barrow Lord.", Kills = {NPCs = {"undead_bonelord"}}, Count = 1})
 Achievement({Name = "ach_boss_necromancer", Category = "Bosses", PrintName = "The Dead Stay Down", Desc = "Defeat the Necromancer.", Kills = {NPCs = {"undead_necromancer"}}, Count = 1, Title = "Deathbreaker"})
 

@@ -7,13 +7,41 @@ UD_EntCache.Workbenches = UD_EntCache.Workbenches or {}
 local RefreshInterval = 0.25
 local WorkbenchModel = "models/props/de_inferno/clayoven.mdl"
 
+local function DrawNothing() end
+
+local function SetPhaseHidden(ent, boolHidden)
+	if (ent.UD_PhaseHidden or false) == boolHidden then return end
+	ent.UD_PhaseHidden = boolHidden
+	if boolHidden then
+		ent.UD_PhaseRender = ent.RenderOverride
+		ent.RenderOverride = DrawNothing
+	else
+		ent.RenderOverride = ent.UD_PhaseRender
+		ent.UD_PhaseRender = nil
+	end
+	ent:DrawShadow(not boolHidden)
+end
+
+local function InPhase(ent)
+	if not ent:IsNPC() or not GAMEMODE or not GAMEMODE.IsNPCInPhase then return true end
+	local tblNPC = NPCTable(ent:GetNWString("npc"))
+	if not tblNPC or not (tblNPC.PhaseAfter or tblNPC.PhaseUntil) then return true end
+	if not ent.UD_PhaseCollide then
+		ent.UD_PhaseCollide = true
+		ent:SetCustomCollisionCheck(true)
+	end
+	local boolIn = GAMEMODE:IsNPCInPhase(LocalPlayer(), ent:GetNWString("npc"))
+	SetPhaseHidden(ent, not boolIn)
+	return boolIn
+end
+
 local function RefreshEntCache()
 	local NPCs, Items, Props, Workbenches = {}, {}, {}, {}
 
 	for _, ent in ipairs(ents.GetAll()) do
 		local Class = ent:GetClass()
 		if (ent:IsNPC() or Class == "prop_physics") and ent:GetNWInt("level") > 0 then
-			NPCs[#NPCs + 1] = ent
+			if InPhase(ent) then NPCs[#NPCs + 1] = ent end
 		elseif string.sub(Class, 1, 5) == "prop_" then
 			if Class == "prop_physics" then Props[#Props + 1] = ent end
 			if ent:GetNWInt("Amount") > 0 then Items[#Items + 1] = ent end

@@ -16,6 +16,13 @@ end
 Register.Item(QuestItem("ud_grave_token", "Grave-Token", "A lead token pressed with a family mark. The dead of the barrow field were buried with them, and the risen ones still carry them.", "icons/junk_cog", "models/props_junk/rock001a.mdl", "quest_barrow_tokens"))
 Register.Item(QuestItem("ud_ledger_page", "Necromancer's Ledger Page", "A page of names, dates and burial places in a cramped hand. Some names are crossed out. Those graves are empty.", "icons/item_book2", "models/items/magic/scrolls/scroll_rolled.mdl", "quest_barrow_ledger"))
 
+local Letter = QuestItem("ud_ulric_letter", "Ulric's Letter to the Sexton", "A short letter in Lord Ulric's hand, sealed with Dunmarrow wax, for Wystan at the old graveyard.", "icons/item_book1", "models/items/magic/scrolls/scroll_rolled.mdl", "quest_ulric_sexton")
+Letter.Dropable = false
+Letter.Weight = 0
+Register.Item(Letter)
+Register.Item(QuestItem("ud_grave_silver", "Grave-Silver", "A silver coin with a gallows struck over an older face, worn too smooth to read. The acolytes paid for bodies with these.", "icons/item_cash", "models/items/jewels/purses/very_big_purse.mdl", "quest_wystan_silver"))
+Register.Item(QuestItem("ud_bone_candle", "Bone Candle", "A squat candle of tallow and bone dust with a wick of shroud cloth. The acolytes light them on the graves they mean to open.", "icons/junk_box1", "models/props_junk/garbage_metalcan001a.mdl", "quest_wystan_candles"))
+
 local tblBase = GM.DataBase.Items["weapon_melee_gravensteel_spear"]
 if tblBase then
 	local Item = GM:MakeRarityItem(tblBase, "unique_gravecaller", "Gravecaller", "epic")

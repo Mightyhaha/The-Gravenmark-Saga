@@ -54,3 +54,49 @@ local Item = QuestItem("dm_council_writ", "Writ of the Threefold Council", "Lord
 Item.Dropable = false
 Item.Weight = 0
 Register.Item(Item)
+
+local Item = QuestItem("dm_aldric_cipher", "Kaelmoor Cipher-Letter", "A letter in Lord Aldric's private cipher, passed to you by Halvard Grey. To anyone else it reads as a list of grain prices.", "icons/item_book1", Scroll, "quest_halvard_aldric")
+Item.Dropable = false
+Item.Weight = 0
+Register.Item(Item)
+
+local Item = QuestItem("dm_gallows_tally", "Gallows Tally-Stick", "A notched stick of ash wood. Every notch is a cart the Gallows Company stopped, and the marks beside it say what was inside.", "icons/junk_box1", "models/gibs/wood_gib01a.mdl", "quest_aldric_tally")
+Register.Item(Item)
+
+local Item = QuestItem("dm_kaelmoor_manifest", "Kaelmoor Manifest", "A wagon manifest in Kaelmoor's cipher: grain, salt and arrowheads, bound for Dunmarrow. Enough to hang a lord, if the right man reads it.", "icons/item_book2", Scroll, "quest_halvard_manifests")
+Register.Item(Item)
+
+local Item = QuestItem("dm_council_casket", "Jeweller's Casket", "A small iron-bound casket sealed with Kaelmoor wax. Something inside clinks like rings.", "icons/junk_box1", {{Model = "models/props/furnitures/humans/chests/poor_chest_01.mdl", Position = Vector(0, 0, 0), Angle = Angle(0, 0, 0), Scale = 0.25}}, "quest_aldric_council")
+Register.Item(Item)
+
+local Item = QuestItem("dm_gallows_ledger", "The Gallowsmaster's Ledger", "Jasper Crane's account book. Most of it is debts. The last pages list carts marked with a cross, and every one of them carried the dead.", "icons/item_book2", Scroll, "quest_aldric_deadcarts")
+Item.Dropable = false
+Item.Weight = 0
+Register.Item(Item)
+
+local Item = QuestItem("dm_grell_letter", "Ulric's Letter to Lord Grell", "Sealed with Dunmarrow wax and addressed in Lord Ulric's hand to Mordecai Grell, Lord of Vestergrim. It is very short.", "icons/item_book1", Scroll, "quest_ulric_grell")
+Item.Dropable = false
+Item.Weight = 0
+Register.Item(Item)
+
+local Item = QuestItem("dm_hand_writ", "Writ of Search", "A king's writ on good vellum, sealed in black wax. It lets the bearer search any cart, barn or house it names, and it names a great many.", "icons/item_book3", Scroll, "quest_grell_writs")
+Register.Item(Item)
+
+local Item = QuestItem("dm_hand_seal", "Seal of the King's Hand", "Ser Roderick Quaile's seal of office: a black iron hand closed around a crown. Anyone who carries it speaks with the king's voice.", "icons/junk_cog", "models/props_c17/clock01.mdl", "quest_grell_hand")
+Item.Dropable = false
+Register.Item(Item)
+
+local Item = QuestItem("dm_hand_dispatch", "The Hand's Dispatch", "Quaile's report to King Casimir, sewn into an oilcloth case. The case has room for two copies, and only one is inside.", "icons/item_book2", Scroll, "quest_grell_dispatch")
+Item.Dropable = false
+Item.Weight = 0
+Register.Item(Item)
+
+local Item = QuestItem("dm_ulric_keep_letter", "Ulric's Letter to Aldric", "Folded small and sealed with plain wax, no crest. Lord Ulric's hand, addressed only to 'my nephew, at the wall'.", "icons/item_book1", Scroll, "quest_ulric_keep")
+Item.Dropable = false
+Item.Weight = 0
+Register.Item(Item)
+
+local Item = QuestItem("dm_hand_copy", "The Second Copy", "Quaile's report to the king in the Hand's careful script, with a rubbing of a barrow-silver coin pinned to the last page. In the margin, in a different hand, one word: 'Verify.'", "icons/item_book2", Scroll, "quest_siege_corvin")
+Item.Dropable = false
+Item.Weight = 0
+Register.Item(Item)

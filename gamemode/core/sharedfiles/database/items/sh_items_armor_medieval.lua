@@ -1,17 +1,27 @@
-local Fabric = "models/props_c17/furniturefabric003a"
+local Quilt = "models/props_c17/furnituremattress002a"
 local Leather = "nayrbarr/round shield/leather-dark brown"
 local Steel = "nayrbarr/round shield/steelplt"
 local DarkMetal = "nayrbarr/hammer/dark scuffed metal"
 local IronMetal = "nayrbarr/iron/scuffed metal"
+local Mail = "gravenmark/armor/mail"
 local Dome = "models/props_phx/construct/metal_dome360.mdl"
 local Tube = "models/hunter/tubes/tube1x1x1.mdl"
 local TubeCap = "models/hunter/tubes/tube1x1x1c.mdl"
 local Plate = "models/hunter/plates/plate05x05.mdl"
+local Curve = "models/props_phx/construct/metal_plate_curve180.mdl"
+local Hips = "ValveBiped.Bip01_Pelvis"
+local LowerBack = "ValveBiped.Bip01_Spine"
+local Waist = "ValveBiped.Bip01_Spine1"
+local RightUpperArm = "ValveBiped.Bip01_R_UpperArm"
+local LeftUpperArm = "ValveBiped.Bip01_L_UpperArm"
+local RightForearm = "ValveBiped.Bip01_R_Forearm"
+local LeftForearm = "ValveBiped.Bip01_L_Forearm"
+local Sphere = "models/hunter/misc/sphere025x025.mdl"
 
 local MetalMaterials = {[Steel] = true, [DarkMetal] = true, [IronMetal] = true, ["models/shiny"] = true}
 
-local function Part(strModel, vecPosition, angAngle, clrColor, strMaterial, vecScale)
-	return {Model = strModel, Position = vecPosition, Angle = angAngle, Color = clrColor, Material = strMaterial, Scale = vecScale}
+local function Part(strModel, vecPosition, angAngle, clrColor, strMaterial, vecScale, strBone)
+	return {Model = strModel, Position = vecPosition, Angle = angAngle, Color = clrColor, Material = strMaterial, Scale = vecScale, Bone = strBone}
 end
 
 local function Skin(tblParts, tblSkin)
@@ -21,6 +31,8 @@ local function Skin(tblParts, tblSkin)
 		if tblSkin and tblPart.Material and MetalMaterials[tblPart.Material] then
 			tblNewPart.Material = tblSkin.Material
 			tblNewPart.Color = tblSkin.Color
+		elseif tblSkin and tblSkin.Mail and tblPart.Material == Mail then
+			tblNewPart.Color = tblSkin.Mail
 		end
 		table.insert(tblCopy, tblNewPart)
 	end
@@ -36,8 +48,8 @@ end
 local Shapes = {}
 
 Shapes.coif = {
-	Part(Dome, Vector(-3.15, -0.1, 0.25), Angle(0, 0, 0), Color(168, 142, 105, 255), Fabric, Vector(0.105, 0.096, 0.103)),
-	Part("models/hunter/tubes/tube1x1x1c.mdl", Vector(0, 0, -5.9), Angle(0, 0, 0), Color(168, 142, 105, 255), Fabric, Vector(0.208, 0.192, 0.126)),
+	Part(Dome, Vector(-3.15, -0.1, 0.25), Angle(0, 0, 0), Color(200, 178, 140, 255), Quilt, Vector(0.105, 0.096, 0.103)),
+	Part("models/hunter/tubes/tube1x1x1c.mdl", Vector(0, 0, -5.9), Angle(0, 0, 0), Color(200, 178, 140, 255), Quilt, Vector(0.208, 0.192, 0.126)),
 }
 
 Shapes.kettle = {
@@ -56,18 +68,52 @@ Shapes.greathelm = {
 }
 
 Shapes.gambeson = {
-	Part(Tube, Vector(-1.05, 0, -17.45), Angle(0.8, 0, 0), Color(150, 124, 92, 255), Fabric, Vector(0.288, 0.375, 0.403)),
-	Part(Dome, Vector(0, 0, 19.2), Angle(0, 0, 0), Color(150, 124, 92, 255), Fabric, Vector(0.145, 0.189, 0.09)),
-	Part(Tube, Vector(0, 0, 7), Angle(0, 0, 0), Color(118, 96, 70, 255), Fabric, Vector(0.291, 0.378, 0.007)),
-	Part(Tube, Vector(0, 0, 13), Angle(0, 0, 0), Color(118, 96, 70, 255), Fabric, Vector(0.291, 0.378, 0.007)),
+	Part(Tube, Vector(-1.15, 0, -7.8), Angle(0.8, 0, 0), Color(200, 178, 140, 255), Quilt, Vector(0.295, 0.388, 0.194)),
+	Part(Tube, Vector(0, 0, -4.8), Angle(0, 0, 0), Color(200, 178, 140, 255), Quilt, Vector(0.306, 0.398, 0.143), Waist),
+	Part(Tube, Vector(0, 0, -7.6), Angle(0, 0, 0), Color(200, 178, 140, 255), Quilt, Vector(0.284, 0.369, 0.101), Hips),
+	Part(Tube, Vector(-0.05, 0, -13.6), Angle(0, 0, 0), Color(200, 178, 140, 255), Quilt, Vector(0.306, 0.392, 0.136), Hips),
+	Part(Dome, Vector(0.15, 0, 8.3), Angle(0, 0, 0), Color(215, 190, 165, 255), Leather, Vector(0.152, 0.196, 0.183)),
+	Part(Tube, Vector(0.85, 0, 13.8), Angle(0, 0, 0), Color(215, 190, 165, 255), Leather, Vector(0.213, 0.209, 0.059)),
+	Part(Tube, Vector(-0.05, 0, -14.1), Angle(0, 0, 0), Color(215, 190, 165, 255), Leather, Vector(0.31, 0.396, 0.021), Hips),
+	Part(Plate, Vector(5.2, 0, 7.04), Angle(-90, -180, 0), Color(215, 190, 165, 255), Leather, Vector(0.253, 0.055, 0.053)),
+	Part(Plate, Vector(-1.2, 0, 7.29), Angle(-90, -180, 0), Color(215, 190, 165, 255), Leather, Vector(0.261, 0.055, 0.053), Waist),
+	Part("models/hunter/misc/sphere025x025.mdl", Vector(7.28, 0, 6.4), Angle(0, 0, 0), Color(90, 70, 50, 255), Leather, Vector(0.084, 0.084, 0.067)),
+	Part("models/hunter/misc/sphere025x025.mdl", Vector(7.28, 0, 3.4), Angle(0, 0, 0), Color(90, 70, 50, 255), Leather, Vector(0.084, 0.084, 0.067)),
+	Part("models/hunter/misc/sphere025x025.mdl", Vector(7.53, 0, 0.2), Angle(0, 0, 0), Color(90, 70, 50, 255), Leather, Vector(0.084, 0.084, 0.067), Waist),
+	Part("models/hunter/misc/sphere025x025.mdl", Vector(7.53, 0, -2.6), Angle(0, 0, 0), Color(90, 70, 50, 255), Leather, Vector(0.084, 0.084, 0.067), Waist),
+	Part("models/hunter/misc/sphere025x025.mdl", Vector(-1.06, -6.92, 11.14), Angle(0, 0, 0), Color(215, 190, 165, 255), Leather, Vector(0.742, 0.742, 0.742), RightUpperArm),
+	Part(Tube, Vector(-1.25, 12.48, -3.48), Angle(2.08, -1.76, 139.75), Color(200, 178, 140, 255), Quilt, Vector(0.158, 0.158, 0.251), RightUpperArm),
+	Part("models/hunter/misc/sphere025x025.mdl", Vector(-1.61, -14.46, 2.22), Angle(0, 0, 0), Color(200, 178, 140, 255), Quilt, Vector(0.607, 0.607, 0.607), RightForearm),
+	Part(Tube, Vector(-1.71, 12.48, 7.22), Angle(-0.56, 0.47, 139.79), Color(200, 178, 140, 255), Quilt, Vector(0.137, 0.137, 0.207), RightForearm),
+	Part(Tube, Vector(-1.71, 12.48, 16.52), Angle(-0.56, 0.47, 139.79), Color(215, 190, 165, 255), Leather, Vector(0.142, 0.142, 0.025), RightForearm),
+	Part("models/hunter/misc/sphere025x025.mdl", Vector(-1.06, 6.92, 11.14), Angle(0, 0, 0), Color(215, 190, 165, 255), Leather, Vector(0.742, 0.742, 0.742), LeftUpperArm),
+	Part(Tube, Vector(-1.25, -12.48, -3.48), Angle(2.08, 1.76, -139.75), Color(200, 178, 140, 255), Quilt, Vector(0.158, 0.158, 0.251), LeftUpperArm),
+	Part("models/hunter/misc/sphere025x025.mdl", Vector(-1.61, 14.46, 2.22), Angle(0, 0, 0), Color(200, 178, 140, 255), Quilt, Vector(0.607, 0.607, 0.607), LeftForearm),
+	Part(Tube, Vector(-1.71, -12.48, 7.22), Angle(-0.56, -0.47, -139.79), Color(200, 178, 140, 255), Quilt, Vector(0.137, 0.137, 0.207), LeftForearm),
+	Part(Tube, Vector(-1.71, -12.48, 16.52), Angle(-0.56, -0.47, -139.79), Color(215, 190, 165, 255), Leather, Vector(0.142, 0.142, 0.025), LeftForearm),
 }
 
 Shapes.breastplate = {
-	Part("models/props_phx/construct/metal_plate_curve180.mdl", Vector(1.05, 0, -11.95), Angle(-0.8, -180, 0), nil, Steel, Vector(0.149, 0.193, 0.293)),
-	Part("models/props_phx/construct/metal_plate_curve180.mdl", Vector(0, 0, 0), Angle(0, -180, 0), nil, Steel, Vector(0.149, 0.193, 0.293)),
-	Part(Dome, Vector(0, 0, 14), Angle(0, -180, 0), nil, Steel, Vector(0.149, 0.193, 0.084)),
-	Part(Tube, Vector(0, 0, -5), Angle(0, -180, 0), nil, DarkMetal, Vector(0.306, 0.394, 0.107)),
-	Part(Plate, Vector(-7, 0, 7.22), Angle(90, -180, 0), nil, Steel, Vector(0.537, 0.025, 0.067)),
+	Part(Curve, Vector(1, 0, -7.6), Angle(-0.8, 180, 0), nil, Steel, Vector(0.151, 0.194, 0.208)),
+	Part(Curve, Vector(0, 0, 0), Angle(0, -180, 0), nil, Steel, Vector(0.151, 0.194, 0.208)),
+	Part(Dome, Vector(0, 0, 9.2), Angle(0, -180, 0), nil, Steel, Vector(0.154, 0.197, 0.175)),
+	Part(Tube, Vector(0.7, 0, 13.8), Angle(0, -180, 0), nil, Steel, Vector(0.217, 0.213, 0.057)),
+	Part(Tube, Vector(-0.1, 0, -3.4), Angle(0, -180, 0), nil, Steel, Vector(0.295, 0.381, 0.089), Waist),
+	Part(Tube, Vector(-0.2, 0, -5.8), Angle(0, -180, 0), nil, Steel, Vector(0.289, 0.377, 0.067), LowerBack),
+	Part(Tube, Vector(-0.2, 0, -8), Angle(0, -180, 0), nil, DarkMetal, Vector(0.287, 0.371, 0.063), Hips),
+	Part(Tube, Vector(-0.2, 0, -10.1), Angle(0, -180, 0), nil, DarkMetal, Vector(0.308, 0.396, 0.058), Hips),
+	Part(Tube, Vector(-0.2, 0, -12.6), Angle(0, -180, 0), nil, DarkMetal, Vector(0.318, 0.405, 0.061), Hips),
+	Part(Plate, Vector(5, 0, 7.27), Angle(-90, 0, 0), nil, Steel, Vector(0.363, 0.034, 0.133)),
+	Part(Sphere, Vector(-1.21, -6.92, 10.94), Angle(0, 180, 0), Color(185, 185, 190, 255), Mail, Vector(0.742, 0.742, 0.742), RightUpperArm),
+	Part(Tube, Vector(-1.39, 12.35, -3.32), Angle(2.08, 178.24, 139.75), Color(185, 185, 190, 255), Mail, Vector(0.158, 0.158, 0.251), RightUpperArm),
+	Part(Sphere, Vector(-1.76, -14.46, 2.02), Angle(0, 180, 0), Color(185, 185, 190, 255), Mail, Vector(0.607, 0.607, 0.607), RightForearm),
+	Part(Tube, Vector(-1.86, 12.35, 7.37), Angle(-0.56, -179.53, 139.79), Color(185, 185, 190, 255), Mail, Vector(0.137, 0.137, 0.207), RightForearm),
+	Part(Tube, Vector(-1.86, 12.35, 16.67), Angle(-0.56, -179.53, 139.79), Color(110, 78, 50, 255), Leather, Vector(0.142, 0.142, 0.025), RightForearm),
+	Part(Sphere, Vector(-1.21, 6.92, 10.94), Angle(0, 180, 0), Color(185, 185, 190, 255), Mail, Vector(0.742, 0.742, 0.742), LeftUpperArm),
+	Part(Tube, Vector(-1.39, -12.35, -3.32), Angle(2.08, -178.24, -139.75), Color(185, 185, 190, 255), Mail, Vector(0.158, 0.158, 0.251), LeftUpperArm),
+	Part(Sphere, Vector(-1.76, 14.46, 2.02), Angle(0, 180, 0), Color(185, 185, 190, 255), Mail, Vector(0.607, 0.607, 0.607), LeftForearm),
+	Part(Tube, Vector(-1.86, -12.35, 7.37), Angle(-0.56, 179.53, -139.79), Color(185, 185, 190, 255), Mail, Vector(0.137, 0.137, 0.207), LeftForearm),
+	Part(Tube, Vector(-1.86, -12.35, 16.67), Angle(-0.56, 179.53, -139.79), Color(110, 78, 50, 255), Leather, Vector(0.142, 0.142, 0.025), LeftForearm),
 }
 
 Shapes.pauldrons = {
@@ -78,15 +124,15 @@ Shapes.pauldrons = {
 }
 
 Shapes.swordbelt = {
-	Part(Tube, Vector(-0.73, 0, 1.43), Angle(-90, -90, 0), nil, Leather, Vector(0.298, 0.383, 0.034)),
-	Part(Plate, Vector(-0.8, 0, 7.3), Angle(90, 0, 0), Color(196, 164, 80, 255), "models/shiny", Vector(0.066, 0.079, 0.1)),
-	Part("models/hunter/misc/sphere025x025.mdl", Vector(3.2, -9.2, -1), Angle(0, 0, 0), nil, Leather, Vector(0.21, 0.161, 0.274)),
-	Part(Tube, Vector(-1.29, 9.6, -1.26), Angle(-25, 180, 180), nil, Leather, Vector(0.042, 0.029, 0.503)),
+	Part(Tube, Vector(1.07, 0, -2.68), Angle(90, -90, 0), nil, Leather, Vector(0.298, 0.383, 0.034)),
+	Part(Plate, Vector(0.45, 0, 7.64), Angle(-90, 0, 0), Color(196, 164, 80, 255), "models/shiny", Vector(0.066, 0.079, 0.1)),
+	Part("models/hunter/misc/sphere025x025.mdl", Vector(3.54, -9.2, -2.25), Angle(0, 180, 180), nil, Leather, Vector(0.21, 0.161, 0.274)),
+	Part(Tube, Vector(-2.13, 9.6, -0.27), Angle(25, 0, 0), nil, Leather, Vector(0.042, 0.029, 0.503)),
 }
 
 Shapes.quiltedbelt = {
-	Part(Tube, Vector(-0.73, 0, 1.43), Angle(-90, -90, 0), Color(150, 124, 92, 255), Fabric, Vector(0.298, 0.383, 0.034)),
-	Part("models/hunter/misc/sphere025x025.mdl", Vector(3.2, -9.2, -1), Angle(0, 0, 0), Color(118, 96, 70, 255), Fabric, Vector(0.21, 0.161, 0.274)),
+	Part(Tube, Vector(1.07, 0, -2.68), Angle(90, -90, 0), Color(132, 100, 72, 255), Quilt, Vector(0.298, 0.383, 0.034)),
+	Part("models/hunter/misc/sphere025x025.mdl", Vector(3.54, -9.2, -2.25), Angle(0, 180, 180), nil, Leather, Vector(0.21, 0.161, 0.274)),
 }
 
 Shapes.leatherboots = {
@@ -112,12 +158,12 @@ Shapes.roundshield = {Part("models/nayrbarr/round shield/round shield.mdl", Vect
 Shapes.guardshield = {Part("models/items/armors/shield_guard/shield_guard.mdl", Vector(2.12, 6.44, 0), Angle(0, 75, 0))}
 
 local Skins = {
-	steel = {Material = Steel, Color = Color(205, 212, 225, 255), Tint = Color(205, 212, 225, 255)},
-	silver = {Material = Steel, Color = Color(238, 238, 248, 255), Tint = Color(238, 238, 248, 255)},
-	glass = {Material = Steel, Color = Color(130, 225, 175, 255), Tint = Color(130, 225, 175, 255)},
-	ebony = {Material = DarkMetal, Color = Color(80, 80, 92, 255), Tint = Color(80, 80, 92, 255)},
-	graven = {Material = Steel, Color = Color(140, 115, 180, 255), Tint = Color(140, 115, 180, 255)},
-	dread = {Material = DarkMetal, Color = Color(190, 60, 60, 255), Tint = Color(190, 60, 60, 255)},
+	steel = {Material = Steel, Color = Color(205, 212, 225, 255), Tint = Color(205, 212, 225, 255), Mail = Color(200, 204, 212, 255)},
+	silver = {Material = Steel, Color = Color(238, 238, 248, 255), Tint = Color(238, 238, 248, 255), Mail = Color(230, 230, 240, 255)},
+	glass = {Material = Steel, Color = Color(130, 225, 175, 255), Tint = Color(130, 225, 175, 255), Mail = Color(170, 205, 185, 255)},
+	ebony = {Material = DarkMetal, Color = Color(80, 80, 92, 255), Tint = Color(80, 80, 92, 255), Mail = Color(95, 95, 108, 255)},
+	graven = {Material = Steel, Color = Color(140, 115, 180, 255), Tint = Color(140, 115, 180, 255), Mail = Color(165, 150, 195, 255)},
+	dread = {Material = DarkMetal, Color = Color(190, 60, 60, 255), Tint = Color(190, 60, 60, 255), Mail = Color(125, 85, 85, 255)},
 }
 
 local Icons = {

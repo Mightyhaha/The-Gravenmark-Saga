@@ -11,6 +11,7 @@ function Player:AddQuest(strQuest, tblInfo)
 			tblNewQuestTable.Kills = tblNewQuestTable.Kills or {}
 			tblNewQuestTable.Kills[strNPC] = 0
 		end
+		if tblQuestTable.Route then tblNewQuestTable.Route = 0 end
 		self:UpdateQuest(strQuest, tblInfo or tblNewQuestTable)
 	end
 end
@@ -72,6 +73,14 @@ function Player:AddQuestKill(strNPC)
 	end
 end
 
+function Player:GetRouteStep(strQuest)
+	local tblQuestTable = QuestTable(strQuest)
+	local tblInfo = self:GetQuest(strQuest)
+	if not tblQuestTable or not tblQuestTable.Route or not tblInfo or tblInfo.Done then return end
+	local intNext = (tonumber(tblInfo.Route) or 0) + 1
+	if tblQuestTable.Route[intNext] then return intNext, tblQuestTable.Route[intNext] end
+end
+
 function Player:CanAcceptQuest(strQuest)
 	if not IsValid(self) then return false end
 	local tblQuestTable = QuestTable(strQuest)
@@ -93,6 +102,7 @@ function Player:CanTurnInQuest(strQuest)
 		for strItem, intAmountNeeded in pairs(tblQuestTable.ObtainItems or {}) do
 			if not self:HasItem(strItem, intAmountNeeded) then return false end
 		end
+		if self:GetRouteStep(strQuest) then return false end
 		if self:HasRoomFor(tblQuestTable.GainedItems, -self:TotalWeightOf(tblQuestTable.ObtainItems or {})) then
 			return true
 		end
@@ -144,6 +154,37 @@ if SERVER then
 		end
 	end
 	concommand.Add("UD_AcceptQuest", function(ply, command, args) ply:AcceptQuest(args[1]) end)
+
+	local function RouteReached(ply, tblRoute, intFrom)
+		local vecPosition = ply:GetPos()
+		for intStep = #tblRoute, intFrom, -1 do
+			local Step = tblRoute[intStep]
+			if vecPosition:DistToSqr(Step.Position) <= (Step.Radius or 250) ^ 2 then return intStep end
+		end
+	end
+
+	timer.Create("UD_QuestRoute", 0.25, 0, function()
+		for _, ply in ipairs(player.GetAll()) do
+			if ply.Loaded and ply.Data and ply:Alive() then
+				for strQuest, tblInfo in pairs(ply.Data.Quests or {}) do
+					local intNext = ply:GetRouteStep(strQuest)
+					local intReached = intNext and RouteReached(ply, QuestTable(strQuest).Route, intNext)
+					if intReached then
+						local tblQuestTable = QuestTable(strQuest)
+						tblInfo.Route = intReached
+						ply:UpdateQuest(strQuest, tblInfo)
+						local NextStep = tblQuestTable.Route[intReached + 1]
+						local tblNPCTable = tblQuestTable.TurnInNPC and NPCTable(tblQuestTable.TurnInNPC)
+						if NextStep then
+							ply:CreateNotification("Next: " .. NextStep.Text)
+						elseif tblNPCTable then
+							ply:CreateNotification("Now speak to " .. tblNPCTable.PrintName)
+						end
+					end
+				end
+			end
+		end
+	end)
 
 	local SearchReachSqr = 150 ^ 2
 

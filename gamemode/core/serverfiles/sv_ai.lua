@@ -45,7 +45,7 @@ local function UpdateNPCLeash()
 			local Nearest, NearestDistSqr = nil, AggroRangeSqr
 			for _, ply in ipairs(Players) do
 				local PlyDistSqr = ply:GetPos():DistToSqr(NPCPos)
-				if PlyDistSqr < NearestDistSqr and ply:Alive() and npc:Disposition(ply) == GAMEMODE.RelationHate then
+				if PlyDistSqr < NearestDistSqr and ply:Alive() and not ply:IsFlagSet(FL_NOTARGET) and npc:Disposition(ply) == GAMEMODE.RelationHate then
 					Nearest, NearestDistSqr = ply, PlyDistSqr
 				end
 			end
@@ -138,6 +138,10 @@ end
 local function NPCAdjustDamage(Victim, DamageInfo)
 	local Attacker = DamageInfo:GetAttacker()
 	if not IsValid(Victim) or not IsValid(Attacker) or not NPCTable(Victim:GetNWString("npc")) then return end
+	if Victim.UD_Surrendered then
+		DamageInfo:SetDamage(0)
+		return
+	end
 	if Attacker.OverrideDamge then DamageInfo:SetDamage(Attacker.OverrideDamge) end
 	if not Attacker:IsPlayer() and Attacker:GetOwner():IsPlayer() then
 		Attacker = Attacker:GetOwner()
@@ -145,6 +149,10 @@ local function NPCAdjustDamage(Victim, DamageInfo)
 	local NPCTable = NPCTable(Victim:GetNWString("npc"))
 	local Invincible = NPCTable.Invincible or Attacker.Race == NPCTable.Race
 	if Attacker:IsPlayer() and not Invincible then
+		if GAMEMODE.NPCParry and GAMEMODE:NPCParry(Victim, Attacker) then
+			DamageInfo:SetDamage(0)
+			return
+		end
 		local DisplayColor = "white"
 		DamageInfo:SetDamage(DamageInfo:GetDamage() * GAMEMODE:GetOutgoingDamageScale(Victim:GetNWInt("level"), Attacker:GetLevel()))
 		local flCritChance = GAMEMODE:GetPlayerCritChance(Attacker, Victim)
@@ -179,6 +187,11 @@ local function NPCAdjustDamage(Victim, DamageInfo)
 		Attacker:CreateIndicator(DamageInfo:GetDamage(), DamageInfo:GetDamagePosition(), DisplayColor, true)
 		Victim.FirstPlayerAttacker = Victim.FirstPlayerAttacker or Attacker
 		Victim.LastPlayerAttacker = Attacker
+		if NPCTable.Surrender and Victim:IsNPC() and GAMEMODE.NPCSurrender and Victim:Health() - DamageInfo:GetDamage() <= Victim:GetMaxHealth() * (NPCTable.Surrender.Health or 0.05) then
+			DamageInfo:SetDamage(0)
+			GAMEMODE:NPCSurrender(Victim, Attacker)
+			return
+		end
 		if Victim:Health() <= DamageInfo:GetDamage() then
 			if Victim:IsNPC() then
 				DamageInfo:SetDamage(Victim:Health() + DamageInfo:GetDamage())

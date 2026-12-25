@@ -153,6 +153,15 @@ function GM:DrawQuestToDoList()
 					YOffset = YOffset + Padding
 				end
 			end
+			local intStep, Step = LocalPlayer():GetRouteStep(Quest)
+			if intStep then
+				local strText = Step.Text .. " (" .. self:GetRouteDistanceText(Step.Position) .. ")"
+				surface.SetFont("Trebuchet18")
+				local intTextX = math.min(XOffset, ScrW() - 10 - surface.GetTextSize(strText))
+				draw.SimpleTextOutlined(".", "Trebuchet20", intTextX - 8, YOffset - 5, White, 0, 1, 1, DrakGray)
+				draw.SimpleTextOutlined(strText, "Trebuchet18", intTextX, YOffset, self.RouteMarkerColor, 0, 1, 1, DrakGray)
+				YOffset = YOffset + Padding
+			end
 			YOffset = YOffset + 10
 			QuestNumber = QuestNumber + 1
 		end

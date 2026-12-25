@@ -129,6 +129,24 @@ local function SlotTableOf(strSlot)
 	return strSlot and GAMEMODE.DataBase.Slots[strSlot]
 end
 
+local FollowBones = {
+	{"ValveBiped.Bip01_Pelvis", "Hips (pelvis)"},
+	{"ValveBiped.Bip01_Spine", "Lower back (spine)"},
+	{"ValveBiped.Bip01_Spine1", "Waist (spine 1)"},
+	{"ValveBiped.Bip01_Spine2", "Chest (spine 2)"},
+	{"ValveBiped.Bip01_Spine4", "Upper chest (spine 4)"},
+	{"ValveBiped.Bip01_Neck1", "Neck"},
+	{"ValveBiped.Bip01_Head1", "Head"},
+	{"ValveBiped.Bip01_R_UpperArm", "Right upper arm"},
+	{"ValveBiped.Bip01_R_Forearm", "Right forearm"},
+	{"ValveBiped.Bip01_R_Hand", "Right hand"},
+	{"ValveBiped.Bip01_L_UpperArm", "Left upper arm"},
+	{"ValveBiped.Bip01_L_Forearm", "Left forearm"},
+	{"ValveBiped.Bip01_L_Hand", "Left hand"},
+}
+local FollowNames = {}
+for _, Entry in ipairs(FollowBones) do FollowNames[Entry[1]] = Entry[2] end
+
 local function BodyAngleOf(strSlot)
 	local tblSlot = SlotTableOf(strSlot)
 	return tblSlot and tblSlot.BodyAngle or Angle(0, 0, 0)
@@ -157,7 +175,7 @@ local function ToItemModel()
 			angOut = angRel
 			vecOut = WorldToLocal(vecSlot, Angle(0, 0, 0), vecRoot, angSlot)
 		end
-		table.insert(tblModel, {Model = Part.Model, Position = vecOut, Angle = angOut, Color = Part.Color, Material = Part.Material, Scale = Part.Scale, BoneMerge = Part.BoneMerge})
+		table.insert(tblModel, {Model = Part.Model, Position = vecOut, Angle = angOut, Color = Part.Color, Material = Part.Material, Scale = Part.Scale, BoneMerge = Part.BoneMerge, Bone = Part.Bone})
 	end
 	return tblModel
 end
@@ -185,7 +203,7 @@ local function FromItemModel(Model)
 		if isnumber(Scale) then Scale = Vector(Scale, Scale, Scale) end
 		if Scale then Scale = Vector(Scale) end
 		local Col = Info.Color and Color(Info.Color.r, Info.Color.g, Info.Color.b, 255) or nil
-		table.insert(tblParts, {Model = Info.Model, Pos = vecBody, Ang = angBody, Scale = Scale, Color = Col, Material = Info.Material, BoneMerge = Info.BoneMerge})
+		table.insert(tblParts, {Model = Info.Model, Pos = vecBody, Ang = angBody, Scale = Scale, Color = Col, Material = Info.Material, BoneMerge = Info.BoneMerge, Bone = Info.Bone})
 	end
 	return tblParts
 end
@@ -307,11 +325,17 @@ local function MirrorPart(Part)
 	end
 	tblAxes[intAxis] = -tblAxes[intAxis]
 	local angNew = tblAxes[1]:AngleEx(tblAxes[3])
-	return {Model = Part.Model, Pos = Flip(Part.Pos), Ang = angNew, Scale = Part.Scale and Vector(Part.Scale) or nil, Color = Part.Color, Material = Part.Material}
+	local strBone = Part.Bone
+	if strBone and string.find(strBone, "_R_", 1, true) then
+		strBone = string.Replace(strBone, "_R_", "_L_")
+	elseif strBone and string.find(strBone, "_L_", 1, true) then
+		strBone = string.Replace(strBone, "_L_", "_R_")
+	end
+	return {Model = Part.Model, Pos = Flip(Part.Pos), Ang = angNew, Scale = Part.Scale and Vector(Part.Scale) or nil, Color = Part.Color, Material = Part.Material, Bone = strBone}
 end
 
 local function CopyPart(Part)
-	return {Model = Part.Model, Pos = Vector(Part.Pos), Ang = Angle(Part.Ang.p, Part.Ang.y, Part.Ang.r), Scale = Part.Scale and Vector(Part.Scale) or nil, Color = Part.Color, Material = Part.Material, BoneMerge = Part.BoneMerge}
+	return {Model = Part.Model, Pos = Vector(Part.Pos), Ang = Angle(Part.Ang.p, Part.Ang.y, Part.Ang.r), Scale = Part.Scale and Vector(Part.Scale) or nil, Color = Part.Color, Material = Part.Material, BoneMerge = Part.BoneMerge, Bone = Part.Bone}
 end
 
 local function BuildLua()
@@ -331,6 +355,7 @@ local function BuildLua()
 		end
 		table.insert(tblLines, strLine .. ")")
 		if Info.BoneMerge then table.insert(tblLines, "Item.Model[#Item.Model].BoneMerge = true") end
+		if Info.Bone then table.insert(tblLines, "Item.Model[#Item.Model].Bone = \"" .. Info.Bone .. "\"") end
 	end
 	if #Editor.Effects > 0 then
 		table.insert(tblLines, "Item.Effects = {")
@@ -436,6 +461,7 @@ function Editor.Open()
 		for Index, Part in ipairs(Editor.Parts) do
 			local strModel = string.GetFileFromFilename(Part.Model or "?")
 			if Part.BoneMerge then strModel = strModel .. " (fits the rig)" end
+			if Part.Bone then strModel = strModel .. " (follows " .. (FollowNames[Part.Bone] or Part.Bone) .. ")" end
 			Controls.List:AddLine(Index, strModel)
 		end
 		if Editor.Selected and Controls.List:GetLine(Editor.Selected) then
@@ -460,6 +486,7 @@ function Editor.Open()
 		Controls.ScaleZ:SetValue(vecScale.z)
 		Controls.ModelEntry:SetValue(Part and Part.Model or "")
 		Controls.MaterialEntry:SetValue(Part and Part.Material or "")
+		Controls.FollowBox:SetValue(Part and Part.Bone and (FollowNames[Part.Bone] or Part.Bone) or "The slot")
 		local Col = Part and Part.Color or Color(255, 255, 255, 255)
 		Controls.Color:SetColor(Color(Col.r, Col.g, Col.b, 255))
 		Editor.Syncing = false
@@ -621,6 +648,22 @@ function Editor.Open()
 		end, tblSuggested, "Choose a model for the selected part")
 	end
 	Controls.ModelEntry = ModelEntry
+
+	AddHeader(Body, "Follows")
+	local FollowBox = vgui.Create("DComboBox", Body)
+	FollowBox:Dock(TOP)
+	FollowBox:DockMargin(4, 0, 4, 2)
+	FollowBox:SetTall(22)
+	FollowBox:SetTooltip("Which bone this part moves with. Lower torso parts should follow the waist or hips so they bend with the body.")
+	FollowBox:AddChoice("The slot", false)
+	for _, Entry in ipairs(FollowBones) do FollowBox:AddChoice(Entry[2], Entry[1]) end
+	FollowBox.OnSelect = function(self, Index, Text, Data)
+		local Part = SelectedPart()
+		if Editor.Syncing or not Part then return end
+		Part.Bone = Data or nil
+		RefreshList()
+	end
+	Controls.FollowBox = FollowBox
 
 	local function PosChanged(Axis)
 		return function(Value)
