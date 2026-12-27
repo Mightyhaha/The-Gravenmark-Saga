@@ -9,12 +9,20 @@ SWEP.Secondary.Ammo = "none"
 function SWEP:Initialize()
 end
 
-function SWEP:OnRemove()
-	if SERVER then
-		if self.WeaponTable and self.WeaponTable.AmmoType ~= "none" then
-			self:GetOwner():GiveAmmo(self:Clip1(), self.WeaponTable.AmmoType)
-		end
+function SWEP:ReturnClip(entOwner)
+	if not SERVER or not self.WeaponTable then return end
+	local strAmmoType = self.WeaponTable.AmmoType
+	if not IsValid(entOwner) then entOwner = self:GetOwner() end
+	if not strAmmoType or strAmmoType == "none" or not IsValid(entOwner) or not entOwner:IsPlayer() then return end
+	local intClip = self:Clip1()
+	if intClip > 0 then
+		self:SetClip1(0)
+		entOwner:GiveAmmo(intClip, strAmmoType, true)
 	end
+end
+
+function SWEP:OnRemove()
+	self:ReturnClip()
 end
 
 function SWEP:SetWeapon(tblWeapon)

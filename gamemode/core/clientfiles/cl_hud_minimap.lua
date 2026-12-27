@@ -112,7 +112,7 @@ local function DrawUDMiniMap()
 	surface.DrawTexturedRect(MPositionX, MPositionY, MSizeW, MSizeH)
 
 	for _, ent in ipairs(UD_EntCache.NPCs) do
-		if IsValid(ent) and ent:IsNPC() then
+		if IsValid(ent) and ent:IsCreature() then
 			local NPCTable = NPCTable(ent:GetNWString("npc"))
 			local strMarker = NPCTable and GAMEMODE.GetQuestMarker and GAMEMODE:GetQuestMarker(ent)
 			if strMarker then

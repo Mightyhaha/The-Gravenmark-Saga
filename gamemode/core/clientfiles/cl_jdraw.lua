@@ -79,9 +79,9 @@ function jdraw.DrawProgressBar(PanelTable)
 	local Border = PanelTable.Border or 0
 	local X, Y = PanelTable.Position.X, PanelTable.Position.Y
 	local Width, Height = PanelTable.Size.Width, PanelTable.Size.Height
-	local Value = PanelTable.Value
-	local MaxValue = PanelTable.MaxValue
-	local BarWidth = ((Width - (Border * 2)) / MaxValue) * Value
+	local Value = tonumber(PanelTable.Value) or 0
+	local MaxValue = tonumber(PanelTable.MaxValue) or 0
+	local BarWidth = MaxValue > 0 and math.Clamp(((Width - (Border * 2)) / MaxValue) * Value, 0, Width - (Border * 2)) or 0
 	local Text = PanelTable.Text
 	if Radius > BarWidth then Radius = 1 end
 	draw.RoundedBox(Radius, X, Y, Width, Height, PanelTable.BorderColor)

@@ -84,6 +84,7 @@ end
 local NPC = QuestGiver("quest_sergeant", "Sergeant Osric Varne", "Drillmaster of the Dunmarrow Levy", Mercs .. "mercsergeant.mdl", {
 	"quest_dm_muster",
 	"quest_dm_greensteel",
+	"quest_dm_bogiron",
 	"quest_dm_rations",
 	"quest_dm_caches",
 	"quest_trifecta_banners",
@@ -133,8 +134,21 @@ Register.NPC(NPC)
 local NPC = QuestGiver("quest_maren", "Maren Holt", "Smuggler of Kaelmoor", "models/Humans/Group03/Female_02.mdl", {
 	"quest_maren_wagons",
 	"quest_maren_wat",
+	"quest_maren_crag",
 	"quest_maren_tolls",
 	"quest_maren_nightcrossing",
+})
+Register.NPC(NPC)
+
+local NPC = QuestGiver("quest_bryn", "Bryn Tallow", "Corporal of the Dunmarrow Levy", "models/Humans/Group03/Female_07.mdl", {
+	"quest_bryn_riders",
+	"quest_bryn_westroad",
+	"quest_bryn_horns",
+	"quest_bryn_redhal",
+	"quest_bryn_brask",
+	"quest_bryn_knoll",
+	"quest_bryn_pay",
+	"quest_bryn_hangman",
 })
 Register.NPC(NPC)
 
@@ -231,6 +245,7 @@ NPC = AddDrop(NPC, "money", 50, 10, 20)
 NPC = AddDrop(NPC, "item_arrows", 20)
 NPC = AddDrop(NPC, "dm_morvaine_rations", 30)
 NPC = AddDrop(NPC, "trifecta_supplycrate", 40)
+NPC = AddDrop(NPC, "dm_signal_horn", 35)
 NPC = AddDrop(NPC, "weapon_melee_spear", 2)
 NPC = AddMultiplier(NPC, 15, 2)
 Register.NPC(NPC)
@@ -254,6 +269,21 @@ NPC = AddDrop(NPC, "weapon_melee_waraxe", 10)
 NPC = AddMultiplier(NPC, 30, 4)
 Register.NPC(NPC)
 
+local NPC = MorvaineMelee("morvaine_roadsergeant", "Sergeant Odo Brask", 400, RedSide .. "officierrouge.mdl", {"weapon_melee_sword", "armor_shield_round"})
+NPC.Title = "Warden of the West Road"
+NPC.Boss = true
+NPC.Abilities = {
+	{Type = "guard", Interval = 16, FirstDelay = 6, Duration = 3, Reduction = 0.7, Line = "Brask locks his shield and bellows for the toll. Wait for it to drop!"},
+	{Type = "enrage", Health = 0.35, Damage = 1.4, Line = "Brask: \"Nobody uses my road without paying!\""},
+}
+NPC = AddDrop(NPC, "money", 100, 120, 200)
+NPC = AddDrop(NPC, "dm_signal_horn", 100)
+NPC = AddDrop(NPC, "dm_road_orders", 100)
+NPC = AddDrop(NPC, "weapon_melee_sword", 20)
+NPC = AddDrop(NPC, "armor_shield_round", 15)
+NPC = AddMultiplier(NPC, 50, 4)
+Register.NPC(NPC)
+
 local NPC = MorvaineMelee("morvaine_outrider", "Morvaine Outrider", 600, RedSide .. "archerrouge.mdl", {"weapon_melee_handaxe"})
 NPC = AddDrop(NPC, "money", 50, 20, 35)
 NPC = AddDrop(NPC, "dm_seized_cargo", 45)
@@ -267,6 +297,7 @@ NPC.Ranged = {Range = 1400}
 NPC = AddDrop(NPC, "money", 50, 25, 45)
 NPC = AddDrop(NPC, "item_arrows", 45)
 NPC = AddDrop(NPC, "trifecta_supplycrate", 25)
+NPC = AddDrop(NPC, "dm_signal_horn", 35)
 NPC = AddDrop(NPC, "weapon_ranged_yewlongbow", 2)
 NPC = AddMultiplier(NPC, 14, 3)
 Register.NPC(NPC)
@@ -440,6 +471,22 @@ NPC = AddDrop(NPC, "money", 70, 90, 150)
 NPC = AddDrop(NPC, "dm_gallows_tally", 40)
 NPC = AddDrop(NPC, "weapon_melee_silver_beardedaxe", 2)
 NPC = AddMultiplier(NPC, 40, 6)
+Register.NPC(NPC)
+
+local NPC = GallowsMelee("bandit_hangman", "Gib Rook", 350, "mercveteran.mdl", "npc_medieval_axe")
+NPC.Title = "The Hangman of the Knoll"
+NPC.Boss = true
+NPC.Color = {95, 85, 80, 255}
+NPC.Abilities = {
+	{Type = "slam", Interval = 14, Radius = 160, Range = 190, Windup = 1.4, Damage = 1.6, FirstDelay = 6},
+	{Type = "enrage", Health = 0.35, Damage = 1.4, Line = "Gib Rook: \"There's rope enough for you too!\""},
+}
+NPC = AddDrop(NPC, "money", 100, 150, 260)
+NPC = AddDrop(NPC, "dm_company_toll", 100, 1, 2)
+NPC = AddDrop(NPC, "dm_ashbeads", 100, 1, 2)
+NPC = AddDrop(NPC, "weapon_melee_waraxe", 15)
+NPC = AddDrop(NPC, "armor_helm_paddedcoif", 10)
+NPC = AddMultiplier(NPC, 55, 5)
 Register.NPC(NPC)
 
 local NPC = GallowsMelee("bandit_gallowsmaster", "Jasper Crane", 350, "hedgeknight.mdl", "npc_medieval_axe")

@@ -7,7 +7,7 @@ GM.MapEntities.PatrolRoutes = {}
 
 if SERVER then
 	local DefaultPropModel = "models/props_junk/wood_crate001a.mdl"
-	local MaxNPCs = 500
+	local MaxNPCs = 600
 
 	local function EditorPlayer()
 		if not game.SinglePlayer() then return end
@@ -512,7 +512,7 @@ if SERVER then
 		entNewMonster:SetNWString("npc", tblNPCTable.Name)
 		local intLevel = math.Clamp(tblSpawnPoint.Level + math.random(-2, 2), 1, tblSpawnPoint.Level + 2)
 		entNewMonster:SetNWInt("level", intLevel)
-		local intHealth = intLevel * (tblNPCTable.HealthPerLevel or 10)
+		local intHealth = math.Round(intLevel * (tblNPCTable.HealthPerLevel or 10) * GAMEMODE:GetEarlyNPCScale(intLevel, GAMEMODE.Combat.EarlyNPCHealth))
 		entNewMonster:SetMaxHealth(intHealth)
 		entNewMonster:SetNWInt("MaxHealth", intHealth)
 		entNewMonster:SetHealth(intHealth)

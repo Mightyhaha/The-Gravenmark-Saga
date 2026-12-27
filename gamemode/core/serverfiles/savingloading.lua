@@ -4,7 +4,6 @@ function Player:NewGame()
 	-- TODO: config?
 	self:SetNWInt("exp", 0)
 	self:AddItem("money", 100)
-	self:AddItem("item_healthkit", 2)
 	self:AddItem("weapon_melee_rustysword", 1)
 	self:AddItem("item_bedroll", 1)
 	self:AddItem("food_ryebread", 3)

@@ -25,12 +25,20 @@ Quest.GainedExp = GM:GetQuestExp(2, "starter")
 Quest.GainedItems = {money = GM:GetQuestMoney(2, "starter")}
 Register.Quest(Quest)
 
+local Quest = NewQuest("quest_dm_bogiron", "Bog Iron", 3, "quest_dm_muster",
+	"Every soldier in this camp learns to work iron. Dunmarrow can't spare a smith for every dented helm. There's bog iron in the marsh and along the river west of camp: rust-red rocks, you can't miss them. Walk up to one and use it to dig. Then use the brazier here in camp to smelt what you dug. Two lumps of ore make one bar of scrap iron. Bring me three bars. The camp needs nails.",
+	"Ugly, but it's iron, and the camp needs every nail. Here: notes Brother Aldwin copies out for recruits who show promise. A smithing hammer, a hand axe and a spear, and a hide for each grip. Make them at the brazier and find out which one suits your arm. Any iron you have left over makes good arrowheads.")
+Quest.ObtainItems = {mat_ingot_scrap = 3}
+Quest.GainedExp = GM:GetQuestExp(3, "starter")
+Quest.GainedItems = {recipe_scroll_weapon_melee_smithhammer = 1, recipe_scroll_weapon_melee_handaxe = 1, recipe_scroll_weapon_melee_spear = 1, mat_leather_1 = 3, money = GM:GetQuestMoney(3, "starter")}
+Register.Quest(Quest)
+
 local Quest = NewQuest("quest_dm_rations", "What the Dead Leave Behind", 4, "quest_dm_greensteel",
 	"Morvaine feeds its levies better than Dunmarrow feeds its lords. When they fall, they drop what they carried: walk up to it and use it to pick it up. Bring me four packs of their marching rations. The camp is hungry, and I won't let good salt pork rot in the ferns.",
-	"Salt pork and hard bread. Tonight the levy eats like the enemy.")
+	"Salt pork and hard bread. Tonight the levy eats like the enemy. Take two packs for the road.")
 Quest.ObtainItems = {dm_morvaine_rations = 4}
 Quest.GainedExp = GM:GetQuestExp(4, "starter")
-Quest.GainedItems = {item_healthkit = 2}
+Quest.GainedItems = {food_trailrations = 2, money = GM:GetQuestMoney(4, "starter")}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_dm_caches", "The Old Caches", 6, "quest_dm_rations",
@@ -75,7 +83,7 @@ Register.Quest(Quest)
 
 local Quest = NewQuest("quest_dm_blackjory", "Black Jory", 16, "quest_dm_ironforthelevy",
 	"The brigands have a chief now: Black Jory, a Vestergrim deserter who's done well enough to buy himself a shield. Kill him, and thin out his forest brigands while you're at it. Five brigands, and Jory.",
-	"Jory's dead? Vestergrim won't miss him, and neither will I. Take this hand axe. It's better than anything he was carrying.")
+	"Jory's dead? Vestergrim won't miss him, and neither will I. Take this hand axe. It's better than anything he was carrying. I'll have more work for you soon, but not yet. Until then, go and see Corporal Tallow. She's camped with Maren Holt at the west mouth of the old mine, north of the hill, and she's always short of hands.")
 Quest.Kill = {bandit_brigand = 5, bandit_jory = 1}
 Quest.GainedExp = GM:GetQuestExp(16, "main")
 Quest.GainedItems = {[GM:GetQuestGear("axe", 16)] = 1, money = GM:GetQuestMoney(16, "main")}

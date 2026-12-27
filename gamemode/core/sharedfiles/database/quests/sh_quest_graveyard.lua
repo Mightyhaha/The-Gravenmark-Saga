@@ -37,7 +37,7 @@ local Quest = NewQuest("quest_wystan_silver", "Grave-Silver", 95, "quest_wystan_
 	"Look at the stamp. A gallows struck over an older face, the same as the Company's toll-silver. Under it there's another crown, worn too smooth to read. Somebody has been paying for this a long time. I'll send the coins to Ulric. He can lose sleep over them. I've none left to lose. Keep this one. I melted a coin into an old locket. Silver that bought the dead can guard the living for a change.")
 Quest.ObtainItems = {ud_grave_silver = 5}
 Quest.GainedExp = GM:GetQuestExp(95, "main")
-Quest.GainedItems = {neck_reward_gravesilver = 1, money = GM:GetQuestMoney(95, "main"), item_healthkit = 4}
+Quest.GainedItems = {neck_reward_gravesilver = 1, money = GM:GetQuestMoney(95, "main"), food_herbaldraught = 4}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_wystan_wights", "Wights in Mail", 98, "quest_wystan_silver",
@@ -53,7 +53,7 @@ local Quest = NewQuest("quest_wystan_candles", "Bone Candles", 102, "quest_wysta
 	"Five. Hold them away from your face. The smell is the worst of it, and that's saying a good deal.")
 Quest.ObtainItems = {ud_bone_candle = 5}
 Quest.GainedExp = GM:GetQuestExp(102, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(102, "side"), item_healthkit = 4}
+Quest.GainedItems = {money = GM:GetQuestMoney(102, "side"), food_herbaldraught = 4}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_wystan_rows", "The Restless Rows", 105, "quest_wystan_candles",

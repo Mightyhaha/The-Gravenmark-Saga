@@ -46,9 +46,9 @@ function Item:SecondaryCallBack(ply)
 		ply:RestartGesture(ply:Weapon_TranslateActivity(ACT_HL2MP_GESTURE_RANGE_ATTACK))
 	end
 	local Entity = ply:GetEyeTrace().Entity
-	if IsValid(Entity) and Entity:IsNPC() then
+	if IsValid(Entity) and Entity:IsCreature() then
 		if ply:GetPos():Distance(Entity:GetPos()) < 100 then
-			Entity:SetVelocity(ply:GetForward() * 500 )
+			if Entity.UD_Push then Entity:UD_Push(ply:GetForward() * 500) else Entity:SetVelocity(ply:GetForward() * 500 ) end
 		end
 	end
 end

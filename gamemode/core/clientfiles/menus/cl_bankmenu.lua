@@ -61,9 +61,9 @@ function PANEL:LoadPlayer()
 		self:AddItem(self.PlayerInventoryPanel, "money", Inventory["money"], "deposit")
 	end
 	for Item, Amount in pairs(Inventory or {}) do
-		if Amount > 0 and Item ~= "money" then
-			local ItemTable = ItemTable(Item)
-			self:AddItem(self.PlayerInventoryPanel, Item, Amount, "deposit")
+		local intFree = Amount - #LocalPlayer():GetWornSlots(Item)
+		if intFree > 0 and Item ~= "money" then
+			self:AddItem(self.PlayerInventoryPanel, Item, intFree, "deposit")
 		end
 	end
 end

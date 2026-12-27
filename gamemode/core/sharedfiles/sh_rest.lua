@@ -58,7 +58,7 @@ if SERVER then
 	function Player:IsInCombat()
 		if not self:IsOutOfCombat(GAMEMODE.Rest.CombatTimeout) then return true end
 		for _, ent in ipairs(ents.FindInSphere(self:GetPos(), GAMEMODE.Rest.EnemyRadius)) do
-			if ent:IsNPC() and ent:GetEnemy() == self then return true end
+			if ent:IsCreature() and ent:GetEnemy() == self then return true end
 		end
 		return false
 	end

@@ -6,7 +6,6 @@ Shop.Inventory["item_canspoilingmeat"] = {}
 Shop.Inventory["item_orange"] = {}
 Shop.Inventory["item_banannabunch"] = {}
 Shop.Inventory["item_bananna"] = {}
-Shop.Inventory["item_healthkit"] = {}
 Shop.Inventory["item_arrows"] = {}
 Shop.Inventory["item_bolts"] = {}
 Shop.Inventory["item_pumpkin"] = {}

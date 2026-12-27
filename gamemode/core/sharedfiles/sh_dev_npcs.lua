@@ -75,7 +75,7 @@ if SERVER then
 
 	local function PickNPC(ply)
 		local entAimed = ply:GetEyeTrace().Entity
-		if IsValid(entAimed) and entAimed:IsNPC() and entAimed:Health() > 0 then return entAimed end
+		if IsValid(entAimed) and entAimed:IsCreature() and entAimed:Health() > 0 then return entAimed end
 		local entBest, flBest = nil, GAMEMODE.DevSpawn.PickRange ^ 2
 		for _, entNPC in ipairs(ents.FindByClass("npc_*")) do
 			local tblNPC = NPCTable(entNPC:GetNWString("npc", ""))

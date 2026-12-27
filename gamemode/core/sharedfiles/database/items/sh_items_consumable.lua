@@ -70,17 +70,6 @@ Item.Stackable = true
 Register.Item(Item)
 
 
-local Item = QuickCreateItemTable(BaseFood, "item_healthkit", "Health Kit", "Restores health by 40", "icons/item_healthkit")
-Item = AddHealth(Item, 40, 1)
-Item.Model = "models/Items/HealthKit.mdl"
-Item.Message = "You've used a health kit"
-Item.UseSound = "items/smallmedkit1.wav"
-Item.SellPrice = 150
-Item.Weight = 1
-Register.Item(Item)
-
-
-
 --More ZCOM stuff I want these to have icons before we add them to game
 local Item = QuickCreateItemTable(BaseFood, "item_pumpkin", "Pumpkin", "Restores your health by 35 over 12 Seconds", "icons/food_bananna")
 Item = AddHealth(Item, 35, 12)

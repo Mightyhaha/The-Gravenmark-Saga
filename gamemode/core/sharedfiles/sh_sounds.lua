@@ -71,7 +71,7 @@ GM.BodyHitPitch = {sword = {100, 110}, axe = {88, 96}, spear = {104, 114}, hamme
 function GM:PlayClashSound(tblWeapon, trcTrace)
 	if not tblWeapon or not tblWeapon.Melee or not trcTrace then return end
 	local entTarget = trcTrace.Entity
-	if not IsValid(entTarget) or not (entTarget:IsPlayer() or entTarget:IsNPC()) then return end
+	if not IsValid(entTarget) or not (entTarget:IsPlayer() or entTarget:IsCreature()) then return end
 	local tblSounds = self.ClashSounds[self.ClashSoundGroups[tblWeapon.WeaponClass or ""] or "sword"]
 	if self:IsArmedTarget(entTarget) and tblSounds and #tblSounds > 0 and math.random() < self.ClashShare then
 		sound.Play(tblSounds[math.random(#tblSounds)], trcTrace.HitPos, 75, math.random(94, 106), 1)

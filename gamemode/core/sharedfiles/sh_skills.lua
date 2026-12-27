@@ -62,7 +62,7 @@ function MakeCapstone(tblSkill, flCooldown, fncActivate, strAbilityDesc)
 end
 
 function IsHostileSkillTarget(ent)
-	if not IsValid(ent) or not ent:IsNPC() or ent:Health() <= 0 or ent.Race == "human" then return false end
+	if not IsValid(ent) or not ent:IsCreature() or ent:Health() <= 0 or ent.Race == "human" then return false end
 	local tblNPC = NPCTable(ent:GetNWString("npc"))
 	return tblNPC ~= nil and not tblNPC.Invincible
 end

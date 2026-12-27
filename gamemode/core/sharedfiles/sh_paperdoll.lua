@@ -134,6 +134,7 @@ if CLIENT then
 		if plyPlayer == LocalPlayer() and GAMEMODE.MainMenu then
 			GAMEMODE.MainMenu.InventoryTab:LoadInventory()
 		end
+		if plyPlayer == LocalPlayer() and GAMEMODE.BankMenu then GAMEMODE.BankMenu:LoadPlayer() end
 	end)
 
 	function Player:PaperDollBuildSlot(strSlot, strItem)

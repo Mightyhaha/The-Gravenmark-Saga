@@ -30,7 +30,7 @@ local Quest = NewQuest("quest_aldric_tally", "The Company's Tally", 82, "quest_a
 	"Grain. Grain. Kaelmoor cloth. And here, eleven carts marked with a cross, the same mark every time. The Company doesn't rob those carts. It guards them. I'd like to know what a thief thinks is worth guarding.")
 Quest.ObtainItems = {dm_gallows_tally = 6}
 Quest.GainedExp = GM:GetQuestExp(82, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(82, "side"), item_healthkit = 4}
+Quest.GainedItems = {money = GM:GetQuestMoney(82, "side"), food_herbaldraught = 4}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_aldric_council", "Three Seats", 85, "quest_aldric_tally",

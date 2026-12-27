@@ -168,7 +168,7 @@ local function NPCAdjustDamage(Victim, DamageInfo)
 			Attacker:CreateIndicator(strCritText, DamageInfo:GetDamagePosition(), "blue", true)
 			DisplayColor = "blue"
 		end
-		if Victim:IsNPC() then
+		if Victim:IsCreature() then
 			if not Victim:GetEnemy() then
 				Victim:AttackEnemy(Attacker)
 			end
@@ -193,7 +193,7 @@ local function NPCAdjustDamage(Victim, DamageInfo)
 			return
 		end
 		if Victim:Health() <= DamageInfo:GetDamage() then
-			if Victim:IsNPC() then
+			if Victim:IsCreature() then
 				DamageInfo:SetDamage(Victim:Health() + DamageInfo:GetDamage())
 				return
 			end

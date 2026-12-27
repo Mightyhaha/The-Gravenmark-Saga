@@ -1,4 +1,5 @@
 GM.RemovedItemValues = {
+	item_healthkit = 12,
 	weapon_ranged_junkpistol = 15,
 	weapon_ranged_junksmg = 200,
 	weapon_ranged_junkrifle = 450,

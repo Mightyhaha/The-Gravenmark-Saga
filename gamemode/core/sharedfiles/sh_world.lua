@@ -1,4 +1,4 @@
-GM.NightRoamers = {"roamer_gravewight", "roamer_paleknight", "roamer_nightbeast"}
+GM.NightRoamers = {"roamer_gravewight", "roamer_paleknight", "roamer_nightbeast", "roamer_werewolf"}
 GM.NightRoamerChance = 0.6
 
 function GM:IsNightRoamer(strNPC)
@@ -123,7 +123,7 @@ timer.Create("UD_Patrols", 1.5, 0, function()
 	local flNow = CurTime()
 	for _, Spawn in ipairs(GAMEMODE.MapEntities.NPCSpawnPoints) do
 		for _, entNPC in pairs(Spawn.Monsters or {}) do
-			if IsValid(entNPC) and entNPC:IsNPC() and entNPC:Health() > 0 then
+			if IsValid(entNPC) and entNPC:IsCreature() and entNPC:Health() > 0 then
 				entNPC.UD_SpawnWhen = Spawn.When or 0
 				if not OutOfTime(entNPC) and (entNPC.UD_Route or 0) > 0 and tblRoutes[entNPC.UD_Route] then
 					GAMEMODE:PatrolStep(entNPC, tblRoutes[entNPC.UD_Route], false)
@@ -132,7 +132,7 @@ timer.Create("UD_Patrols", 1.5, 0, function()
 		end
 	end
 	for _, entNPC in ipairs(ents.FindByClass("npc_*")) do
-		if IsValid(entNPC) and entNPC:IsNPC() and entNPC:Health() > 0 and OutOfTime(entNPC) then
+		if IsValid(entNPC) and entNPC:IsCreature() and entNPC:Health() > 0 and OutOfTime(entNPC) then
 			entNPC.UD_OutOfTimeSince = entNPC.UD_OutOfTimeSince or flNow + math.Rand(0, 4)
 			if flNow >= entNPC.UD_OutOfTimeSince and (not IsFighting(entNPC) or flNow - entNPC.UD_OutOfTimeSince > GAMEMODE.OutOfTimeGrace) then
 				DespawnQuietly(entNPC)

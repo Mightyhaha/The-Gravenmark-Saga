@@ -5,6 +5,10 @@ function ENT:IsBuilding()
 	return false
 end
 
+function ENT:IsCreature()
+	return self:IsNPC() or self:GetClass() == "npc_ud_animal"
+end
+
 function ENT:IsPet()
 	if self:IsNPC() and self:GetOwner() and self:GetOwner():IsPlayer() then
 		return true

@@ -37,7 +37,7 @@ local Quest = NewQuest("quest_grell_writs", "Writs of Search", 117, "quest_grell
 	"A Kaelmoor grain barge. Two Vestergrim tithe-barns. A ferryman at the crossing. And here: 'the lodging of Halvard Grey, envoy, at the Weeping Statue.' They're not guessing any more. They're counting.")
 Quest.ObtainItems = {dm_hand_writ = 6}
 Quest.GainedExp = GM:GetQuestExp(117, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(117, "side"), item_healthkit = 4}
+Quest.GainedItems = {money = GM:GetQuestMoney(117, "side"), food_herbaldraught = 4}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_grell_questioners", "The Questioners", 121, "quest_grell_writs",

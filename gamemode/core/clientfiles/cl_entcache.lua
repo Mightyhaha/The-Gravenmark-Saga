@@ -40,7 +40,7 @@ local function RefreshEntCache()
 
 	for _, ent in ipairs(ents.GetAll()) do
 		local Class = ent:GetClass()
-		if (ent:IsNPC() or Class == "prop_physics") and ent:GetNWInt("level") > 0 then
+		if (ent:IsCreature() or Class == "prop_physics") and ent:GetNWInt("level") > 0 then
 			if InPhase(ent) then NPCs[#NPCs + 1] = ent end
 		elseif string.sub(Class, 1, 5) == "prop_" then
 			if Class == "prop_physics" then Props[#Props + 1] = ent end

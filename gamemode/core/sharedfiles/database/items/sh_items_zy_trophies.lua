@@ -258,7 +258,7 @@ GM:MakeUniqueItem("weapon_melee_glass_maul", "unique_hill_kings_maul", "Hill-Kin
 	Effects = {{Type = "sparkle", Color = Color(230, 200, 120), Size = 0.6, Amount = 0.35, Pulse = 1}},
 	Stats = {stat_strength = 0.7, stat_maxhealth = 0.3},
 	Hooks = {crit_chance_mod = function(ply, Rank, flChance, entVictim)
-		if IsValid(entVictim) and entVictim:IsNPC() and EntityHealthFraction(entVictim) >= 0.9 then flChance = flChance + 30 end
+		if IsValid(entVictim) and entVictim:IsCreature() and EntityHealthFraction(entVictim) >= 0.9 then flChance = flChance + 30 end
 		return flChance, entVictim
 	end},
 	PowerDesc = "Hits on an enemy above 90% health have +30% critical hit chance.",
@@ -356,7 +356,7 @@ GM:MakeUniqueItem("weapon_melee_dreadforged_oathblade", "unique_sawtooth", "Sawt
 	},
 	Stats = {stat_strength = 0.6, stat_luck = 0.4},
 	Hooks = {crit_chance_mod = function(ply, Rank, flChance, entVictim)
-		if IsValid(entVictim) and entVictim:IsNPC() and EntityHealthFraction(entVictim) < 0.3 then flChance = 100 end
+		if IsValid(entVictim) and entVictim:IsCreature() and EntityHealthFraction(entVictim) < 0.3 then flChance = 100 end
 		return flChance, entVictim
 	end},
 	PowerDesc = "Hits on enemies below 30% health are always critical hits.",

@@ -14,7 +14,7 @@ local Quest = NewQuest("quest_trifecta_quietgift", "A Quiet Gift from Kaelmoor",
 	"Aldric's hand, unmistakably. He plays the loyal lord well. Better than his father ever did.")
 Quest.ObtainItems = {trifecta_supplycrate = 3}
 Quest.GainedExp = GM:GetQuestExp(22, "main")
-Quest.GainedItems = {money = GM:GetQuestMoney(22, "main"), item_healthkit = 3}
+Quest.GainedItems = {money = GM:GetQuestMoney(22, "main"), food_herbaldraught = 3}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_ulric_ashbeads", "Beads of Ash", 28, "quest_trifecta_quietgift",

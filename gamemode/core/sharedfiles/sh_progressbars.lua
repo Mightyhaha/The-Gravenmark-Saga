@@ -1,41 +1,51 @@
+if SERVER then
+	util.AddNetworkString("UD_ProgressBar")
+
+	local Player = FindMetaTable("Player")
+	function Player:CreateProgressBar(strMessage, intTime)
+		intTime = tonumber(intTime)
+		if not IsValid(self) or not intTime or intTime <= 0 then return end
+		net.Start("UD_ProgressBar")
+		net.WriteString(tostring(strMessage or ""))
+		net.WriteFloat(intTime)
+		net.Send(self)
+	end
+end
+
 if CLIENT then
 	local tblProgressBars = {}
 	local intBarWidth = 200
 	local intBarHieght = 20
-	local intStartingX = (ScrW() / 2) - (intBarWidth / 2)
-	local intStartingY = ScrH() - intBarHieght - 100
 	local intSpacing = 5
 
 	local function DrawProgressBars()
-		local intRunningHieght = intStartingY
-		for Notification, Time in pairs(tblProgressBars or {}) do
-			local tblProgressBar = jdraw.NewProgressBar()
-			tblProgressBar:SetDimensions(intStartingX, intRunningHieght, intBarWidth, intBarHieght)
-			tblProgressBar:SetStyle(4, Green)
-			tblProgressBar:SetBorder(1, DrakGray)
-			tblProgressBar:SetValue(Time.Running, Time.Starting)
-			tblProgressBar:SetText("Default", Notification, White)
-			jdraw.DrawProgressBar(tblProgressBar)
-			intRunningHieght = intRunningHieght - intBarHieght - intSpacing
+		local intNow = CurTime()
+		local intX = (ScrW() / 2) - (intBarWidth / 2)
+		local intY = ScrH() - intBarHieght - 100
+		for strNotification, tblTime in pairs(tblProgressBars) do
+			if intNow >= tblTime.Finish then
+				tblProgressBars[strNotification] = nil
+			else
+				local tblProgressBar = jdraw.NewProgressBar()
+				tblProgressBar:SetDimensions(intX, intY, intBarWidth, intBarHieght)
+				tblProgressBar:SetStyle(4, Green)
+				tblProgressBar:SetBorder(1, DrakGray)
+				tblProgressBar:SetValue(tblTime.Finish - intNow, tblTime.Length)
+				tblProgressBar:SetText("Default", strNotification, White)
+				jdraw.DrawProgressBar(tblProgressBar)
+				intY = intY - intBarHieght - intSpacing
+			end
 		end
 	end
 	hook.Add("HUDPaint", "DrawProgressBars", DrawProgressBars)
 
 	function AddProgressBar(strNotification, intTime)
-		tblProgressBars[strNotification] = {Starting = intTime, Running = intTime}
-		for i = 1, intBarWidth do
-			timer.Simple(i * (intTime / intBarWidth), function() tblProgressBars[strNotification].Running = tblProgressBars[strNotification].Running - (intTime / intBarWidth) end)
-		end
-		timer.Simple(intTime, function() tblProgressBars[strNotification] = nil end)
+		intTime = tonumber(intTime)
+		if not strNotification or not intTime or intTime <= 0 then return end
+		tblProgressBars[strNotification] = {Length = intTime, Finish = CurTime() + intTime}
 	end
-	concommand.Add("UD_AddProgressBar", function(ply, command, args) AddProgressBar(string.gsub(args[1], "_", " "), tonumber(args[2])) end)
-end
 
-if SERVER then
-	local Player = FindMetaTable("Player")
-	function Player:CreateProgressBar(strMessage, intTime)
-		if IsValid(self) then
-			self:ConCommand("UD_AddProgressBar " .. string.gsub(strMessage, " ", "_") .. " " .. intTime)
-		end
-	end
+	net.Receive("UD_ProgressBar", function()
+		AddProgressBar(net.ReadString(), net.ReadFloat())
+	end)
 end

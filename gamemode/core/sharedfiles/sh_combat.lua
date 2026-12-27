@@ -6,9 +6,17 @@ GM.Combat = {
 	HitsToKillAtLevel1 = 4,
 	HitsToKillAtMaxLevel = 6,
 	HitsToDieUnarmored = 12,
+	EarlyNPCDamage = 1.5,
+	EarlyNPCHealth = 1.25,
+	EarlyNPCFadeLevel = 25,
 	WeaponPowerBase = 8,
 	WeaponPowerPerLevel = 0.55,
 	ExpectedStatPerLevel = 0.58,
+	ExpectedSkillStat = {
+		{Level = 1, PerLevel = 1, Points = 5},
+		{Level = 20, PerLevel = 3, Points = 15},
+		{Level = 105, PerLevel = 5, Points = 25},
+	},
 	StatDamageDivisor = 10,
 	ExpectedArmorBase = 10,
 	ExpectedArmorPerLevel = 3,
@@ -91,8 +99,16 @@ function GM:GetExpectedWeaponPower(intLevel)
 	return self.Combat.WeaponPowerBase + self.Combat.WeaponPowerPerLevel * intLevel
 end
 
+function GM:GetExpectedSkillStat(intLevel)
+	local intTotal = 0
+	for _, Step in ipairs(self.Combat.ExpectedSkillStat or {}) do
+		intTotal = intTotal + math.Clamp((intLevel - Step.Level + 1) * Step.PerLevel, 0, Step.Points)
+	end
+	return intTotal
+end
+
 function GM:GetExpectedPlayerDamage(intLevel)
-	local intStat = 1 + self.Combat.ExpectedStatPerLevel * (intLevel - 1)
+	local intStat = 1 + self.Combat.ExpectedStatPerLevel * (intLevel - 1) + self:GetExpectedSkillStat(intLevel)
 	return self:GetExpectedWeaponPower(intLevel) * self:GetStatDamageMultiplier(intStat)
 end
 
@@ -104,6 +120,12 @@ end
 function GM:GetHitsToKill(intLevel)
 	local Fraction = (math.Clamp(intLevel, 1, self.MaxLevel) - 1) / math.max(self.MaxLevel - 1, 1)
 	return self.Combat.HitsToKillAtLevel1 + (self.Combat.HitsToKillAtMaxLevel - self.Combat.HitsToKillAtLevel1) * Fraction
+end
+
+function GM:GetEarlyNPCScale(intNPCLevel, flBonus)
+	local intFade = self.Combat.EarlyNPCFadeLevel
+	local Fraction = math.Clamp((intFade - (tonumber(intNPCLevel) or 1)) / math.max(intFade - 1, 1), 0, 1)
+	return 1 + ((flBonus or 1) - 1) * Fraction
 end
 
 function GM:GetLevelDifferenceFactor(intDifference)
@@ -130,7 +152,7 @@ end
 function GM:GetNPCHitDamage(tblNPCTable, intNPCLevel, plyVictim)
 	intNPCLevel = math.max(tonumber(intNPCLevel) or 1, 1)
 	local Strength = (tblNPCTable.DamagePerLevel or 0) / self.Combat.ReferenceDamagePerLevel
-	local Damage = Strength * self:GetExpectedPlayerHealth(intNPCLevel) / self.Combat.HitsToDieUnarmored
+	local Damage = Strength * self:GetExpectedPlayerHealth(intNPCLevel) / self.Combat.HitsToDieUnarmored * self:GetEarlyNPCScale(intNPCLevel, self.Combat.EarlyNPCDamage)
 	if IsValid(plyVictim) and plyVictim:IsPlayer() then
 		Damage = Damage * self:GetArmorDamageFactor((plyVictim:GetArmorRating() or 1) - 1, intNPCLevel)
 		Damage = Damage * self:GetLevelDifferenceFactor(intNPCLevel - plyVictim:GetLevel())

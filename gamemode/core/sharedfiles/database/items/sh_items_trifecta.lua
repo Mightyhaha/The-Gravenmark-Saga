@@ -100,3 +100,13 @@ local Item = QuestItem("dm_hand_copy", "The Second Copy", "Quaile's report to th
 Item.Dropable = false
 Item.Weight = 0
 Register.Item(Item)
+
+local Item = QuestItem("dm_signal_horn", "Morvaine Signal Horn", "An ox horn bound in brass, on a red cord. One long blast carries from the West Road to the lighthouse.", "icons/junk_cog", "models/props_junk/garbage_glassbottle003a.mdl", "quest_bryn_horns")
+Register.Item(Item)
+
+local Item = QuestItem("dm_road_orders", "Brask's Orders", "Orders under the seal of the lighthouse garrison, folded small. Sergeant Brask kept them inside his gauntlet.", "icons/item_book1", Scroll, "quest_bryn_brask")
+Register.Item(Item)
+
+local Item = QuestItem("dm_levy_pay", "Levy Paybag", "A canvas bag of silver, sewn shut and sealed with the Dunmarrow levy's wax. The seal is still whole.", "icons/item_cash", Purse, "quest_bryn_pay")
+Item.FoundBySearching = true
+Register.Item(Item)

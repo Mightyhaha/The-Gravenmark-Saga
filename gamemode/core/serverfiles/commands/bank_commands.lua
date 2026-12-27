@@ -2,8 +2,14 @@ local Player = FindMetaTable("Player")
 
 function Player:DepositItem(Item, Amount)
 	if not IsValid(self) or not self.Data then return false end
-	if not self.UseTarget.Bank or self.UseTarget:GetPos():Distance(self:GetPos()) > 100 then return end
-	if self:HasItem(Item, Amount) and self:AddItemToBank(Item, Amount) then
+	if not IsValid(self.UseTarget) or not self.UseTarget.Bank or self.UseTarget:GetPos():Distance(self:GetPos()) > 100 then return end
+	Amount = math.floor(tonumber(Amount) or 1)
+	if not self:HasItem(Item, Amount) then return false end
+	if self:GetItem(Item) - Amount < #self:GetWornSlots(Item) then
+		self:CreateNotification("Take it off before you put it in the bank")
+		return false
+	end
+	if self:AddItemToBank(Item, Amount) then
 		self:RemoveItem(Item, Amount)
 		return true
 	end

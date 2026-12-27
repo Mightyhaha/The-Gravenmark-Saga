@@ -97,6 +97,8 @@ BaseWeapon.ReloadSound = nil
 function BaseWeapon:Use(usr, itemtable, strSlot)
 	if not itemtable then return false end
 	if not BaseEquipment:Use(usr, itemtable, strSlot) then return false end
+	local entOld = usr:GetWeapon("weapon_primaryweapon")
+	if IsValid(entOld) and entOld.ReturnClip then entOld:ReturnClip(usr) end
 	usr:StripWeapons()
 	if usr.Data.Paperdoll[itemtable.Slot] == itemtable.Name then
 		usr:Give("weapon_primaryweapon")

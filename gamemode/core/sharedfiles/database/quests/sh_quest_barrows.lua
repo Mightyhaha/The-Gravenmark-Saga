@@ -14,7 +14,7 @@ local Quest = NewQuest("quest_barrow_field", "The Restless Field", 36, nil,
 	"Eight. I heard every one of them fall from here. You get used to the sound. Don't let anyone tell you that you shouldn't. Here, wear this. Rowan and iron. The dead don't care for it.")
 Quest.Kill = {undead_plaguedead = 8}
 Quest.GainedExp = GM:GetQuestExp(36, "side")
-Quest.GainedItems = {neck_reward_rowan = 1, money = GM:GetQuestMoney(36, "side"), item_healthkit = 2}
+Quest.GainedItems = {neck_reward_rowan = 1, money = GM:GetQuestMoney(36, "side"), food_herbaldraught = 2}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_barrow_runners", "Runners in the Rows", 40, "quest_barrow_field",
@@ -46,7 +46,7 @@ local Quest = NewQuest("quest_barrow_gravehouse", "The Harrow Cellar", 52, "ques
 	"Chalk marks on the cellar walls, pointing north. Toward the old chapel graveyard and the catacombs under it. I was afraid of that. My grandmother said the catacombs were sealed for a reason. Keep the cellar key. Nobody else should ever use it.")
 Quest.Kill = {undead_risen = 10}
 Quest.GainedExp = GM:GetQuestExp(52, "side")
-Quest.GainedItems = {neck_reward_harrowkey = 1, money = GM:GetQuestMoney(52, "side"), item_healthkit = 4}
+Quest.GainedItems = {neck_reward_harrowkey = 1, money = GM:GetQuestMoney(52, "side"), food_herbaldraught = 4}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_barrow_spears", "The Old Watch", 57, "quest_barrow_gravehouse",

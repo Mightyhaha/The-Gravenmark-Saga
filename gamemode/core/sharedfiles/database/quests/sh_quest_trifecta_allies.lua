@@ -14,7 +14,7 @@ local Quest = NewQuest("quest_maren_wagons", "Spilled Wagons", 15, nil,
 	"All five, and none of them opened. You'd be surprised how rare that is.")
 Quest.ObtainItems = {dm_seized_cargo = 5}
 Quest.GainedExp = GM:GetQuestExp(15, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(15, "side"), item_healthkit = 2}
+Quest.GainedItems = {money = GM:GetQuestMoney(15, "side"), food_herbaldraught = 2}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_maren_wat", "A Loose Tongue", 24, "quest_maren_wagons",
@@ -23,6 +23,14 @@ local Quest = NewQuest("quest_maren_wat", "A Loose Tongue", 24, "quest_maren_wag
 Quest.Kill = {bandit_wat = 1, bandit_sellsword = 4}
 Quest.GainedExp = GM:GetQuestExp(24, "side")
 Quest.GainedItems = {[GM:GetQuestGear("slot_helm", 24)] = 1}
+Register.Quest(Quest)
+
+local Quest = NewQuest("quest_maren_crag", "Mail on the Crag", 27, "quest_maren_wat",
+	"With Wat gone, the Company has nobody left to sell my routes, so they've put men on them instead. Footknights in good mail now sit on Redhal's Crag, right where my mule track crosses. Mail like that costs money. Kill four of them, and I'll start asking who paid for it.",
+	"The mule track's open again. And that mail was too good for sellswords. Somebody is paying the Company, and paying well. I'll find out who.")
+Quest.Kill = {bandit_footknight = 4}
+Quest.GainedExp = GM:GetQuestExp(27, "side")
+Quest.GainedItems = {food_herbaldraught = 2, money = GM:GetQuestMoney(27, "side")}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_maren_tolls", "Toll-Silver", 32, "quest_maren_wat",
@@ -38,7 +46,7 @@ local Quest = NewQuest("quest_maren_nightcrossing", "Night Crossing", 40, "quest
 	"The grain is across. Dunmarrow eats this winter, and Lord Aldric will tell Casimir he lost it to rebels. In a sense, he did.")
 Quest.Kill = {morvaine_knight = 6}
 Quest.GainedExp = GM:GetQuestExp(40, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(40, "side"), item_healthkit = 4}
+Quest.GainedItems = {money = GM:GetQuestMoney(40, "side"), food_herbaldraught = 4}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_halvard_proof", "Trophies for Vestergrim", 45, "quest_ulric_grellspride",
@@ -78,7 +86,7 @@ local Quest = NewQuest("quest_halvard_bowmen", "Bowmen of the Hold", 64, "quest_
 	"The yards are quiet. Lord Grell asks whether you saw a good spot to plant Vestergrim's banner. I told him you were busy.")
 Quest.Kill = {morvaine_archer = 5}
 Quest.GainedExp = GM:GetQuestExp(64, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(64, "side"), item_healthkit = 4}
+Quest.GainedItems = {money = GM:GetQuestMoney(64, "side"), food_herbaldraught = 4}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_halvard_seal", "The Marshal's Seal", 68, "quest_halvard_bowmen",

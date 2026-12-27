@@ -147,7 +147,7 @@ if SERVER then
 		local flRadius = Ability.Radius or 600
 		local intRallied = 0
 		for _, entAlly in ipairs(ents.FindInSphere(entNPC:GetPos(), flRadius)) do
-			if entAlly:IsNPC() and entAlly.Race == entNPC.Race and entAlly:Health() > 0 then
+			if entAlly:IsCreature() and entAlly.Race == entNPC.Race and entAlly:Health() > 0 then
 				entAlly.UD_WarcryUntil = CurTime() + (Ability.Duration or 10)
 				entAlly.UD_WarcryMod = Ability.Damage or 1.3
 				entAlly:SetNWFloat("UD_WarcryUntil", entAlly.UD_WarcryUntil)

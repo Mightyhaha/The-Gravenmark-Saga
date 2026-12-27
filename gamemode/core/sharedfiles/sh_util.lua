@@ -48,7 +48,7 @@ end
 function Entity:GetLevel()
 	if self:IsPlayer() then
 		return toLevel(self:GetNWInt("exp"))
-	elseif self:IsNPC() then
+	elseif self:IsCreature() then
 		return self:GetNWInt("level")
 	end
 end

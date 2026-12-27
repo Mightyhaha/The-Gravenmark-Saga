@@ -191,7 +191,7 @@ if SERVER then
 		ply:SetNoTarget(true)
 		ply:SetNWFloat("UD_VanishUntil", CurTime() + flDuration)
 		for _, entNPC in ipairs(ents.FindInSphere(ply:GetPos(), self.OneRing.Radius)) do
-			if entNPC:IsNPC() and entNPC:GetEnemy() == ply then
+			if entNPC:IsCreature() and entNPC:GetEnemy() == ply then
 				entNPC:SetEnemy(NULL)
 				entNPC:ClearEnemyMemory()
 				entNPC.UD_ChaseTarget = nil

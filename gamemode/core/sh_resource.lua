@@ -74,6 +74,9 @@ if SERVER then
 		{ID = "385795223", Name = "Medieval NPC Melee Weapons"},
 		{ID = "2905070104", Name = "zombie!! playermodels"},
 		{ID = "903784487", Name = "Arantir"},
+		{ID = "512787089", Name = "[VJ] Bloodstone SNPCs"},
+		{ID = "1804779803", Name = "Werewolf | Skyrim Nextbots"},
+		{ID = "522764555", Name = "[VJ] Animals SNPCs"},
 		{ID = "104782818", Name = "Rebellland Beta02b for Underdone", Map = "ud_rebellland_beta_02b"},
 	}
 	for _, Addon in ipairs(GM.RequiredWorkshop) do

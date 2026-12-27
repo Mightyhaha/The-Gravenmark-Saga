@@ -96,7 +96,7 @@ if SERVER then
 	hook.Add("EntityTakeDamage", "UD_NoNPCMeleeKick", function(entVictim, dmg)
 		if not IsValid(entVictim) or not entVictim:IsPlayer() then return end
 		local entAttacker = dmg:GetAttacker()
-		if not IsValid(entAttacker) or not entAttacker:IsNPC() then return end
+		if not IsValid(entAttacker) or not entAttacker:IsCreature() then return end
 		dmg:SetDamageForce(vector_origin)
 		entVictim:ViewPunchReset()
 	end)
