@@ -442,6 +442,38 @@ if SERVER then
 	end
 	timer.Create("UD_SpawnMapEntities", 1, 0, function() GAMEMODE:SpawnMapEntities() end)
 
+	local function NPCClearAt(ent, vecPos)
+		for _, flLift in ipairs({4, 24}) do
+			local vecLifted = vecPos + Vector(0, 0, flLift)
+			if not util.TraceEntity({start = vecLifted, endpos = vecLifted, filter = ent, mask = MASK_NPCSOLID_BRUSHONLY}, ent).StartSolid then return flLift end
+		end
+	end
+
+	function GM:UnstickNPC(ent, intTries)
+		if not IsValid(ent) then return end
+		intTries = intTries or 0
+		if ent.UD_Animal and not ent.UD_Ready then
+			if intTries < 20 then timer.Simple(0.1, function() self:UnstickNPC(ent, intTries + 1) end) end
+			return
+		end
+		local vecStart = ent:GetPos()
+		if NPCClearAt(ent, vecStart) then return end
+		for _, flRadius in ipairs({32, 64, 96, 128, 192, 256}) do
+			for intStep = 0, 7 do
+				local vecTry = vecStart + Angle(0, intStep * 45, 0):Forward() * flRadius
+				local tr = util.TraceLine({start = vecTry + Vector(0, 0, 64), endpos = vecTry - Vector(0, 0, 256), mask = MASK_NPCSOLID_BRUSHONLY})
+				local flLift = tr.Hit and not tr.StartSolid and math.abs(tr.HitPos.z - vecStart.z) < 48 and NPCClearAt(ent, tr.HitPos)
+				if flLift then
+					ent:SetPos(tr.HitPos + Vector(0, 0, flLift))
+					ent.Position = tr.HitPos
+					if ent.UD_Home then ent.UD_Home = tr.HitPos end
+					print(string.format("[Gravenmark] Moved %s out of a wall or prop: [%d %d %d] to [%d %d %d]", tostring(ent.Name or ent:GetClass()), vecStart.x, vecStart.y, vecStart.z, tr.HitPos.x, tr.HitPos.y, tr.HitPos.z))
+					return
+				end
+			end
+		end
+	end
+
 	function GM:CreateNPC(strNPC, tblSpawnPoint)
 		local tblNPCTable = NPCTable(strNPC)
 		if not tblNPCTable then return end
@@ -527,6 +559,7 @@ if SERVER then
 		for _, ent in ipairs(player.GetAll()) do GAMEMODE:SetNPCRelationship(entNewMonster, ent) end
 		for _, ent in ipairs(ents.FindByClass("npc_*")) do GAMEMODE:SetNPCRelationship(entNewMonster, ent) end
 		entNewMonster:Activate()
+		if not (tblNPCTable.Invincible or tblNPCTable.Frozen or tblNPCTable.Shop or tblNPCTable.Bank or tblNPCTable.Quest or tblNPCTable.Auction) then self:UnstickNPC(entNewMonster) end
 		return entNewMonster
 	end
 

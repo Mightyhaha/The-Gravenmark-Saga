@@ -146,8 +146,16 @@ local function NPCAdjustDamage(Victim, DamageInfo)
 	if not Attacker:IsPlayer() and Attacker:GetOwner():IsPlayer() then
 		Attacker = Attacker:GetOwner()
 	end
+	local tblAttackerNPC = not Attacker:IsPlayer() and Attacker:IsCreature() and NPCTable(Attacker:GetNWString("npc"))
 	local NPCTable = NPCTable(Victim:GetNWString("npc"))
 	local Invincible = NPCTable.Invincible or Attacker.Race == NPCTable.Race
+	if tblAttackerNPC and not Invincible and not Attacker.UD_ActorAbilityHit then
+		local intAttackerLevel = Attacker:GetNWInt("level", 1)
+		local flDamage = Attacker.UD_Animal and DamageInfo:GetDamage() or GAMEMODE:GetNPCHitDamage(tblAttackerNPC, intAttackerLevel) * math.Rand(0.9, 1.1) * GAMEMODE:GetNPCDamageMod(Attacker, tblAttackerNPC)
+		flDamage = flDamage * GAMEMODE:GetLevelDifferenceFactor(intAttackerLevel - Victim:GetNWInt("level", 1)) * GAMEMODE:GetNPCDamageTakenMod(Victim)
+		if NPCTable.Boss then flDamage = flDamage * GAMEMODE.Combat.BossNPCDamageTaken end
+		DamageInfo:SetDamage(math.max(math.Round(flDamage), 1))
+	end
 	if Attacker:IsPlayer() and not Invincible then
 		if GAMEMODE.NPCParry and GAMEMODE:NPCParry(Victim, Attacker) then
 			DamageInfo:SetDamage(0)
@@ -215,3 +223,55 @@ function GM:ScaleNPCDamage(Victim, strHitGroup, DamageInfo)
 		DamageInfo:ScaleDamage(0)
 	end
 end
+
+local MedievalWeapons = {"npc_medieval_axe", "npc_axe_shield", "npc_short_sword", "npc_short_sword_shield", "npc_long_sword", "npc_long_sword_shield", "npc_silver_sword", "npc_silver_sword_shield"}
+
+local function AnimalEnemy(entOwner)
+	local entEnemy = IsValid(entOwner) and entOwner:IsNPC() and entOwner:GetEnemy()
+	if IsValid(entEnemy) and entEnemy.UD_Animal and not entEnemy.UD_Dead then return entEnemy end
+end
+
+local function PatchMedievalWeapons()
+	for _, strClass in ipairs(MedievalWeapons) do
+		local SWEP = weapons.GetStored(strClass)
+		if SWEP and SWEP.PrimaryAttack and SWEP.Chase_Enemy then
+			SWEP.UD_OrigPrimary = SWEP.UD_OrigPrimary or SWEP.PrimaryAttack
+			SWEP.UD_OrigChase = SWEP.UD_OrigChase or SWEP.Chase_Enemy
+			local fnSwing, fnChase = SWEP.UD_OrigPrimary, SWEP.UD_OrigChase
+			SWEP.Chase_Enemy = function(self, ...)
+				local entEnemy = AnimalEnemy(self.Owner)
+				if not entEnemy then return fnChase(self, ...) end
+				local vecFrom = self:GetPos()
+				local flDist = entEnemy:NearestPoint(vecFrom):Distance(vecFrom)
+				if flDist > 54 then self.Owner:SetSchedule(SCHED_CHASE_ENEMY) end
+				if self.CooldownTimer == false and flDist <= 69 then
+					self.CooldownTimer = true
+					self.Owner:SetSchedule(SCHED_MELEE_ATTACK1)
+					timer.Simple(0.4, function()
+						if not IsValid(self) then return end
+						self.CooldownTimer = false
+						if IsValid(self.Owner) then self:PrimaryAttack() end
+					end)
+				end
+			end
+			SWEP.PrimaryAttack = function(self, ...)
+				fnSwing(self, ...)
+				local entEnemy = AnimalEnemy(self.Owner)
+				if not entEnemy then return end
+				local vecFrom = self.Owner:GetShootPos()
+				local vecHit = entEnemy:NearestPoint(vecFrom)
+				if vecHit:Distance(vecFrom) > 80 then return end
+				local dmgInfo = DamageInfo()
+				dmgInfo:SetDamage((tonumber(self.Primary and self.Primary.Damage) or 20) * math.Rand(0.9, 1.2))
+				dmgInfo:SetDamageType(DMG_SLASH)
+				dmgInfo:SetAttacker(self.Owner)
+				dmgInfo:SetInflictor(self)
+				dmgInfo:SetDamagePosition(vecHit)
+				entEnemy:TakeDamageInfo(dmgInfo)
+				entEnemy:EmitSound("npc_med_weapons/sword/sword_on_flesh_big0" .. math.random(1, 3) .. ".wav")
+			end
+		end
+	end
+end
+hook.Add("InitPostEntity", "UD_PatchMedievalWeapons", PatchMedievalWeapons)
+PatchMedievalWeapons()

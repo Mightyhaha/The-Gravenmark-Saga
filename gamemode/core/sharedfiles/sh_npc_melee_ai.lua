@@ -104,7 +104,8 @@ local function DriveMelee(entNPC, entEnemy, Settings)
 	if flDist > Settings.ChaseRange then return end
 	entNPC:UpdateEnemyMemory(entEnemy, vecEnemy)
 
-	if flDist <= Settings.Reach and math.abs(vecTo.z) < Settings.ReachHeight then
+	local flBulk = math.max((entEnemy:OBBMaxs().x - entEnemy:OBBMins().x) * 0.5 - 16, 0)
+	if flDist - flBulk <= Settings.Reach and math.abs(vecTo.z) < Settings.ReachHeight then
 		entNPC.UD_ChaseTarget = nil
 		if entNPC:IsCurrentSchedule(SCHED_MELEE_ATTACK1) then return end
 		entNPC:SetSchedule(SCHED_MELEE_ATTACK1)
@@ -243,7 +244,6 @@ local function PlantArcher(entNPC)
 end
 
 local function DriveRanged(entNPC, entEnemy, tblRanged)
-	if not entEnemy:IsPlayer() then return false end
 	local flDist = entNPC:GetPos():Distance(entEnemy:GetPos())
 	if not tblRanged.Hold and flDist <= RangedValue(tblRanged, "MinRange") then
 		SetArcherStill(entNPC, false)

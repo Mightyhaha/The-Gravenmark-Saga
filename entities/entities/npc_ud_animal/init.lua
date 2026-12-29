@@ -63,6 +63,7 @@ function ENT:SetupAnimal()
 	self.UD_Home = self.Position or self:GetPos()
 	if tblConfig.Scale ~= 1 then self:SetModelScale(tblConfig.Scale, 0) end
 	if tblConfig.Skin then self:SetSkin(istable(tblConfig.Skin) and tblConfig.Skin[math.random(#tblConfig.Skin)] or tblConfig.Skin) end
+	if tblConfig.Material then self:SetMaterial(tblConfig.Material) end
 	self:ApplyHull()
 	self.loco:SetStepHeight(tblConfig.StepHeight)
 	self.loco:SetJumpHeight(tblConfig.JumpHeight)
@@ -238,11 +239,30 @@ function ENT:FindPlayer(flRange, boolHostile)
 	return entBest, entBest and math.sqrt(flBest)
 end
 
+function ENT:FindCineFoe()
+	local entBest, flBest = nil, 2500 * 2500
+	local vecPos = self:GetPos()
+	for ent, intRelation in pairs(self.UD_Relations or {}) do
+		if intRelation == D_HT and IsValid(ent) and ent.UD_CineActor and not ent:IsPlayer() and ent:Health() > 0 then
+			local flDist = vecPos:DistToSqr(ent:GetPos())
+			if flDist < flBest then entBest, flBest = ent, flDist end
+		end
+	end
+	return entBest
+end
+
 function ENT:Perceive()
 	local C = self.UD_Config
 	if self:GetNWInt("Health", 0) ~= self:Health() then self:SetNWInt("Health", math.max(self:Health(), 0)) end
 	local strState = self.UD_State
 	if self.UD_Patrolling and not IsValid(self.UD_Enemy) and (strState == "idle" or strState == "wander" or strState == "goto") then self.UD_Home = self:GetPos() end
+	if self.UD_CineActor and not self.UD_CineHeld and C.Temperament ~= "skittish" and not IsValid(self.UD_Enemy) and (strState == "idle" or strState == "wander" or strState == "goto" or strState == "warn") then
+		local entFoe = self:FindCineFoe()
+		if entFoe then
+			self:SetEnemy(entFoe)
+			return
+		end
+	end
 	if strState == "return" and self.UD_Evading then return end
 	if C.FleeHealth > 0 and not self.UD_FledOnce and strState == "chase" and Targetable(self.UD_Enemy) and self:Health() <= self:GetMaxHealth() * C.FleeHealth then
 		self.UD_FledOnce = true
@@ -317,7 +337,7 @@ function ENT:CallPack(ent)
 	if C.PackRange <= 0 then return end
 	local strPack = C.Pack or self.Name
 	for _, entOther in ipairs(ents.FindInSphere(self:GetPos(), C.PackRange)) do
-		if entOther ~= self and entOther.UD_Animal and entOther.UD_Ready and not entOther.UD_Dead and not IsValid(entOther.UD_Enemy) and (entOther.UD_Config.Pack or entOther.Name) == strPack then
+		if entOther ~= self and entOther.UD_Animal and entOther.UD_Ready and not entOther.UD_Dead and not entOther.UD_CineHeld and not IsValid(entOther.UD_Enemy) and (entOther.UD_Config.Pack or entOther.Name) == strPack then
 			entOther:SetEnemy(ent, true)
 		end
 	end
@@ -411,7 +431,7 @@ end
 function ENT:State_idle(flNow)
 	local C = self.UD_Config
 	self:Halt()
-	if self.UD_Patrolling or flNow < self.UD_NextWander or C.WanderRadius <= 0 then return end
+	if self.UD_CineHeld or self.UD_Patrolling or flNow < self.UD_NextWander or C.WanderRadius <= 0 then return end
 	self.UD_NextWander = flNow + Range(C.WanderDelay, 8)
 	local vecGoal = self:PickWanderSpot()
 	if vecGoal then

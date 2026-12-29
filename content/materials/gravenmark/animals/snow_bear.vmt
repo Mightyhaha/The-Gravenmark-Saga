@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/animals/BearNew_cave"
+	"$model" 1
+	"$halflambert" 1
+	"$surfaceprop" "flesh"
+	"$color2" "[5.5 5.5 5.9]"
+}

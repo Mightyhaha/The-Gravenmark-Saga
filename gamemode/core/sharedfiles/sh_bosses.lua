@@ -55,8 +55,10 @@ if SERVER then
 	local function HitActors(entNPC, vecPos, flRadius, flShare)
 		local intHit = 0
 		for _, entActor in ipairs(ents.FindInSphere(vecPos, flRadius)) do
-			if entActor ~= entNPC and entActor.UD_CineActor and entActor:IsNPC() and entActor:Health() > 0 and entActor.Race ~= entNPC.Race then
+			if entActor ~= entNPC and entActor.UD_CineActor and entActor:IsCreature() and entActor:Health() > 0 and entActor.Race ~= entNPC.Race then
+				entNPC.UD_ActorAbilityHit = true
 				entActor:TakeDamage(math.max(entActor:GetMaxHealth() * flShare, 1), entNPC, entNPC)
+				entNPC.UD_ActorAbilityHit = nil
 				intHit = intHit + 1
 			end
 		end

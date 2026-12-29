@@ -29,6 +29,11 @@ GM.Fishing = {
 	JunkPerTier = 0.5,
 	JunkMin = 5,
 	Junk = {"fish_junk_boot", "fish_junk_driftwood"},
+	ActorPole = "fishing_pole_willow",
+	ActorBite = 3,
+	ActorReel = 1.6,
+	ActorMinCast = 210,
+	ActorCastStep = 30,
 	ExpBase = 14,
 	ExpPerTier = 8,
 	ExpJunk = 4,
@@ -73,6 +78,47 @@ if SERVER then
 		net.WriteUInt(intStage, 2)
 		net.WriteVector(vecWater or vector_origin)
 		net.Broadcast()
+	end
+
+	function GM:FishingWaterAhead(ent)
+		local Config = self.Fishing
+		local vecEye = ent:EyePos()
+		local vecForward = Angle(0, ent:GetAngles().y, 0):Forward()
+		for flDist = Config.ActorMinCast, Config.Reach, Config.ActorCastStep do
+			local vecAbove = vecEye + vecForward * flDist
+			local vecBelow = vecAbove - Vector(0, 0, Config.Reach)
+			local trWater = util.TraceLine({start = vecAbove, endpos = vecBelow, mask = MASK_WATER, filter = ent})
+			if trWater.Hit and not trWater.StartSolid then
+				local trGround = util.TraceLine({start = vecAbove, endpos = vecBelow, mask = MASK_SOLID, filter = ent})
+				local boolDry = trGround.Hit and trGround.HitPos.z > trWater.HitPos.z
+				local trView = util.TraceLine({start = vecEye, endpos = trWater.HitPos + Vector(0, 0, 2), mask = MASK_SOLID, filter = ent})
+				if not boolDry and not trView.Hit then return trWater.HitPos end
+			end
+		end
+	end
+
+	function GM:ActorFish(ent)
+		local vecWater = self:FishingWaterAhead(ent)
+		if not vecWater then return false end
+		local Config = self.Fishing
+		ent:EmitSound("weapons/iceaxe/iceaxe_swing1.wav", 60, 80)
+		timer.Simple(0.35, function()
+			if IsValid(ent) then sound.Play("ambient/water/water_splash" .. math.random(1, 2) .. ".wav", vecWater, 65, 130) end
+		end)
+		SendLine(ent, 1, vecWater)
+		timer.Simple(Config.ActorBite, function()
+			if not IsValid(ent) then return end
+			ent:EmitSound("physics/wood/wood_strain" .. math.random(2, 4) .. ".wav", 65, math.random(115, 135))
+			sound.Play("ambient/water/water_splash" .. math.random(2, 3) .. ".wav", vecWater, 70, math.random(120, 140))
+			SendLine(ent, 2, vecWater)
+		end)
+		timer.Simple(Config.ActorBite + Config.ActorReel, function()
+			if not IsValid(ent) then return end
+			sound.Play("ambient/water/water_splash1.wav", vecWater, 70, 100)
+			ent:EmitSound("physics/flesh/flesh_squishy_impact_hard" .. math.random(1, 2) .. ".wav", 65, 120)
+			SendLine(ent, 0)
+		end)
+		return true
 	end
 
 	function GM:GetFishingLandChance(ply)
@@ -326,7 +372,7 @@ else
 		if intStage == 0 then
 			if Line then
 				ClearLine(Line)
-				ply:AnimRestartGesture(GESTURE_SLOT_ATTACK_AND_RELOAD, ACT_GMOD_GESTURE_ITEM_PLACE, true)
+				if ply:IsPlayer() then ply:AnimRestartGesture(GESTURE_SLOT_ATTACK_AND_RELOAD, ACT_GMOD_GESTURE_ITEM_PLACE, true) end
 			end
 			GAMEMODE.FishingLines[ply] = nil
 			return
@@ -334,7 +380,7 @@ else
 		if not Line then
 			Line = {Start = CurTime(), Hidden = {}}
 			GAMEMODE.FishingLines[ply] = Line
-			ply:AnimRestartGesture(GESTURE_SLOT_ATTACK_AND_RELOAD, ACT_GMOD_GESTURE_ITEM_THROW, true)
+			if ply:IsPlayer() then ply:AnimRestartGesture(GESTURE_SLOT_ATTACK_AND_RELOAD, ACT_GMOD_GESTURE_ITEM_THROW, true) end
 		end
 		Line.Stage = intStage
 		Line.Water = vecWater
@@ -364,9 +410,10 @@ else
 	end
 
 	local function UpdateLine(ply, Line)
-		local tblPole = GAMEMODE:GetFishingPole(ply)
+		local boolPlayer = ply:IsPlayer()
+		local tblPole = boolPlayer and GAMEMODE:GetFishingPole(ply) or not boolPlayer and ItemTable(GAMEMODE.Fishing.ActorPole)
 		local vecHand = HandTransform(ply)
-		local angYaw = Angle(0, ply:EyeAngles().y, 0)
+		local angYaw = Angle(0, (boolPlayer and ply:EyeAngles() or ply:GetAngles()).y, 0)
 		local vecDir = (angYaw:Forward() * 0.75 + Vector(0, 0, 0.66)):GetNormalized()
 		if tblPole then
 			if not IsValid(Line.Rod) then
@@ -403,12 +450,12 @@ else
 		local flBob = Line.Stage == 2 and (-3 + math.sin(CurTime() * 25) * 1.5) or math.sin(flTime * 2.2) * 0.6
 		Line.BobberPos = Line.Water + Vector(0, 0, flBob)
 		if IsValid(Line.Bobber) then Line.Bobber:SetPos(Line.BobberPos) end
-		HideWeapon(ply, Line)
+		if boolPlayer then HideWeapon(ply, Line) end
 	end
 
 	hook.Add("Think", "UD_FishingLines", function()
 		for ply, Line in pairs(GAMEMODE.FishingLines) do
-			if not IsValid(ply) or not ply:Alive() then
+			if not IsValid(ply) or (ply:IsPlayer() and not ply:Alive()) or (not ply:IsPlayer() and ply:Health() <= 0) then
 				ClearLine(Line)
 				GAMEMODE.FishingLines[ply] = nil
 			elseif not ply:IsDormant() then

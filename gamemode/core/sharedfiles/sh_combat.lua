@@ -23,6 +23,7 @@ GM.Combat = {
 	LevelDifferenceStep = 0.03,
 	LevelDifferenceMin = 0.25,
 	LevelDifferenceMax = 1.5,
+	BossNPCDamageTaken = 0.25,
 	AgilityMoveSpeed = 4,
 	BootSpeedBase = 6,
 	BootSpeedPerLevel = 0.25,

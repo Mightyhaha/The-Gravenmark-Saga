@@ -37,8 +37,11 @@ GM.Cinematic = {
 	SurveyPerFrame = 500,
 	CheckSteps = 40,
 	ActorWait = 1.5,
+	CharacterStandoff = 320,
+	CharacterLift = 128,
 	ActorSpread = 80,
 	MaxActorCopies = 8,
+	AbilitySoundLevel = 140,
 	MaxActors = 31,
 	ActorMarker = 20,
 	ActorLabelHeight = 84,
@@ -78,9 +81,23 @@ GM.Cinematic = {
 		["$pp_colour_mulg"] = 0,
 		["$pp_colour_mulb"] = 0,
 	},
+	NightGrade = {
+		["$pp_colour_addr"] = 0,
+		["$pp_colour_addg"] = 0.004,
+		["$pp_colour_addb"] = 0.03,
+		["$pp_colour_brightness"] = -0.16,
+		["$pp_colour_contrast"] = 1.15,
+		["$pp_colour_colour"] = 0.45,
+		["$pp_colour_mulr"] = 0,
+		["$pp_colour_mulg"] = 0,
+		["$pp_colour_mulb"] = 0,
+	},
 	TitleColor = Color(242, 214, 150),
 	TextColor = Color(238, 224, 190),
 	LineColor = Color(196, 156, 78),
+	HighlightColor = Color(255, 190, 80),
+	CardLineSpacing = 1.7,
+	CardLineDelay = 0.35,
 }
 
 if SERVER then
@@ -165,10 +182,38 @@ if SERVER then
 		end
 	end
 
-	local function WakeGroup(tblGroup)
-		for _, entActor in ipairs(tblGroup or {}) do
-			if IsValid(entActor) and entActor.UD_CineHeld then SetHeld(entActor, false) end
+	local function LinkCreatureFoes(tblGroups)
+		local tblActors = {}
+		for _, tblGroup in ipairs(tblGroups or {}) do
+			for _, entActor in ipairs(tblGroup) do
+				if IsValid(entActor) and entActor:Health() > 0 and not entActor.UD_CineHeld then tblActors[#tblActors + 1] = entActor end
+			end
 		end
+		for _, entA in ipairs(tblActors) do
+			local entNearest, flNearest = nil, math.huge
+			for _, entB in ipairs(tblActors) do
+				if entA ~= entB and entA.Race ~= entB.Race then
+					if entA.UD_Animal or entB.UD_Animal then entA:AddEntityRelationship(entB, GAMEMODE.RelationHate, 99) end
+					local flDistance = entA:GetPos():DistToSqr(entB:GetPos())
+					if flDistance < flNearest then entNearest, flNearest = entB, flDistance end
+				end
+			end
+			if entNearest and entNearest.UD_Animal and entA:IsNPC() and not IsValid(entA:GetEnemy()) then
+				entA:SetEnemy(entNearest)
+				entA:UpdateEnemyMemory(entNearest, entNearest:GetPos())
+			end
+		end
+	end
+
+	local function WakeGroup(tblGroup)
+		local plyOwner
+		for _, entActor in ipairs(tblGroup or {}) do
+			if IsValid(entActor) then
+				if entActor.UD_CineHeld then SetHeld(entActor, false) end
+				plyOwner = plyOwner or entActor:GetNWEntity("UD_CineOwner")
+			end
+		end
+		if IsValid(plyOwner) then LinkCreatureFoes(plyOwner.UD_CineActors) end
 	end
 
 	hook.Add("EntityTakeDamage", "UD_CineHeldWake", function(entVictim, dmgInfo)
@@ -176,7 +221,26 @@ if SERVER then
 		local entAttacker = dmgInfo:GetAttacker()
 		if not IsValid(entAttacker) or entAttacker == entVictim then return end
 		WakeGroup(entVictim.UD_CineGroup)
-		if entAttacker:IsNPC() or entAttacker:IsPlayer() then
+		if entAttacker:IsCreature() or entAttacker:IsPlayer() then
+			entVictim:SetEnemy(entAttacker)
+			entVictim:UpdateEnemyMemory(entAttacker, entAttacker:GetPos())
+		end
+	end)
+
+	hook.Add("EntityEmitSound", "UD_CineLoudAbility", function(tblData)
+		local ent = tblData.Entity
+		if not IsValid(ent) or not ent.UD_CineLoud then return end
+		if ent.UD_Mute and tblData.Channel == CHAN_VOICE then return end
+		tblData.SoundLevel = math.max(tblData.SoundLevel or 0, GAMEMODE.Cinematic.AbilitySoundLevel)
+		return true
+	end)
+
+	hook.Add("EntityTakeDamage", "UD_CineCreatureFoes", function(entVictim, dmgInfo)
+		if not entVictim.UD_CineActor or entVictim.UD_CineHeld or not entVictim:IsNPC() then return end
+		local entAttacker = dmgInfo:GetAttacker()
+		if not IsValid(entAttacker) or not entAttacker.UD_Animal or entAttacker.Race == entVictim.Race then return end
+		entVictim:AddEntityRelationship(entAttacker, GAMEMODE.RelationHate, 99)
+		if not IsValid(entVictim:GetEnemy()) then
 			entVictim:SetEnemy(entAttacker)
 			entVictim:UpdateEnemyMemory(entAttacker, entAttacker:GetPos())
 		end
@@ -204,6 +268,7 @@ if SERVER then
 						entActor.UD_CineActor = true
 						entActor.UD_DevSpawned = true
 						entActor.UD_CineGroup = tblGroup
+						if entActor:IsNPC() then entActor:SetKeyValue("spawnflags", bit.band(entActor:GetSpawnFlags(), bit.bnot(SF_NPC_WAIT_TILL_SEEN))) end
 						entActor:SetNWInt("UD_CineActor", i)
 						entActor:SetNWEntity("UD_CineOwner", ply)
 						tblGroup[#tblGroup + 1] = entActor
@@ -217,6 +282,7 @@ if SERVER then
 				for _, entActor in ipairs(tblGroup) do SetHeld(entActor, true) end
 			end
 		end
+		LinkCreatureFoes(ply.UD_CineActors)
 	end)
 
 	local function FirstAlive(tblGroup)
@@ -238,9 +304,20 @@ if SERVER then
 					WakeGroup(tblGroup)
 					if entTarget then
 						for _, entActor in ipairs(tblGroup) do
-							if IsValid(entActor) and entActor:Health() > 0 and entActor ~= entTarget and entActor.AttackEnemy then entActor:AttackEnemy(entTarget) end
+							if IsValid(entActor) and entActor:Health() > 0 and entActor ~= entTarget and entActor.AttackEnemy then
+								entActor:UpdateEnemyMemory(entTarget, entTarget:GetPos())
+								entActor:AttackEnemy(entTarget)
+							end
 						end
 					end
+				end
+			end
+			return
+		end
+		if strAbility == "fish" then
+			for _, entActor in ipairs(tblGroups[intCaster] or {}) do
+				if IsValid(entActor) and entActor:Health() > 0 and GAMEMODE.ActorFish and not GAMEMODE:ActorFish(entActor) then
+					ply:PrintMessage(HUD_PRINTCONSOLE, string.format("[Cinematic] Actor %d found no water to fish in ahead of it.", intCaster))
 				end
 			end
 			return
@@ -275,21 +352,33 @@ if SERVER then
 			end
 			return
 		end
-		local boolUsed, strWhy = GAMEMODE:ForceBossAbility(entCaster, strAbility, entTarget)
+		entCaster.UD_CineLoud = true
+		local boolOk, boolUsed, strWhy = pcall(GAMEMODE.ForceBossAbility, GAMEMODE, entCaster, strAbility, entTarget)
+		entCaster.UD_CineLoud = nil
+		if not boolOk then ErrorNoHalt(tostring(boolUsed) .. "\n") return end
 		if not boolUsed then ply:PrintMessage(HUD_PRINTCONSOLE, string.format("[Cinematic] Actor %d could not use %s: %s.", intCaster, strAbility, tostring(strWhy))) end
 	end)
 
+	local function StandSpot(ply, vecWant)
+		local vecMins, vecMaxs = Vector(-16, -16, 0), Vector(16, 16, 72)
+		for _, flRadius in ipairs({0, 64, 128, 192, 256}) do
+			for intStep = 0, flRadius > 0 and 7 or 0 do
+				local flYaw = math.rad(intStep * 45)
+				local vecFrom = vecWant + Vector(math.cos(flYaw) * flRadius, math.sin(flYaw) * flRadius, 0)
+				local tr = util.TraceHull({start = vecFrom, endpos = vecFrom - Vector(0, 0, 8192), mins = vecMins, maxs = vecMaxs, filter = ply, mask = MASK_PLAYERSOLID})
+				if tr.Hit and not tr.StartSolid and not tr.HitSky and tr.HitNormal.z > 0.5 then return tr.HitPos + Vector(0, 0, 2) end
+			end
+		end
+	end
+
 	net.Receive("UD_CineTeleport", function(intLength, ply)
 		if not Allowed(ply) or not ply:Alive() then return end
-		local vecFrom = net.ReadVector()
-		local vecDown = vecFrom - Vector(0, 0, 8192)
-		local tr = util.TraceHull({start = vecFrom, endpos = vecDown, mins = Vector(-16, -16, 0), maxs = Vector(16, 16, 72), filter = ply, mask = MASK_PLAYERSOLID})
-		if tr.StartSolid then tr = util.TraceLine({start = vecFrom, endpos = vecDown, filter = ply, mask = MASK_PLAYERSOLID}) end
-		if not tr.Hit or tr.StartSolid then
+		local vecSpot = StandSpot(ply, net.ReadVector())
+		if not vecSpot then
 			ply:ChatPrint("[Cinematic] No ground below the camera.")
 			return
 		end
-		ply:SetPos(tr.HitPos + Vector(0, 0, 2))
+		ply:SetPos(vecSpot)
 		ply:SetVelocity(-ply:GetVelocity())
 	end)
 end
@@ -743,6 +832,12 @@ if CLIENT then
 		return flLength
 	end
 
+	local function SendTeleport(vecPos)
+		net.Start("UD_CineTeleport")
+		net.WriteVector(vecPos)
+		net.SendToServer()
+	end
+
 	local function EnterPre(intIndex)
 		local Shot = Play.Shots[intIndex]
 		Play.StageLength = PreLength(Play.Shots[intIndex - 1], Shot)
@@ -751,7 +846,20 @@ if CLIENT then
 		Play.TrackTarget = nil
 		Play.NextEvent = 1
 		local tblActors, Source = ActorList(Shot)
-		if not Shot.KeepActors or Source ~= Play.ActorSource then
+		local boolRestage = not Shot.KeepActors or Source ~= Play.ActorSource
+		if boolRestage and Shot.HidePlayer and tblActors[1] and tblActors[1].Pos then
+			local vecActor = tblActors[1].Pos
+			local vecToward = Shot.Keys[1] and (Shot.Keys[1].Pos - vecActor) or Vector(1, 0, 0)
+			vecToward.z = 0
+			vecToward:Normalize()
+			Play.ReturnPos = Play.ReturnPos or LocalPlayer():GetPos()
+			Play.Moved = true
+			SendTeleport(vecActor + vecToward * CN.CharacterStandoff + Vector(0, 0, CN.CharacterLift))
+		elseif Play.Moved and not Shot.HidePlayer then
+			Play.Moved = nil
+			SendTeleport(Play.ReturnPos + Vector(0, 0, 16))
+		end
+		if boolRestage then
 			if SendActors(tblActors) then Play.StageLength = math.max(Play.StageLength, CN.ActorWait) end
 			Play.ActorSource = Source
 		end
@@ -805,6 +913,7 @@ if CLIENT then
 		Play = nil
 		SetPlayerHidden(false)
 		SendActors({})
+		if Old.Moved then SendTeleport(Old.ReturnPos + Vector(0, 0, 16)) end
 		if Old.Recording then StopRecording() end
 		if Old.FromEditor and Old.EditorCam then
 			Free = Old.EditorCam
@@ -815,6 +924,12 @@ if CLIENT then
 		end
 		UpdateFlags()
 		SendPVS(true)
+	end
+
+	function GM:GetCinematicStatus()
+		if not Play then return end
+		local Shot = Play.Shots[Play.Index]
+		return {Index = Play.Index, Name = Shot and Shot.Name, Stage = Play.Stage, Clock = Play.Clock, Recording = Play.Recording}
 	end
 
 	local function StartPlay(tblShots, boolRecord, strLabel)
@@ -1281,7 +1396,9 @@ if CLIENT then
 		if not (Play or Free or Clean) or not ConVarGrade:GetBool() then return end
 		render.UpdateScreenEffectTexture()
 		matColour:SetTexture("$fbtexture", render.GetScreenEffectTexture())
-		for strKey, flValue in pairs(CN.Grade) do matColour:SetFloat(strKey, flValue) end
+		local Shot = Play and Play.Shots and Play.Shots[Play.Index]
+		local flDarken = Shot and math.Clamp(Shot.Darken or 0, 0, 1) or 0
+		for strKey, flValue in pairs(CN.Grade) do matColour:SetFloat(strKey, Lerp(flDarken, flValue, CN.NightGrade[strKey] or flValue)) end
 		render.SetMaterial(matColour)
 		render.DrawScreenQuad()
 	end)
@@ -1414,21 +1531,43 @@ if CLIENT then
 		end
 	end
 
+	local function MarkupColor(strTag, clrText)
+		if strTag == "/" then return clrText end
+		local tblRarity = GAMEMODE.Rarities and GAMEMODE.Rarities[strTag]
+		if tblRarity then return tblRarity.Color end
+		if strTag == "gold" then return CN.HighlightColor end
+		local strHex = string.match(strTag, "^#(%x%x%x%x%x%x)$")
+		if strHex then return Color(tonumber(string.sub(strHex, 1, 2), 16), tonumber(string.sub(strHex, 3, 4), 16), tonumber(string.sub(strHex, 5, 6), 16)) end
+	end
+
 	local function DrawSpaced(strText, strFont, flX, flY, clrText, flAlpha, flSpacing, boolLeft)
 		surface.SetFont(strFont)
 		local _, intHeight = surface.GetTextSize("Ag")
-		local tblChars, tblWidths, flTotal = {}, {}, 0
-		if utf8.len(strText) then
-			for _, intCode in utf8.codes(strText) do
-				local strChar = utf8.char(intCode)
-				tblChars[#tblChars + 1] = strChar
-				tblWidths[#tblWidths + 1] = surface.GetTextSize(strChar)
-				flTotal = flTotal + tblWidths[#tblWidths]
+		local tblChars, tblWidths, tblColors, flTotal = {}, {}, {}, 0
+		local clrNow = clrText
+		local function AddChar(strChar)
+			tblChars[#tblChars + 1] = strChar
+			tblWidths[#tblWidths + 1] = surface.GetTextSize(strChar)
+			tblColors[#tblColors + 1] = clrNow
+			flTotal = flTotal + tblWidths[#tblWidths]
+		end
+		local intPos = 1
+		while intPos <= #strText do
+			local intOpen, intClose, strTag = string.find(strText, "^{([^{}]*)}", intPos)
+			local clrTag = intOpen and MarkupColor(strTag, clrText)
+			if clrTag then
+				clrNow = clrTag
+				intPos = intClose + 1
+			else
+				local intNext = string.find(strText, "{", intPos + 1, true) or (#strText + 1)
+				local strRun = string.sub(strText, intPos, intNext - 1)
+				if utf8.len(strRun) then
+					for _, intCode in utf8.codes(strRun) do AddChar(utf8.char(intCode)) end
+				else
+					AddChar(strRun)
+				end
+				intPos = intNext
 			end
-		else
-			tblChars[1] = strText
-			tblWidths[1] = surface.GetTextSize(strText)
-			flTotal = tblWidths[1]
 		end
 		flTotal = flTotal + flSpacing * math.max(#tblChars - 1, 0)
 		if flAlpha <= 0 then return flTotal, intHeight end
@@ -1437,12 +1576,9 @@ if CLIENT then
 		for intPass = 1, 2 do
 			local flCursor = flStart
 			local intOffset = intPass == 1 and intShadow or 0
-			if intPass == 1 then
-				surface.SetTextColor(0, 0, 0, 170 * flAlpha)
-			else
-				surface.SetTextColor(clrText.r, clrText.g, clrText.b, 255 * flAlpha)
-			end
+			if intPass == 1 then surface.SetTextColor(0, 0, 0, 170 * flAlpha) end
 			for i, strChar in ipairs(tblChars) do
+				if intPass == 2 then surface.SetTextColor(tblColors[i].r, tblColors[i].g, tblColors[i].b, 255 * flAlpha) end
 				surface.SetTextPos(math.Round(flCursor + intOffset), math.Round(flY + intOffset))
 				surface.DrawText(strChar)
 				flCursor = flCursor + tblWidths[i] + flSpacing
@@ -1476,22 +1612,31 @@ if CLIENT then
 		return Smooth(math.Clamp(math.min(flIn, flOut), 0, 1))
 	end
 
+	local function SubtitleLines(strText)
+		return string.Explode("\n", (string.gsub(strText, "\\n", "\n")))
+	end
+
 	local function DrawShotText(Shot, flTime, x, y, w, h)
+		local tblLines = Shot.Subtitle and SubtitleLines(Shot.Subtitle) or {}
+		surface.SetFont("UD_CineSubtitle")
+		local _, intSubHeight = surface.GetTextSize("Ag")
+		local flStep = intSubHeight * CN.CardLineSpacing
 		if Shot.Title then
 			surface.SetFont("UD_CineTitle")
 			local _, intTitleHeight = surface.GetTextSize("Ag")
-			local flTop = y + h * 0.5 - intTitleHeight / 2 - (Shot.Subtitle and h * 0.045 or 0)
+			local flTop = y + h * 0.5 - intTitleHeight / 2 - (Shot.Subtitle and h * 0.045 or 0) - flStep * math.max(#tblLines - 1, 0) / 2
 			local flTitleWidth = DrawSpaced(Shot.Title, "UD_CineTitle", x + w / 2, flTop, CN.TitleColor, TextAlpha(Shot, flTime, 0), intTitleHeight * 0.08)
 			local flLineY = flTop + intTitleHeight + h * 0.012
 			local flLineAlpha = TextAlpha(Shot, flTime, 0.25)
 			DrawOrnament(x + w / 2, flLineY, math.min(flTitleWidth * 0.75, w * 0.5) * flLineAlpha, flLineAlpha)
-			if Shot.Subtitle then
-				DrawSpaced(Shot.Subtitle, "UD_CineSubtitle", x + w / 2, flLineY + h * 0.03, CN.TextColor, TextAlpha(Shot, flTime, 0.5), 2)
+			for intLine, strLine in ipairs(tblLines) do
+				DrawSpaced(strLine, "UD_CineSubtitle", x + w / 2, flLineY + h * 0.03 + flStep * (intLine - 1), CN.TextColor, TextAlpha(Shot, flTime, 0.5 + CN.CardLineDelay * (intLine - 1)), 2)
 			end
 		elseif Shot.Subtitle then
-			surface.SetFont("UD_CineSubtitle")
-			local _, intSubHeight = surface.GetTextSize("Ag")
-			DrawSpaced(Shot.Subtitle, "UD_CineSubtitle", x + w / 2, y + h * 0.5 - intSubHeight / 2, CN.TextColor, TextAlpha(Shot, flTime, 0), 2)
+			local flTop = y + h * 0.5 - (intSubHeight + flStep * (#tblLines - 1)) / 2
+			for intLine, strLine in ipairs(tblLines) do
+				DrawSpaced(strLine, "UD_CineSubtitle", x + w / 2, flTop + flStep * (intLine - 1), CN.TextColor, TextAlpha(Shot, flTime, CN.CardLineDelay * (intLine - 1)), 2)
+			end
 		end
 		if Shot.Caption then
 			surface.SetFont("UD_CineCaption")
@@ -1616,6 +1761,7 @@ if CLIENT then
 		if Shot.LookAtActor then tblParts[#tblParts + 1] = "looks at actor #" .. Shot.LookAtActor end
 		if Shot.HidePlayer then tblParts[#tblParts + 1] = "you are hidden" end
 		if Shot.Hour then tblParts[#tblParts + 1] = "hour " .. Shot.Hour end
+		if Shot.Darken then tblParts[#tblParts + 1] = "darkened " .. Shot.Darken end
 		if Shot.Command then tblParts[#tblParts + 1] = "runs " .. Shot.Command end
 		if Shot.Title then tblParts[#tblParts + 1] = "title \"" .. Shot.Title .. "\"" end
 		if Shot.Subtitle then tblParts[#tblParts + 1] = "subtitle \"" .. Shot.Subtitle .. "\"" end
@@ -1656,6 +1802,8 @@ if CLIENT then
 			strWhat = string.format("%s says \"%s\"%s", (Event.Actor or 0) > 0 and ActorRef(Event.Actor, tblActors) or "narrator", Shorten(Event.Text or "", 48), Event.Sound and (" with " .. string.GetFileFromFilename(Event.Sound)) or "")
 		elseif strType == "wake" then
 			strWhat = "wake " .. ((Event.Actor or 0) > 0 and ActorRef(Event.Actor, tblActors) or "every actor") .. ((Event.Target or 0) > 0 and (", attacking " .. ActorRef(Event.Target, tblActors)) or "")
+		elseif strType == "fish" then
+			strWhat = ActorRef(Event.Actor or 1, tblActors) .. " casts a fishing line, gets a bite and reels in"
 		else
 			strWhat = string.format("%s: %s on %s", ActorRef(Event.Actor or 1, tblActors), strType, (Event.Target or 0) > 0 and ActorRef(Event.Target, tblActors) or "nearest foe")
 		end
@@ -1842,6 +1990,7 @@ if CLIENT then
 		caption = {Kind = "text", Key = "Caption", Help = "place name in the lower left"},
 		captionsub = {Kind = "text", Key = "CaptionSub", Help = "small line under the caption"},
 		hour = {Kind = "number", Key = "Hour", Min = 0, Max = 23.99, Help = "time of day set before the shot"},
+		darken = {Kind = "number", Key = "Darken", Min = 0, Max = 1, Help = "0 to 1, shifts the colour grade towards a dark blue night look"},
 		command = {Kind = "text", Key = "Command", Help = "console command run before the shot"},
 		follow = {Kind = "bool", Key = "Follow", Help = "camera path moves with your character"},
 		lookat = {Kind = "bool", Key = "LookAt", Help = "camera always aims at your character"},
@@ -2131,7 +2280,7 @@ if CLIENT then
 	end
 
 	local function AbilityNames()
-		local tblTypes = {attack = true}
+		local tblTypes = {attack = true, fish = true}
 		for _, tblNPC in pairs(GAMEMODE.DataBase.NPCs) do
 			for _, Ability in ipairs(tblNPC.Abilities or {}) do
 				if Ability.Type then tblTypes[Ability.Type] = true end
@@ -2380,6 +2529,7 @@ if CLIENT then
 			print("  UD_Cine_Event <seconds> say <actor, or 0 for a narrator> \"line\" [sound file]")
 			print("  UD_Cine_Event <seconds> wake [actor or all] [target]")
 			print("  UD_Cine_Event <seconds> lightning [seconds until the thunder]")
+			print("  UD_Cine_Event <seconds> fish [actor]")
 			return
 		end
 		local Event = {Time = math.Round(math.max(flTime, 0), 2), Ability = strType}
