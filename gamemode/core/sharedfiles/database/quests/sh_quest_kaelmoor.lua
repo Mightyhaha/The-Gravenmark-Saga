@@ -14,7 +14,7 @@ local Quest = NewQuest("quest_aldric_knives", "Knives in the Dark", 78, "quest_h
 	"Eight. My levy will sleep tonight. Casimir will get a very dull letter about it, which is the only kind of letter he trusts.")
 Quest.Kill = {bandit_cutthroat = 8}
 Quest.GainedExp = GM:GetQuestExp(78, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(78, "side"), [GM:GetQuestGear("slot_waist", 78)] = 1}
+Quest.GainedItems = {money = GM:GetQuestMoney(78, "side"), [GM:GetQuestGear("spear", 78)] = 1}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_aldric_bolts", "Bolts from the Treeline", 80, "quest_aldric_knives",
@@ -30,15 +30,15 @@ local Quest = NewQuest("quest_aldric_tally", "The Company's Tally", 82, "quest_a
 	"Grain. Grain. Kaelmoor cloth. And here, eleven carts marked with a cross, the same mark every time. The Company doesn't rob those carts. It guards them. I'd like to know what a thief thinks is worth guarding.")
 Quest.ObtainItems = {dm_gallows_tally = 6}
 Quest.GainedExp = GM:GetQuestExp(82, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(82, "side"), food_herbaldraught = 4}
+Quest.GainedItems = {money = GM:GetQuestMoney(82, "side"), [GM:GetQuestGear("slot_waist", 82)] = 1}
 Register.Quest(Quest)
 
-local Quest = NewQuest("quest_aldric_council", "Three Seats", 85, "quest_aldric_tally",
+local Quest = NewQuest("quest_aldric_council", "Three Seats", 83, "quest_aldric_tally",
 	"The writ you carried named the day of the Council's first sitting, and Grell signed it. Kaelmoor was to bring the seals: three rings cut by my own jeweller, one for each lord. Three seats, and no throne. The wagon carrying them never reached this camp. Crane's cutthroats were seen sharing out its cargo in the Hideout. To a thief, those are three gold rings. To Casimir, they are a conspiracy with a seal on it. Find the jeweller's casket.",
 	"The casket, and my wax still on it. My uncle's ring, Grell's and mine. Grell will say his is the smallest. The jeweller cut a fourth, in case one of us was dead before the sitting. None of us is, yet. Keep it. The Council will need someone who can walk into a room without being announced.")
 Quest.ObtainItems = {dm_council_casket = 1}
-Quest.GainedExp = GM:GetQuestExp(85, "side")
-Quest.GainedItems = {ring_reward_council = 1, money = GM:GetQuestMoney(85, "side")}
+Quest.GainedExp = GM:GetQuestExp(83, "side")
+Quest.GainedItems = {ring_reward_council = 1, money = GM:GetQuestMoney(83, "side")}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_aldric_gallowsmaster", "The Gallowsmaster", 85, "quest_aldric_tally",

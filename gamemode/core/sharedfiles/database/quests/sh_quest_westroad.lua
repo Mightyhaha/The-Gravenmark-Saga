@@ -88,3 +88,11 @@ Quest.Kill = {bandit_hangman = 1, bandit_cutthroat = 3}
 Quest.GainedExp = GM:GetQuestExp(28, "side")
 Quest.GainedItems = {[GM:GetQuestGear("slot_chest", 28)] = 1, money = GM:GetQuestMoney(28, "side")}
 Register.Quest(Quest)
+
+local Quest = NewQuest("quest_bryn_greyrun", "The Grey Run", 35, "quest_bryn_hangman",
+	"Lord Ulric keeping you busy? I've one more job for you, and it isn't the Company this time. The levy's meat used to come off the Grey Run, the open ground north of Morvaine's outpost. Deer, boar, and the odd stray cow nobody asked about. The wolves have it now, led by a dire wolf twice the size of the rest, and Varne's foragers came back from their last trip two men short. Kill six of the grey wolves, and the dire wolf that leads them.",
+	"Six, and the big one. Varne will pretend he isn't pleased, and then he'll make sure he eats first. Take the maul from the levy stores. Nobody here can lift it but you.")
+Quest.Kill = {animal_wolf = 6, animal_direwolf = 1}
+Quest.GainedExp = GM:GetQuestExp(35, "side")
+Quest.GainedItems = {[GM:GetQuestGear("hammer", 35)] = 1, money = GM:GetQuestMoney(35, "side")}
+Register.Quest(Quest)

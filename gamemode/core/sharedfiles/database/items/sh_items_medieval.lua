@@ -5,11 +5,14 @@ local Icons = {
 	axe = "icons/weapon_axe",
 	spear = "icons/weapon_pipe",
 	hammer = "icons/tool_wrench",
+	greatsword = "icons/weapon_cleaver",
+	greataxe = "icons/weapon_axe",
+	halberd = "icons/weapon_pipe",
 	bow = "icons/weapon_pipe",
 	crossbow = "icons/weapon_pipe",
 }
 
-local Weights = {sword = 3, axe = 3, spear = 3, hammer = 4, bow = 2, crossbow = 4}
+local Weights = {sword = 3, axe = 3, spear = 3, hammer = 4, greatsword = 5, greataxe = 6, halberd = 6, bow = 2, crossbow = 4}
 
 local Tint = {
 	rust = Color(205, 120, 60, 255),
@@ -120,6 +123,60 @@ Ladders.hammer = {
 	{143, "weapon_melee_dreadforged_maul", "Dreadforged Maul", "It falls slowly, and nothing gets up.", NayrHammer(Tint.dread)},
 }
 
+Ladders.greatsword = {
+	{4, "weapon_melee_rusty_greatsword", "Rusty Greatsword", "A long blade gone brown with rust. It takes both hands, and it still bites.", LongSword(Tint.rust)},
+	{14, "weapon_melee_greatsword", "Greatsword", "A plain two-handed sword with a long grip. Leave the shield at home.", LongSword()},
+	{24, "weapon_melee_iron_greatsword", "Iron Greatsword", "Heavy iron, honestly forged. It swings slow and lands like a falling door.", LongSword(Tint.iron)},
+	{34, "weapon_melee_iron_claymore", "Iron Claymore", "A broad iron claymore with sloped quillons, swung with both hands from the shoulder.", LongSword(Tint.iron)},
+	{44, "weapon_melee_steel_greatsword", "Steel Greatsword", "Tempered southern steel, long enough to cut a path through a shield wall.", LongSword(Tint.steel)},
+	{54, "weapon_melee_steel_claymore", "Steel Claymore", "A steel claymore with a ringed hilt. It clears a road through pikes.", LongSword(Tint.steel)},
+	{64, "weapon_melee_silver_greatsword", "Silver Greatsword", "A great blade of silver over steel. Temple guards swear their oaths on it.", LongSword(Tint.silver)},
+	{74, "weapon_melee_silver_claymore", "Silver Claymore", "A silvered claymore, carried in both hands at the head of Hallowgate's processions.", LongSword(Tint.silver)},
+	{84, "weapon_melee_glass_greatsword", "Glass Greatsword", "A great sweep of green crystal. Far too long to be this light.", LongSword(Tint.glass)},
+	{94, "weapon_melee_moonglass_greatsword", "Moonglass Greatsword", "Moonglass drawn long and pale. It throws a cold light across the field.", LongSword(Tint.moon)},
+	{104, "weapon_melee_ebony_greatsword", "Ebony Greatsword", "A slab of black ebony with an edge on it. It wants a strong back and both hands.", LongSword(Tint.ebony)},
+	{114, "weapon_melee_ashen_greatsword", "Ashen Ebony Greatsword", "Ebony greyed by funeral ash. It is carried at burials, and it causes them.", LongSword(Tint.ash)},
+	{124, "weapon_melee_gravensteel_greatsword", "Gravensteel Greatsword", "Gravensteel folded long for the men who held the breach in the wall.", LongSword(Tint.graven)},
+	{134, "weapon_melee_gravensteel_zweihander", "Gravensteel Zweihander", "A zweihander with parrying hooks above the grip. Nothing on the wall outreaches it.", LongSword(Tint.graven)},
+	{144, "weapon_melee_dreadforged_greatsword", "Dreadforged Greatsword", "Forged for a hand that never let go. It does not want to be sheathed.", LongSword(Tint.dread)},
+}
+
+Ladders.greataxe = {
+	{7, "weapon_melee_felling_axe", "Woodsman's Felling Axe", "A long-hafted axe made for oaks. It does not care what it fells.", BeardedAxe()},
+	{17, "weapon_melee_greataxe", "Greataxe", "A broad crescent head on a long haft. It needs both hands and plenty of room.", BeardedAxe(Tint.scrap)},
+	{27, "weapon_melee_iron_greataxe", "Iron Greataxe", "A heavy iron head on an ash haft. It is built for one clean swing.", BeardedAxe(Tint.iron)},
+	{37, "weapon_melee_iron_broadaxe", "Iron Broadaxe", "A wide iron broadaxe with an edge as long as a forearm. Mail parts under it.", BeardedAxe(Tint.iron)},
+	{47, "weapon_melee_steel_greataxe", "Steel Greataxe", "Tempered steel on a long haft. It splits shields and the arms behind them.", BeardedAxe(Tint.steel)},
+	{57, "weapon_melee_steel_broadaxe", "Steel Broadaxe", "A steel broadaxe from the headsman's yard, honed for a single stroke.", BeardedAxe(Tint.steel)},
+	{67, "weapon_melee_silver_greataxe", "Silver Greataxe", "A silver-washed double head. Lords' champions swing it in the lists.", BeardedAxe(Tint.silver)},
+	{77, "weapon_melee_silver_broadaxe", "Silver Broadaxe", "A silvered broadaxe with a long beard. It flashes once, and then it is over.", BeardedAxe(Tint.silver)},
+	{87, "weapon_melee_glass_greataxe", "Glass Greataxe", "A great green crystal head that rings like a bell on every blow.", BeardedAxe(Tint.glass)},
+	{97, "weapon_melee_glass_broadaxe", "Glass Broadaxe", "A broad glass edge, clear as ice and colder to meet.", BeardedAxe(Tint.glass)},
+	{107, "weapon_melee_ebony_greataxe", "Ebony Greataxe", "Black ebony, double-bitted and heavy as sin. Few can swing it twice.", BeardedAxe(Tint.ebony)},
+	{117, "weapon_melee_ebony_broadaxe", "Ebony Broadaxe", "A black broadaxe with a hooked beard. It drags men off their feet.", BeardedAxe(Tint.ebony)},
+	{127, "weapon_melee_gravensteel_greataxe", "Gravensteel Greataxe", "A greataxe of Gravensteel, made for clearing ladders off the old wall.", BeardedAxe(Tint.graven)},
+	{137, "weapon_melee_gravensteel_broadaxe", "Gravensteel Broadaxe", "The broadaxe of the wall's executioners. Both hands, one stroke.", BeardedAxe(Tint.graven)},
+	{147, "weapon_melee_dreadforged_greataxe", "Dreadforged Greataxe", "It was quenched in something that screamed. It still remembers how.", BeardedAxe(Tint.dread)},
+}
+
+Ladders.halberd = {
+	{9, "weapon_melee_billhook", "Billhook", "A hooked hedging blade on a long pole. Farmers pull riders off horses with it.", NayrSpear()},
+	{19, "weapon_melee_halberd", "Halberd", "An axe blade, a spike and a hook on a long ash pole. It takes both hands.", NayrSpear(Tint.scrap)},
+	{29, "weapon_melee_iron_halberd", "Iron Halberd", "An iron halberd of the town watch. It keeps a whole street at arm's length.", NayrSpear(Tint.iron)},
+	{39, "weapon_melee_iron_glaive", "Iron Glaive", "A long single-edged iron blade on a pole. It cuts wide and keeps them back.", NayrSpear(Tint.iron)},
+	{49, "weapon_melee_steel_halberd", "Steel Halberd", "A steel halberd with a back spike for punching through plate.", NayrSpear(Tint.steel)},
+	{59, "weapon_melee_steel_glaive", "Steel Glaive", "A curved steel glaive, swept in long two-handed arcs.", NayrSpear(Tint.steel)},
+	{69, "weapon_melee_silver_halberd", "Silver Halberd", "A silvered halberd of the keep guard. Fine on parade, finer in a breach.", NayrSpear(Tint.silver)},
+	{79, "weapon_melee_silver_glaive", "Silver Glaive", "A silver glaive with a cruel curve. It reaches a step further than you think.", NayrSpear(Tint.silver)},
+	{89, "weapon_melee_glass_halberd", "Glass Halberd", "A green glass axe and spike on a pale pole. It never dulls.", NayrSpear(Tint.glass)},
+	{99, "weapon_melee_glass_glaive", "Glass Glaive", "A long crystal blade on a staff. It catches the light before it catches you.", NayrSpear(Tint.glass)},
+	{109, "weapon_melee_ebony_halberd", "Ebony Halberd", "A black halberd, heavy at the head. Pikemen fear it more than horses.", NayrSpear(Tint.ebony)},
+	{119, "weapon_melee_ebony_glaive", "Ebony Glaive", "An ebony glaive with a long curved edge. It sweeps a room clear.", NayrSpear(Tint.ebony)},
+	{129, "weapon_melee_gravensteel_halberd", "Gravensteel Halberd", "Gravensteel axe, spike and hook on a wall-oak pole. The gate wardens carry nothing else.", NayrSpear(Tint.graven)},
+	{139, "weapon_melee_gravensteel_glaive", "Gravensteel Glaive", "A Gravensteel blade as long as a sword, set on a pole. It reaps the foot of the wall.", NayrSpear(Tint.graven)},
+	{149, "weapon_melee_dreadforged_halberd", "Dreadforged Halberd", "A halberd from the Dreadforge. Whatever it hooks does not come back.", NayrSpear(Tint.dread)},
+}
+
 Ladders.bow = {
 	{6, "weapon_ranged_huntingbow", "Hunting Bow", "A short ash bow strung with gut. Good for hares, and for worse.", NayrBow()},
 	{16, "weapon_ranged_shortbow", "Horn Short Bow", "A horn-backed short bow, quick to draw from the saddle.", NayrBow(Tint.scrap)},
@@ -166,6 +223,7 @@ for strClass, tblLadder in pairs(Ladders) do
 		Item.Power = GM:GetWeaponTierPower(strClass, intLevel)
 		Item.FireRate = Class.FireRate
 		Item.HoldType = Class.HoldType
+		Item.TwoHanded = Class.TwoHanded
 		Item.Melee = Class.AmmoType == nil
 		Item.Range = Class.Range
 		Item.CritBonus = Class.CritBonus

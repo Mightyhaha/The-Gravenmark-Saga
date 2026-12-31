@@ -1,4 +1,5 @@
 local Player = FindMetaTable("Player")
+local QuestKillLevelGap = 10
 
 function Player:AddQuest(strQuest, tblInfo)
 	if not IsValid(self) then return end
@@ -48,25 +49,34 @@ function Player:UpdateQuest(strQuest, tblInfo)
 			SendNetworkMessage("UD_UpdateQuest", self, {strQuest, tblInfo or self.Data.Quests[strQuest]})
 			self:SaveGame()
 		end
-		if CLIENT and GAMEMODE.QuestMenu then
+		if CLIENT and IsValid(GAMEMODE.QuestMenu) then
 			GAMEMODE.QuestMenu:LoadQuests()
+		end
+		if CLIENT and GAMEMODE.MainMenu and IsValid(GAMEMODE.MainMenu.QuestsTab) then
+			GAMEMODE.MainMenu.QuestsTab:Refresh()
 		end
 		return true
 	end
 	self:AddQuest(strQuest, tblInfo)
 end
 
-function Player:AddQuestKill(strNPC)
+function Player:AddQuestKill(strNPC, intNPCLevel)
 	if not IsValid(self) then return end
 	local tblGivePlayers = {self}
 	if #(self.Squad or {}) > 1 then tblGivePlayers = self.Squad end
 	for _, ply in pairs(tblGivePlayers) do
-		if IsValid(ply) then
+		if IsValid(ply) and ply.Data then
 			for strQuest, tblInfo in pairs(ply.Data.Quests or {}) do
 				local tblQuestTable = QuestTable(strQuest)
-				if tblInfo.Kills and tblInfo.Kills[strNPC] and tblInfo.Kills[strNPC] + 1 <= tblQuestTable.Kill[strNPC] then
-					tblInfo.Kills[strNPC] = tblInfo.Kills[strNPC] + 1
-					ply:UpdateQuest(strQuest, tblInfo)
+				local intNeeded = tblQuestTable and tblQuestTable.Kill and tblQuestTable.Kill[strNPC]
+				if intNeeded and not tblInfo.Done and (not intNPCLevel or intNPCLevel >= (tblQuestTable.Level or 0) - QuestKillLevelGap) then
+					tblInfo.Kills = tblInfo.Kills or {}
+					local intHave = tonumber(tblInfo.Kills[strNPC]) or 0
+					if intHave < intNeeded then
+						tblInfo.Kills[strNPC] = intHave + 1
+						ply:UpdateQuest(strQuest, tblInfo)
+						if ply.CheckQuestReady then ply:CheckQuestReady(strQuest) end
+					end
 				end
 			end
 		end
@@ -91,40 +101,97 @@ function Player:CanAcceptQuest(strQuest)
 	return false
 end
 
-function Player:CanTurnInQuest(strQuest)
+function Player:HasMetQuestObjectives(strQuest)
 	if not IsValid(self) then return false end
 	local tblQuestTable = QuestTable(strQuest)
-	local tblPlayerQuestTable = self:GetQuest(strQuest)
-	if tblQuestTable and not tblPlayerQuestTable.Done and tblPlayerQuestTable then
-		for strNPC, intKillAmount in pairs(tblQuestTable.Kill or {}) do
-			if tblPlayerQuestTable.Kills[strNPC] < intKillAmount then return false end
-		end
-		for strItem, intAmountNeeded in pairs(tblQuestTable.ObtainItems or {}) do
-			if not self:HasItem(strItem, intAmountNeeded) then return false end
-		end
-		if self:GetRouteStep(strQuest) then return false end
-		if self:HasRoomFor(tblQuestTable.GainedItems, -self:TotalWeightOf(tblQuestTable.ObtainItems or {})) then
-			return true
-		end
+	local tblInfo = self:GetQuest(strQuest)
+	if not tblQuestTable or not tblInfo or tblInfo.Done then return false end
+	local tblKills = tblInfo.Kills or {}
+	for strNPC, intKillAmount in pairs(tblQuestTable.Kill or {}) do
+		if (tonumber(tblKills[strNPC]) or 0) < intKillAmount then return false end
 	end
+	for strItem, intAmountNeeded in pairs(tblQuestTable.ObtainItems or {}) do
+		if not self:HasItem(strItem, intAmountNeeded) then return false end
+	end
+	return not self:GetRouteStep(strQuest)
+end
+
+function Player:HasRoomForQuestReward(strQuest)
+	local tblQuestTable = QuestTable(strQuest)
+	if not tblQuestTable then return false end
+	local flFreed = self:TotalWeightOf(tblQuestTable.ObtainItems) - (self.Weight or 0)
+	return self:HasRoomFor(tblQuestTable.GainedItems, -flFreed) == true
+end
+
+function Player:QuestRewardOverweight(strQuest)
+	local tblQuestTable = QuestTable(strQuest)
+	if not tblQuestTable then return 0 end
+	local flFreed = self:TotalWeightOf(tblQuestTable.ObtainItems) - (self.Weight or 0)
+	local flOver = self:TotalWeightOf(tblQuestTable.GainedItems) - flFreed - self:GetMaxWeight()
+	return math.max(math.ceil(flOver * 10 - 0.001) / 10, 0)
+end
+
+function Player:CanTurnInQuest(strQuest)
+	if not IsValid(self) then return false end
+	return self:HasMetQuestObjectives(strQuest) and self:HasRoomForQuestReward(strQuest)
 end
 
 if SERVER then
 	function KillNPC(npcTarget, plyKiller, weapon)
-		if npcTarget:GetNWInt("level") > 0 and plyKiller:IsPlayer() then
+		if not (IsValid(plyKiller) and plyKiller:IsPlayer()) and IsValid(npcTarget.LastPlayerAttacker) then plyKiller = npcTarget.LastPlayerAttacker end
+		if npcTarget:GetNWInt("level") > 0 and IsValid(plyKiller) and plyKiller:IsPlayer() then
 			local tblNPCTable = NPCTable(npcTarget:GetNWString("npc"))
 			if not tblNPCTable then return end
-			plyKiller:AddQuestKill(npcTarget:GetNWString("npc"))
+			plyKiller:AddQuestKill(npcTarget:GetNWString("npc"), npcTarget:GetNWInt("level"))
 		end
 	end
 	hook.Add("OnNPCKilled", "KillNPC", KillNPC)
+
+	local function NPCHandlesQuest(entNPC, strQuest, boolTurnIn)
+		local strNPC = entNPC:GetNWString("npc")
+		local tblNPC, tblQuest = NPCTable(strNPC), QuestTable(strQuest)
+		if not tblNPC or not tblQuest then return false end
+		if boolTurnIn and tblQuest.TurnInNPC then return tblQuest.TurnInNPC == strNPC end
+		return istable(tblNPC.Quest) and table.HasValue(tblNPC.Quest, strQuest)
+	end
+
+	function Player:CheckQuestReady(strQuest)
+		local tblInfo = self:GetQuest(strQuest)
+		self.UD_QuestReadyShown = self.UD_QuestReadyShown or {}
+		if not tblInfo or tblInfo.Done or not self:HasMetQuestObjectives(strQuest) then
+			self.UD_QuestReadyShown[strQuest] = nil
+			return
+		end
+		if self.UD_QuestReadyShown[strQuest] then return end
+		self.UD_QuestReadyShown[strQuest] = true
+		local tblQuest = QuestTable(strQuest)
+		local strNPC = tblQuest.TurnInNPC
+		if not strNPC then
+			for strName, tblNPC in pairs(GAMEMODE.DataBase.NPCs) do
+				if istable(tblNPC.Quest) and table.HasValue(tblNPC.Quest, strQuest) then
+					strNPC = strName
+					break
+				end
+			end
+		end
+		local tblNPC = strNPC and NPCTable(strNPC)
+		local strText = (tblQuest.PrintName or strQuest) .. " is complete. Speak to " .. (tblNPC and tblNPC.PrintName or "the quest giver") .. "."
+		if not self:HasRoomForQuestReward(strQuest) then
+			strText = strText .. " Your pack is too full for the reward, so free up " .. self:QuestRewardOverweight(strQuest) .. " weight first."
+		end
+		self:CreateNotification(strText)
+	end
 
 	function Player:TurnInQuest(strQuest)
 		if not IsValid(self) then return end
 		if not IsValid(self.UseTarget) or not self.UseTarget.Quest or self.UseTarget:GetPos():Distance(self:GetPos()) > 100 then return end
 		local tblQuestTable = QuestTable(strQuest)
 		if not tblQuestTable then return end
-		if tblQuestTable.TurnInNPC and self.UseTarget:GetNWString("npc") ~= tblQuestTable.TurnInNPC then return end
+		if not NPCHandlesQuest(self.UseTarget, strQuest, true) then return end
+		if self:HasMetQuestObjectives(strQuest) and not self:HasRoomForQuestReward(strQuest) then
+			self:CreateNotification("Your pack is too full for the reward. Free up " .. self:QuestRewardOverweight(strQuest) .. " weight first.")
+			return
+		end
 		if self:CanTurnInQuest(strQuest) then
 			self:TakeItems(tblQuestTable.ObtainItems)
 			self:GiveItems(tblQuestTable.GainedItems)
@@ -145,9 +212,13 @@ if SERVER then
 	function Player:AcceptQuest(strQuest)
 		if not IsValid(self) then return end
 		if not IsValid(self.UseTarget) or not self.UseTarget.Quest or self.UseTarget:GetPos():Distance(self:GetPos()) > 100 then return end
+		if not NPCHandlesQuest(self.UseTarget, strQuest) then return end
 		if self:CanAcceptQuest(strQuest) then
 			local tblStartingItems = QuestTable(strQuest).StartingItems
-			if tblStartingItems and not self:HasRoomFor(tblStartingItems) then return end
+			if tblStartingItems and not self:HasRoomFor(tblStartingItems) then
+				self:CreateNotification("Your pack is too full to take what this quest gives you.")
+				return
+			end
 			if tblStartingItems then self:GiveItems(tblStartingItems) end
 			self:AddQuest(strQuest)
 			GAMEMODE:PlayNPCVoice(self.UseTarget, "objectivenew", self, true)
@@ -174,11 +245,10 @@ if SERVER then
 						tblInfo.Route = intReached
 						ply:UpdateQuest(strQuest, tblInfo)
 						local NextStep = tblQuestTable.Route[intReached + 1]
-						local tblNPCTable = tblQuestTable.TurnInNPC and NPCTable(tblQuestTable.TurnInNPC)
 						if NextStep then
 							ply:CreateNotification("Next: " .. NextStep.Text)
-						elseif tblNPCTable then
-							ply:CreateNotification("Now speak to " .. tblNPCTable.PrintName)
+						else
+							ply:CheckQuestReady(strQuest)
 						end
 					end
 				end

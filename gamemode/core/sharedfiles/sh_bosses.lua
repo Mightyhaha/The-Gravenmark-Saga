@@ -39,6 +39,13 @@ if SERVER then
 		return tblNPC and tblNPC.PrintName or "The enemy"
 	end
 
+	local function InBlast(vecCenter, ply, flRadius)
+		local vecP = ply:GetPos()
+		if math.abs(vecP.z - vecCenter.z) > 96 then return false end
+		if (vecP.x - vecCenter.x) ^ 2 + (vecP.y - vecCenter.y) ^ 2 > flRadius ^ 2 then return false end
+		return not util.TraceLine({start = vecCenter + Vector(0, 0, 24), endpos = ply:WorldSpaceCenter(), mask = MASK_SOLID_BRUSHONLY}).Hit
+	end
+
 	local function GroundAt(vecPos)
 		local trc = util.TraceLine({start = vecPos + Vector(0, 0, 64), endpos = vecPos - Vector(0, 0, 200), mask = MASK_NPCSOLID_BRUSHONLY})
 		if trc.Hit and not trc.StartSolid then return trc.HitPos + Vector(0, 0, 4) end
@@ -83,7 +90,7 @@ if SERVER then
 			util.ScreenShake(vecPos, 8, 40, 0.8, flRadius * 2)
 			entNPC.UD_AbilityDamageMod = Ability.Damage or 1.6
 			for _, ply in ipairs(player.GetAll()) do
-				if ply:Alive() and ply:GetPos():Distance(vecPos) <= flRadius then
+				if ply:Alive() and InBlast(vecPos, ply, flRadius) then
 					local Damage = DamageInfo()
 					Damage:SetAttacker(entNPC)
 					Damage:SetInflictor(entNPC)
@@ -117,7 +124,7 @@ if SERVER then
 			entNPC.UD_AbilityDamageMod = Ability.Damage or 1.4
 			local intDrained = 0
 			for _, ply in ipairs(player.GetAll()) do
-				if ply:Alive() and ply:GetPos():Distance(vecPos) <= flRadius then
+				if ply:Alive() and InBlast(vecPos, ply, flRadius) then
 					local Damage = DamageInfo()
 					Damage:SetAttacker(entNPC)
 					Damage:SetInflictor(entNPC)
@@ -132,6 +139,7 @@ if SERVER then
 			intDrained = intDrained + HitActors(entNPC, vecPos, flRadius, Ability.ActorDamage or 0.4)
 			if intDrained > 0 and (Ability.Heal or 0) > 0 then
 				entNPC:SetHealth(math.min(entNPC:GetMaxHealth(), entNPC:Health() + math.Round(entNPC:GetMaxHealth() * Ability.Heal * intDrained)))
+				entNPC:SetNWInt("Health", entNPC:Health())
 			end
 		end)
 		return true
@@ -215,6 +223,14 @@ if SERVER then
 		return true
 	end
 
+	local function InsideLeash(entNPC, vecPos)
+		if entNPC.DontReturn or entNPC.UD_CineActor or not entNPC.Position then return true end
+		local tblNPC = NPCTable(entNPC:GetNWString("npc", ""))
+		if not tblNPC or not tblNPC.DistanceRetreat then return true end
+		local vecHome = entNPC.UD_Patrolling and entNPC.UD_LeashAnchor or entNPC.Position
+		return vecPos:DistToSqr(vecHome) < (tblNPC.DistanceRetreat * 0.9) ^ 2
+	end
+
 	Abilities.blink = function(entNPC, Ability, entEnemy)
 		local flDistance = entNPC:GetPos():Distance(entEnemy:GetPos())
 		local vecTarget
@@ -225,13 +241,13 @@ if SERVER then
 			if flDistance > (Ability.Range or 220) then return false end
 			for _ = 1, 6 do
 				local vecTry = GroundAt(entNPC:GetPos() + Angle(0, math.random(0, 359), 0):Forward() * math.random(320, 520))
-				if vecTry and vecTry:Distance(entEnemy:GetPos()) > 280 then
+				if vecTry and vecTry:Distance(entEnemy:GetPos()) > 280 and InsideLeash(entNPC, vecTry) then
 					vecTarget = vecTry
 					break
 				end
 			end
 		end
-		if not vecTarget then return false end
+		if not vecTarget or not InsideLeash(entNPC, vecTarget) then return false end
 		Dust(entNPC:GetPos(), 30)
 		entNPC:EmitSound(Ability.Sound or "ambient/wind/wind_snippet2.wav", 85, 120)
 		entNPC:SetPos(vecTarget)
@@ -244,6 +260,7 @@ if SERVER then
 		local flDistance = entNPC:GetPos():Distance(entEnemy:GetPos())
 		if flDistance > (Ability.Range or 600) or flDistance < (Ability.MinRange or 180) or not entNPC:Visible(entEnemy) then return false end
 		local vecPos = GroundAt(entEnemy:GetPos()) or entEnemy:GetPos()
+		if not InsideLeash(entNPC, vecPos) then return false end
 		local flRadius = Ability.Radius or 120
 		local flWindup = Ability.Windup or 0.9
 		Telegraph(vecPos, flRadius, flWindup, Color(235, 235, 255))
@@ -268,7 +285,7 @@ if SERVER then
 			sound.Play("physics/metal/metal_solid_impact_hard" .. math.random(1, 5) .. ".wav", vecPos, 85, math.random(110, 125), 1)
 			entNPC.UD_AbilityDamageMod = Ability.Damage or 1.5
 			for _, ply in ipairs(player.GetAll()) do
-				if ply:Alive() and ply:GetPos():Distance(vecPos) <= flRadius then
+				if ply:Alive() and InBlast(vecPos, ply, flRadius) then
 					local Damage = DamageInfo()
 					Damage:SetAttacker(entNPC)
 					Damage:SetInflictor(entNPC)
@@ -361,7 +378,7 @@ if SERVER then
 	end
 
 	local function RunAbilities(entNPC, tblAbilities)
-		if entNPC.UD_Surrendered then return end
+		if entNPC.UD_Surrendered or entNPC.UD_State == "flee" then return end
 		local entEnemy = entNPC:GetEnemy()
 		if not IsValid(entEnemy) then return end
 		local flHealth = entNPC:Health() / math.max(entNPC:GetMaxHealth(), 1)

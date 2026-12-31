@@ -20,8 +20,9 @@ concommand.Add("UD_BuyItem", function(ply, command, args) ply:BuyItem(args[1]) e
 
 function Player:SellItem(Item, Amount)
 	if not IsValid(self) then return end
-	if not self.UseTarget.Shop or self.UseTarget:GetPos():Distance(self:GetPos()) > 100 then return end
-	Amount = Amount or 1
+	if not IsValid(self.UseTarget) or not self.UseTarget.Shop or self.UseTarget:GetPos():Distance(self:GetPos()) > 100 then return end
+	Amount = math.floor(tonumber(Amount) or 1)
+	if Amount < 1 then return end
 	local NPCTable = NPCTable(self.UseTarget:GetNWString("npc"))
 	if NPCTable and NPCTable.Shop and self:HasItem(Item, Amount) then
 		local ItemTable = ItemTable(Item)

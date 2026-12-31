@@ -29,7 +29,7 @@ local Quest = NewQuest("quest_wystan_ghouls", "Ghouls at the Gate", 92, "quest_u
 	"Eight. I'll write their names in the book if I can find them. Most of them I buried myself, the first time.")
 Quest.Kill = {undead_ghoul = 8}
 Quest.GainedExp = GM:GetQuestExp(92, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(92, "side"), [GM:GetQuestGear("slot_helm", 92)] = 1}
+Quest.GainedItems = {money = GM:GetQuestMoney(92, "side"), [GM:GetQuestGear("sword", 92)] = 1}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_wystan_silver", "Grave-Silver", 95, "quest_wystan_ghouls",
@@ -45,7 +45,7 @@ local Quest = NewQuest("quest_wystan_wights", "Wights in Mail", 98, "quest_wysta
 	"Six of the old guard back in the earth. I knew one of them. He used to bring me apples. He didn't remember me. That's a mercy, I suppose.")
 Quest.Kill = {undead_wight = 6}
 Quest.GainedExp = GM:GetQuestExp(98, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(98, "side"), [GM:GetQuestGear("slot_shoulder", 98)] = 1}
+Quest.GainedItems = {money = GM:GetQuestMoney(98, "side"), [GM:GetQuestGear("spear", 98)] = 1}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_wystan_candles", "Bone Candles", 102, "quest_wystan_wights",
@@ -53,7 +53,7 @@ local Quest = NewQuest("quest_wystan_candles", "Bone Candles", 102, "quest_wysta
 	"Five. Hold them away from your face. The smell is the worst of it, and that's saying a good deal.")
 Quest.ObtainItems = {ud_bone_candle = 5}
 Quest.GainedExp = GM:GetQuestExp(102, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(102, "side"), food_herbaldraught = 4}
+Quest.GainedItems = {money = GM:GetQuestMoney(102, "side"), [GM:GetQuestGear("slot_chest", 102)] = 1}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_wystan_rows", "The Restless Rows", 105, "quest_wystan_candles",
@@ -77,7 +77,15 @@ local Quest = NewQuest("quest_wystan_crypt", "The Crypt Watch", 112, "quest_wyst
 	"The watch is broken. Now there's only the crypt, and whatever's down there writing in his book.")
 Quest.Kill = {undead_gravespear = 6, undead_barrowguard = 4}
 Quest.GainedExp = GM:GetQuestExp(112, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(112, "side"), [GM:GetQuestGear("slot_waist", 112)] = 1}
+Quest.GainedItems = {money = GM:GetQuestMoney(112, "side"), [GM:GetQuestGear("sword", 112)] = 1}
+Register.Quest(Quest)
+
+local Quest = NewQuest("quest_wystan_rats", "What the Rats Eat", 117, "quest_wystan_crypt",
+	"Past the plague pit, on the south side, the ground drops away to a ledge, and the rats live under it. They eat from the pit, and it doesn't kill them. It feeds them. They grow. Some of them are the size of dogs now, and they've started coming up over the ledge. Kill six of the rats and three of the big ones, before they carry the pit into Lord Ulric's camp.",
+	"Nine. I'll lime the ledge tonight, for all the good lime does down there. Take the axe. One of Lord Ulric's riders leaned it against my gate the night he went in to look for his brother. He never came back for it.")
+Quest.Kill = {animal_rat = 6, animal_giantrat = 3}
+Quest.GainedExp = GM:GetQuestExp(117, "side")
+Quest.GainedItems = {money = GM:GetQuestMoney(117, "side"), [GM:GetQuestGear("greataxe", 117)] = 1}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_wystan_pit", "The Plague Pit", 120, "quest_barrow_ledger",

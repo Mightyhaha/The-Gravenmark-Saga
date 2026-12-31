@@ -15,7 +15,7 @@ RegisterSkill(Skill)
 
 local Parry = {4, 7, 10}
 local Skill = CreateSkill("skill_str_parry", "Parry", Branch, 3, 3, "icon16/cut.png", "Aldric's second lesson: the blade that turns a blow is worth two that strike.", "skill_str_heavyhand")
-SetSkillDesc(Skill, function(Rank) return Parry[Rank] .. "% chance to parry an enemy hit while holding a sword or spear" end)
+SetSkillDesc(Skill, function(Rank) return Parry[Rank] .. "% chance to parry an enemy hit while holding a sword, spear, greatsword or halberd" end)
 Skill.Hooks.parry_chance_mod = function(ply, Rank, flChance)
 	return flChance + SkillRankValue(Parry, Rank)
 end
@@ -87,7 +87,8 @@ SetSkillDesc(Skill, function() return "+10 Strength" end)
 MakeCapstone(Skill, 40, function(ply)
 	if not ply:IsMelee() then return false, "Earthbreaker needs a melee weapon" end
 	local vecPos = ply:GetPos()
-	ply:DoAnimationEvent(ACT_HL2MP_GESTURE_RANGE_ATTACK_MELEE)
+	local tblWeapon = ItemTable(ply:GetSlot("slot_primaryweapon"))
+	ply:DoAnimationEvent(tblWeapon and tblWeapon.HoldType == "melee2" and ACT_HL2MP_GESTURE_RANGE_ATTACK_MELEE2 or ACT_HL2MP_GESTURE_RANGE_ATTACK_MELEE)
 	sound.Play("physics/concrete/boulder_impact_hard" .. math.random(1, 4) .. ".wav", vecPos, 90, 80, 1)
 	util.ScreenShake(vecPos, 8, 40, 0.8, 600)
 	local Effect = EffectData()

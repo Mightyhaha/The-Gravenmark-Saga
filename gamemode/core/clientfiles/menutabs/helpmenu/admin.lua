@@ -1,5 +1,6 @@
 local MapList = {}
-MapList[1] = "ud_rebellland_beta_02b"
+MapList[1] = "rp_bremergard_forest"
+MapList[2] = "ud_rebellland_beta_02b"
 PANEL = {}
 
 function PANEL:Init()

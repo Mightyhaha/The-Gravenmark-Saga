@@ -6,7 +6,7 @@ local function AddModel(AddTable, Model, Position, Ang, Clr, Mat, Scale)
 end
 local function AddStats(AddTable, Slot, Armor)
 	AddTable.Slot = Slot
-	AddTable.Armor = Power
+	AddTable.Armor = Armor
 	return AddTable
 end
 local function AddBuff(AddTable, Buff, Amount)

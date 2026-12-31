@@ -58,6 +58,5 @@ local Quest = NewQuest("quest_rebellion_6", "Rebellion", 150, "quest_rebellion_5
 	"One last forging. After this it will not be a sword the rebellion carries. It will be the rebellion. Bring Dreadforged iron and the finest cloth there is.",
 	"It has no other name now. It never needed one.")
 Quest.ObtainItems = {legendary_rebellion_5 = 1, mat_ingot_dread = 10, mat_cloth_8 = 6}
-Quest.GainedExp = QuestExp(150)
 Quest.GainedItems = {legendary_rebellion_6 = 1}
 Register.Quest(Quest)

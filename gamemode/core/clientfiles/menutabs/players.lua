@@ -16,7 +16,7 @@ end
 
 function PANEL:LoadPlayers()
 	if self.ServerPlayerList.ContentList then
-		self.ServerPlayerList.ContentList:Clear()
+		self.ServerPlayerList.ContentList:Clear(true)
 	end
 	self.ServerPlayerList:SetDescText(player.GetCount() .. " Player(s)")
 	if #(LocalPlayer().Squad or {}) > 1 and not self.SquadPlayerList then
@@ -30,7 +30,7 @@ function PANEL:LoadPlayers()
 		self.SquadPlayerList = nil
 	end
 	if self.SquadPlayerList and self.SquadPlayerList.ContentList then
-		self.SquadPlayerList.ContentList:Clear()
+		self.SquadPlayerList.ContentList:Clear(true)
 	end
 	for _, player in pairs(player.GetAll()) do
 		self:AddPlayer(self.ServerPlayerList, player)
@@ -93,13 +93,7 @@ function PANEL:AddPlayer(Parent, ply)
 		if Parent == self.ServerPlayerList and ply == LocalPlayer() then
 			local SquadChatText = "Squad Chat"
 			if LocalPlayer():GetNWBool("SquadChat") then SquadChatText = "All Talk" end
-			dmenu:AddOption(SquadChatText, function()
-				if LocalPlayer():GetNWBool("SquadChat") then
-					LocalPlayer():SetNWBool("SquadChat", false)
-				else
-					LocalPlayer():SetNWBool("SquadChat",true)
-				end
-			end)
+			dmenu:AddOption(SquadChatText, function() RunConsoleCommand("UD_ToggleSquadChat") end)
 		end
 		if Parent == self.SquadPlayerList then
 			if LocalPlayer():GetNWEntity("SquadLeader") == LocalPlayer() and LocalPlayer():IsInSquad(ply) and LocalPlayer() ~= ply then

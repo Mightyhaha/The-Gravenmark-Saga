@@ -9,7 +9,7 @@ local function NewQuest(Name, PrintName, Level, QuestNeeded, Story, TurnInStory)
 	return Quest
 end
 
-local Quest = NewQuest("quest_ulric_keep", "To the Wall", 134, "quest_grell_dispatch",
+local Quest = NewQuest("quest_ulric_keep", "To the Wall", 135, "quest_grell_dispatch",
 	"Corvin has the Hand's report by now, and Corvin is an honest man. That is what makes him dangerous. He'll believe every word of it, and he'll ride out of Gravenmark Keep under the king's banner to burn Dunmarrow for what the Necromancer did. My nephew is already there. Casimir ordered Kaelmoor to reinforce the wall, so Aldric has camped his men on the field below the south gate, every one of them in a plain cloak. Take him this letter. Whatever he asks of you, do it. And whatever he tells you about Corvin, believe it. Aldric taught that boy to hold a sword.",
 	"My uncle writes that you'll do what I ask. He also writes 'be kind to them'. He has never written that about anyone. And he sent my uncle Theobald's medallion with you. He has carried it since the war. Wear it. Casimir ordered Kaelmoor to the wall, and here we are, outside the gate, waiting for the prince to invite us in. He won't. Corvin has read the Hand's report. He has drilled his garrison twice since yesterday, and he means to march. So you'll go in first, and Kaelmoor will be very surprised to hear about it.")
 Quest.StartingItems = {dm_ulric_keep_letter = 1}
@@ -20,8 +20,8 @@ if game.GetMap() == "rp_bremergard_forest" then
 		{Text = "Find Aldric's siege camp on the field south-east of Gravenmark Keep", Position = Vector(-3456, 8320, -256), Radius = 450},
 	}
 end
-Quest.GainedExp = GM:GetQuestExp(134, "main")
-Quest.GainedItems = {neck_reward_theobald = 1, money = GM:GetQuestMoney(134, "main")}
+Quest.GainedExp = GM:GetQuestExp(135, "side")
+Quest.GainedItems = {neck_reward_theobald = 1, money = GM:GetQuestMoney(135, "side")}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_siege_gate", "The South Gate", 135, "quest_ulric_keep",
@@ -29,7 +29,7 @@ local Quest = NewQuest("quest_siege_gate", "The South Gate", 135, "quest_ulric_k
 	"Six, and the gate stands open with nobody to shut it. Corvin's sergeants will report that outlaws came out of the forest. They'll be right.")
 Quest.Kill = {keep_gravenguard = 6}
 Quest.GainedExp = GM:GetQuestExp(135, "main")
-Quest.GainedItems = {[GM:GetQuestGear("slot_helm", 135)] = 1, money = GM:GetQuestMoney(135, "main")}
+Quest.GainedItems = {[GM:GetQuestGear("greatsword", 135)] = 1, money = GM:GetQuestMoney(135, "main")}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_siege_wall", "Arrows from the Wall", 138, "quest_siege_gate",
@@ -37,7 +37,7 @@ local Quest = NewQuest("quest_siege_wall", "Arrows from the Wall", 138, "quest_s
 	"Quieter. I can walk to the edge of the field now without being written down. You'd be surprised how rare that is in this kingdom.")
 Quest.Kill = {morvaine_wallarcher = 6}
 Quest.GainedExp = GM:GetQuestExp(138, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(138, "side"), [GM:GetQuestGear("slot_shoulder", 138)] = 1}
+Quest.GainedItems = {money = GM:GetQuestMoney(138, "side"), [GM:GetQuestGear("bow", 138)] = 1}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_siege_sworn", "Corvin's Sworn Swords", 141, "quest_siege_gate",

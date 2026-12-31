@@ -110,3 +110,12 @@ Register.Item(Item)
 local Item = QuestItem("dm_levy_pay", "Levy Paybag", "A canvas bag of silver, sewn shut and sealed with the Dunmarrow levy's wax. The seal is still whole.", "icons/item_cash", Purse, "quest_bryn_pay")
 Item.FoundBySearching = true
 Register.Item(Item)
+
+local Item = QuestItem("dm_narpan_handle", "Narpan's Handle", "A black iron skillet handle with a hanging ring on the end, worn smooth by three generations of cooks. The Hill-King kept it with his grave-goods. The barrow dead are not fussy about iron.", "icons/junk_pan1", "models/props_interiors/pot02a.mdl", "quest_bettany_narpan")
+Register.Item(Item)
+
+local Item = QuestItem("dm_narpan_rim", "Narpan's Rim", "A curved band of black iron, the lip of a very large skillet. Gerold Voss kept it on his gatehouse wall with a label under it: Taken in Battle.", "icons/junk_sawblade", "models/props_junk/sawblade001a.mdl", "quest_bettany_narpan")
+Register.Item(Item)
+
+local Item = QuestItem("dm_narpan_bottom", "The Bottom of Narpan", "A round slab of scorched black iron, dented in the shape of a very large skull. It spent twenty years stuck in the Night Beast's hide.", "icons/junk_pan2", "models/props_interiors/pot02a.mdl", "quest_bettany_narpan")
+Register.Item(Item)

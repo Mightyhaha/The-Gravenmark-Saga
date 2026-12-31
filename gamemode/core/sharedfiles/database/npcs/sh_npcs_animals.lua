@@ -461,6 +461,134 @@ NPC = AddHides(NPC, 100, 3)
 NPC = AddDrop(NPC, "mat_gamemeat", 100, 3, 4)
 Register.NPC(NPC)
 
+local NPC = Animal("animal_fox", "Red Fox", Bloodstone .. "mdl_creature_wolf.mdl", {
+	Temperament = "predator",
+	Pack = "wildfox",
+	WalkSpeed = 70,
+	RunSpeed = 300,
+	AggroRange = 320,
+	PackRange = 450,
+	FleeHealth = 0.4,
+	FleeTime = 5,
+	WanderRadius = 250,
+	Leash = 1100,
+	Scale = 0.7,
+	SoundPitch = {125, 140},
+	Sounds = WolfSounds,
+	Attack = {Range = 32, Interval = 1.2, HitTime = 0.4, HitSound = BiteHits},
+})
+NPC.Color = {215, 125, 70, 255}
+NPC = AddMultiplier(NPC, 10, 2)
+NPC = AddHides(NPC, 40, 1)
+NPC = AddDrop(NPC, "mat_gamemeat", 25, 1, 1)
+Register.NPC(NPC)
+
+local NPC = Animal("animal_timberwolf", "Timber Wolf", Bloodstone .. "mdl_creature_wolf.mdl", {
+	Temperament = "predator",
+	Pack = "wildtimber",
+	WalkSpeed = 75,
+	RunSpeed = 300,
+	AggroRange = 450,
+	PackRange = 600,
+	FleeHealth = 0.2,
+	FleeTime = 4,
+	WanderRadius = 250,
+	Leash = 1400,
+	Scale = 1.1,
+	SoundPitch = {90, 98},
+	Sounds = WolfSounds,
+	Attack = {Range = 40, Interval = 1.3, HitTime = 0.45, HitSound = BiteHits},
+})
+NPC.Color = {165, 140, 112, 255}
+NPC = AddMultiplier(NPC, 15, 3)
+NPC = AddHides(NPC, 45, 1)
+NPC = AddDrop(NPC, "mat_gamemeat", 35, 1, 1)
+Register.NPC(NPC)
+
+local NPC = Animal("animal_gloamwolf", "Gloam Wolf", Bloodstone .. "mdl_creature_slvrwolf.mdl", {
+	Temperament = "predator",
+	Pack = "wildgloam",
+	WalkSpeed = 80,
+	RunSpeed = 320,
+	AggroRange = 500,
+	PackRange = 650,
+	WanderRadius = 300,
+	Leash = 1500,
+	SoundPitch = {80, 88},
+	Sounds = WolfSounds,
+	Attack = {Range = 42, Interval = 1.3, HitTime = 0.45, Knockback = 100, HitSound = BiteHits},
+})
+NPC.Color = {90, 95, 130, 255}
+NPC = AddMultiplier(NPC, 20, 4)
+NPC = AddHides(NPC, 50, 1)
+NPC = AddDrop(NPC, "mat_gamemeat", 35, 1, 1)
+Register.NPC(NPC)
+
+local NPC = Animal("animal_carrionwolf", "Carrion Wolf", Bloodstone .. "mdl_creature_whtwolf.mdl", {
+	Temperament = "predator",
+	Pack = "wildcarrion",
+	WalkSpeed = 75,
+	RunSpeed = 315,
+	AggroRange = 480,
+	PackRange = 650,
+	WanderRadius = 280,
+	Leash = 1500,
+	Scale = 1.15,
+	SoundPitch = {68, 78},
+	Sounds = WolfSounds,
+	Attack = {Range = 45, Interval = 1.3, HitTime = 0.45, Knockback = 120, HitSound = BiteHits},
+})
+NPC.Color = {150, 158, 128, 255}
+NPC = AddMultiplier(NPC, 24, 5)
+NPC = AddHides(NPC, 50, 1)
+NPC = AddDrop(NPC, "mat_gamemeat", 30, 1, 1)
+Register.NPC(NPC)
+
+local NPC = Animal("animal_blackbear", "Black Bear", BearModel, {
+	Temperament = "territorial",
+	WalkSpeed = 55,
+	RunSpeed = 255,
+	AggroRange = 260,
+	WarnRange = 600,
+	WarnTime = 3,
+	WanderRadius = 220,
+	Leash = 1300,
+	Scale = 0.8,
+	Skin = 0,
+	FlinchChance = 0.1,
+	SoundPitch = {104, 114},
+	Sounds = BearSounds,
+	Anim = BearAnim,
+	Attack = {Range = 38, Interval = 2, HitTime = 0.65, Knockback = 180, MissSound = {"bear/woosh1.wav"}},
+})
+NPC.Color = {75, 68, 64, 255}
+NPC.Abilities = {{Type = "slam", Interval = 16, FirstDelay = 6, Radius = 150, Range = 180, Windup = 1.3, Damage = 1.4, Sound = "bear/attack2.wav", Line = "The black bear rears up to crash down on you. Get clear!"}}
+NPC = AddMultiplier(NPC, 32, 4)
+NPC = AddHides(NPC, 65, 1)
+NPC = AddDrop(NPC, "mat_gamemeat", 55, 1, 2)
+Register.NPC(NPC)
+
+local NPC = Animal("animal_greyhorn", "Greyhorn Stag", Bloodstone .. "mdl_creature_deer.mdl", {
+	Temperament = "defensive",
+	WalkSpeed = 65,
+	RunSpeed = 330,
+	FleeHealth = 0.3,
+	FleeTime = 6,
+	SafeRange = 1500,
+	WanderRadius = 450,
+	Leash = 1600,
+	Scale = 1.2,
+	FlinchChance = 0.2,
+	Sounds = {Aggro = {"deer/deer_alert.mp3"}, Flee = {"deer/deer_alert.mp3"}, Attack = {"deer/deer_attack.mp3"}, Pain = {"deer/deer_alert.mp3"}, Death = {"deer/deer_death.mp3"}},
+	Attack = {Range = 50, Interval = 1.8, HitTime = 0.5, Knockback = 200, HitSound = BiteHits},
+})
+NPC.Color = {210, 205, 192, 255}
+NPC.Abilities = {{Type = "lunge", Interval = 12, FirstDelay = 3, Range = 420, MinRange = 160, Radius = 100, Windup = 0.7, Damage = 1.4, Sound = "deer/deer_alert.mp3", Line = "The stag lowers its antlers and charges!"}}
+NPC = AddMultiplier(NPC, 20, 3)
+NPC = AddHides(NPC, 65, 1)
+NPC = AddDrop(NPC, "mat_gamemeat", 70, 1, 2)
+Register.NPC(NPC)
+
 local NPC = Animal("animal_test", "Test Animal", PlaceholderModel, {
 	Temperament = "defensive",
 	WanderRadius = 200,

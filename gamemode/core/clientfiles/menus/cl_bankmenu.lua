@@ -45,11 +45,8 @@ function PANEL:LoadBank()
 	if Bank["money"] and Bank["money"] > 0 then
 		self:AddItem(self.BankInventoryPanel, "money", Bank["money"], "withdraw")
 	end
-	for Item, Amount in pairs(Bank or {}) do
-		if Amount > 0 and Item ~= "money" then
-			local ItemTable = ItemTable(Item)
-			self:AddItem(self.BankInventoryPanel, Item, Amount, "withdraw")
-		end
+	for _, Item in ipairs(GAMEMODE:GetSortedItemKeys(Bank)) do
+		self:AddItem(self.BankInventoryPanel, Item, Bank[Item], "withdraw")
 	end
 end
 
@@ -60,9 +57,9 @@ function PANEL:LoadPlayer()
 	if Inventory["money"] and Inventory["money"] > 0 then
 		self:AddItem(self.PlayerInventoryPanel, "money", Inventory["money"], "deposit")
 	end
-	for Item, Amount in pairs(Inventory or {}) do
-		local intFree = Amount - #LocalPlayer():GetWornSlots(Item)
-		if intFree > 0 and Item ~= "money" then
+	for _, Item in ipairs(GAMEMODE:GetSortedItemKeys(Inventory)) do
+		local intFree = Inventory[Item] - #LocalPlayer():GetWornSlots(Item)
+		if intFree > 0 then
 			self:AddItem(self.PlayerInventoryPanel, Item, intFree, "deposit")
 		end
 	end

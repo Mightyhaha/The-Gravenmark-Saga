@@ -22,7 +22,7 @@ function EFFECT:Init( data )
 	
 	if (data:GetEntity():IsValid()) then
 		self:SetParent( data:GetEntity() )
-		self.Entity = data:GetEntity()
+		self.Target = data:GetEntity()
 	end
 	
 	self.Pos = data:GetOrigin()
@@ -41,7 +41,7 @@ function EFFECT:Think( )
 	
 	self.Size = math.cos(CurTime() * 5)* 10 + 40
 	
-	return true
+	return IsValid(self.Target)
 	
 end
 
@@ -51,7 +51,7 @@ end
 function EFFECT:Render()
 
 	if not self then return end
-	if not IsValid(self.Entity) then return end
+	if not IsValid(self.Target) then return end
 	if not self.Scale then return end
 	
 	

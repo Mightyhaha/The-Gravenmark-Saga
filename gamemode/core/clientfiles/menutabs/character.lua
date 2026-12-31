@@ -62,7 +62,7 @@ function PANEL:LoadHeader()
 	AddStatLabel(self.StatsList, "Critical hit: " .. math.Round(GAMEMODE:GetPlayerCritChance(ply) * 100, 1) .. "%")
 	AddStatLabel(self.StatsList, "Block: " .. math.Round(ply:GetBlockChance(), 1) .. "%" .. (ply:HasShield() and "" or " (needs a shield)"))
 	local strParryNote = ""
-	if not ply:CanParryWithWeapon() then strParryNote = " (sword or spear)" elseif ply:GetParryChance() <= 0 then strParryNote = " (learn Parry)" end
+	if not ply:CanParryWithWeapon() then strParryNote = " (sword, spear, greatsword or halberd)" elseif ply:GetParryChance() <= 0 then strParryNote = " (learn Parry)" end
 	AddStatLabel(self.StatsList, "Parry: " .. math.Round(ply:GetParryChance(), 1) .. "%" .. strParryNote)
 	AddStatLabel(self.StatsList, "Dodge: " .. math.Round(ply:GetDodgeChance(), 1) .. "%")
 	if ply:GetLevel() < GAMEMODE.MaxLevel then

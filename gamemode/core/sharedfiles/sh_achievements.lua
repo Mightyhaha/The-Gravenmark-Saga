@@ -172,6 +172,7 @@ if SERVER then
 	end)
 
 	hook.Add("OnNPCKilled", "UD_AchievementKills", function(entNPC, entKiller)
+		if IsValid(entNPC) and not (IsValid(entKiller) and entKiller:IsPlayer()) and IsValid(entNPC.LastPlayerAttacker) then entKiller = entNPC.LastPlayerAttacker end
 		if not IsValid(entNPC) or not IsValid(entKiller) or not entKiller:IsPlayer() or not entKiller.Data then return end
 		if entNPC:GetNWInt("level") <= 0 then return end
 		local strNPC = entNPC:GetNWString("npc")

@@ -3,7 +3,7 @@ local Player = FindMetaTable("Player")
 GM.Avoidance = {
 	ShieldBlock = 5,
 	Max = 75,
-	ParryClasses = {sword = true, spear = true},
+	ParryClasses = {sword = true, spear = true, greatsword = true, halberd = true},
 	Labels = {
 		dodge = {Text = "Dodged!", Color = "green"},
 		parry = {Text = "Parried!", Color = "tan"},

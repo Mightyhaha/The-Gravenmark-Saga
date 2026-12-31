@@ -9,28 +9,28 @@ local function NewQuest(Name, PrintName, Level, QuestNeeded, Story, TurnInStory)
 	return Quest
 end
 
-local Quest = NewQuest("quest_maren_wagons", "Spilled Wagons", 15, nil,
+local Quest = NewQuest("quest_maren_wagons", "Spilled Wagons", 14, nil,
 	"You're Varne's new blade? Good. I move goods out of Kaelmoor for people who'd rather not be named. Morvaine's outriders keep stopping my wagons on the north road and taking whatever they like. Bring back five crates of my cargo and I'll pay you for your trouble. Don't ask what's in them.",
 	"All five, and none of them opened. You'd be surprised how rare that is.")
 Quest.ObtainItems = {dm_seized_cargo = 5}
-Quest.GainedExp = GM:GetQuestExp(15, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(15, "side"), food_herbaldraught = 2}
+Quest.GainedExp = GM:GetQuestExp(14, "side")
+Quest.GainedItems = {money = GM:GetQuestMoney(14, "side"), food_herbaldraught = 2}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_maren_wat", "A Loose Tongue", 24, "quest_maren_wagons",
 	"Someone is selling my routes to Morvaine, and I've found him: Wat the Weasel, a Gallows Company sellsword who drinks in two camps and lies in both. Kill him, and kill the sellswords he runs with. Four should make the point.",
-	"Quieter already. Take the coif. It fell off a Morvaine wagon. Several things did.")
+	"Quieter already. Take the helm. It fell off a Morvaine wagon. Several things did.")
 Quest.Kill = {bandit_wat = 1, bandit_sellsword = 4}
 Quest.GainedExp = GM:GetQuestExp(24, "side")
-Quest.GainedItems = {[GM:GetQuestGear("slot_helm", 24)] = 1}
+Quest.GainedItems = {[GM:GetQuestGear("slot_helm", 24)] = 1, money = GM:GetQuestMoney(24, "side")}
 Register.Quest(Quest)
 
-local Quest = NewQuest("quest_maren_crag", "Mail on the Crag", 27, "quest_maren_wat",
+local Quest = NewQuest("quest_maren_crag", "Mail on the Crag", 30, "quest_maren_wat",
 	"With Wat gone, the Company has nobody left to sell my routes, so they've put men on them instead. Footknights in good mail now sit on Redhal's Crag, right where my mule track crosses. Mail like that costs money. Kill four of them, and I'll start asking who paid for it.",
 	"The mule track's open again. And that mail was too good for sellswords. Somebody is paying the Company, and paying well. I'll find out who.")
 Quest.Kill = {bandit_footknight = 4}
-Quest.GainedExp = GM:GetQuestExp(27, "side")
-Quest.GainedItems = {food_herbaldraught = 2, money = GM:GetQuestMoney(27, "side")}
+Quest.GainedExp = GM:GetQuestExp(30, "side")
+Quest.GainedItems = {food_herbaldraught = 2, money = GM:GetQuestMoney(30, "side")}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_maren_tolls", "Toll-Silver", 32, "quest_maren_wat",
@@ -38,7 +38,15 @@ local Quest = NewQuest("quest_maren_tolls", "Toll-Silver", 32, "quest_maren_wat"
 	"Morvaine silver, restamped. Or Ossmere silver made to look like it. The weight is wrong for either. Somebody is working very hard to stay hidden. I'll keep digging.")
 Quest.ObtainItems = {dm_company_toll = 5}
 Quest.GainedExp = GM:GetQuestExp(32, "side")
-Quest.GainedItems = {[GM:GetQuestGear("slot_offhand", 32)] = 1, money = GM:GetQuestMoney(32, "side")}
+Quest.GainedItems = {[GM:GetQuestGear("crossbow", 32)] = 1, money = GM:GetQuestMoney(32, "side")}
+Register.Quest(Quest)
+
+local Quest = NewQuest("quest_maren_gully", "Bears in the Gully", 38, "quest_maren_tolls",
+	"There's a gully along the east edge, behind Morvaine's outpost. It's the one road north that no patrol bothers to watch, and for years it was my best mule road. Then the bears moved in. My muleteer went up last week and came back without his mules, and very nearly without his legs. Kill five of the bears, and the road is mine again.",
+	"Five. My muleteer says he'll go up again, once he's finished being sick. Take the bow. Bears are better shot from a distance, as I'm sure you noticed.")
+Quest.Kill = {animal_bear = 5}
+Quest.GainedExp = GM:GetQuestExp(38, "side")
+Quest.GainedItems = {[GM:GetQuestGear("bow", 38)] = 1, money = GM:GetQuestMoney(38, "side")}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_maren_nightcrossing", "Night Crossing", 40, "quest_maren_tolls",
@@ -46,7 +54,15 @@ local Quest = NewQuest("quest_maren_nightcrossing", "Night Crossing", 40, "quest
 	"The grain is across. Dunmarrow eats this winter, and Lord Aldric will tell Casimir he lost it to rebels. In a sense, he did.")
 Quest.Kill = {morvaine_knight = 6}
 Quest.GainedExp = GM:GetQuestExp(40, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(40, "side"), food_herbaldraught = 4}
+Quest.GainedItems = {money = GM:GetQuestMoney(40, "side"), [GM:GetQuestGear("slot_chest", 40)] = 1}
+Register.Quest(Quest)
+
+local Quest = NewQuest("quest_maren_grimhide", "Old Grimhide", 45, "quest_maren_gully",
+	"One bear is still up there. My muleteer calls him Old Grimhide: the old cave bear at the south end of the gully, bigger than the rest of them put together. He's had two of my mules and a cart-wheel, and I would very much like to know what he wanted with the wheel. Kill him.",
+	"Old Grimhide, dead at last. I'll have his hide tanned for a wagon cover. Nobody searches a cart with that over it. Take the shield. The town watch is missing a few of those.")
+Quest.Kill = {animal_cavebear = 1}
+Quest.GainedExp = GM:GetQuestExp(45, "side")
+Quest.GainedItems = {[GM:GetQuestGear("slot_offhand", 45)] = 1, money = GM:GetQuestMoney(45, "side")}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_halvard_proof", "Trophies for Vestergrim", 45, "quest_ulric_grellspride",
@@ -62,7 +78,7 @@ local Quest = NewQuest("quest_halvard_honour", "Grell's Honour", 55, "quest_halv
 	"Lord Grell thanks you. He will tell the story at the Council, and in his telling it will have been his idea.")
 Quest.Kill = {bandit_footknight = 5}
 Quest.GainedExp = GM:GetQuestExp(55, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(55, "side"), [GM:GetQuestGear("slot_waist", 55)] = 1}
+Quest.GainedItems = {money = GM:GetQuestMoney(55, "side"), [GM:GetQuestGear("greatsword", 55)] = 1}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_halvard_count", "A Count of Knights", 62, "quest_halvard_honour",
@@ -71,6 +87,14 @@ local Quest = NewQuest("quest_halvard_count", "A Count of Knights", 62, "quest_h
 Quest.Kill = {morvaine_knight = 6}
 Quest.GainedExp = GM:GetQuestExp(62, "side")
 Quest.GainedItems = {money = GM:GetQuestMoney(62, "side"), [GM:GetQuestGear("slot_shoulder", 62)] = 1}
+Register.Quest(Quest)
+
+local Quest = NewQuest("quest_halvard_furs", "White Furs for Vestergrim", 63, "quest_halvard_count",
+	"Lord Grell has written again. He wants a collar of white wolf-fur to wear at the Council, for the dignity of Vestergrim. He means his own dignity, of course, but I have learned not to say so in writing. The white wolves run in the wood west of the hold. Bring down eight of them, and I'll send the pelts north.",
+	"Eight white pelts. Lord Grell's collar will be the finest thing at the Council, and he will make sure everyone says so. The furrier lined these sabatons with what was left over. Lord Grell need never know.")
+Quest.Kill = {animal_whitewolf = 8}
+Quest.GainedExp = GM:GetQuestExp(63, "side")
+Quest.GainedItems = {[GM:GetQuestGear("slot_boots", 63)] = 1, money = GM:GetQuestMoney(63, "side")}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_halvard_manifests", "Maren's Manifests", 65, "quest_halvard_count",
@@ -86,7 +110,7 @@ local Quest = NewQuest("quest_halvard_bowmen", "Bowmen of the Hold", 64, "quest_
 	"The yards are quiet. Lord Grell asks whether you saw a good spot to plant Vestergrim's banner. I told him you were busy.")
 Quest.Kill = {morvaine_archer = 5}
 Quest.GainedExp = GM:GetQuestExp(64, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(64, "side"), food_herbaldraught = 4}
+Quest.GainedItems = {money = GM:GetQuestMoney(64, "side"), [GM:GetQuestGear("slot_helm", 64)] = 1}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_halvard_seal", "The Marshal's Seal", 68, "quest_halvard_bowmen",
@@ -102,7 +126,15 @@ local Quest = NewQuest("quest_halvard_kingsown", "The King's Own", 71, "quest_ha
 	"The new marshal will find no one to hand him the keys. Lord Grell calls it the finest insult Vestergrim has given Morvaine in twenty years. For once, I agree with him.")
 Quest.Kill = {morvaine_royalguard = 6}
 Quest.GainedExp = GM:GetQuestExp(71, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(71, "side"), [GM:GetQuestGear("slot_boots", 71)] = 1}
+Quest.GainedItems = {money = GM:GetQuestMoney(71, "side"), [GM:GetQuestGear("halberd", 71)] = 1}
+Register.Quest(Quest)
+
+local Quest = NewQuest("quest_halvard_pickets", "The New Marshal's Pickets", 73, "quest_halvard_kingsown",
+	"The new marshal hasn't arrived yet, but his pickets have. Knights and bowmen are camped on the field south of the hold, keeping the road open for him. Lord Grell wants him to ride past an empty field as well as into an empty hall. Kill four of the knights and two of the archers.",
+	"The field is empty. Lord Grell now calls him 'the man who arrived to nothing', and he has said it at dinner three nights running. Take the arbalest. Its owner won't be needing it.")
+Quest.Kill = {morvaine_knight = 4, morvaine_archer = 2}
+Quest.GainedExp = GM:GetQuestExp(73, "side")
+Quest.GainedItems = {[GM:GetQuestGear("crossbow", 73)] = 1, money = GM:GetQuestMoney(73, "side")}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_halvard_aldric", "The Lord of Kaelmoor", 76, "quest_ulric_writ",

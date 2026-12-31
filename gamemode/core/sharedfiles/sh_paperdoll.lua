@@ -1,19 +1,5 @@
 local Player = FindMetaTable("Player")
 
-concommand.Add("udk_edit_items_giveitem", function(ply, command, args)
-	local tblItemTable = ItemTable(args[1])
-	if tblItemTable.Use then
-		tblItemTable:Use(ply, tblItemTable)
-	end
-end)
-
-concommand.Add("udk_edit_items_clearpaperdoll", function(ply, command, args)
-	for strSlot, strItem in pairs(ply.Data.Paperdoll or {}) do
-		local tblItemTable = ItemTable(strItem)
-		if tblItemTable.Use then tblItemTable:Use(ply, tblItemTable, strSlot) end
-	end
-end)
-
 function Player:HasSet(strSet)
 	if not IsValid(self) then return false end
 	local tblSetTable = EquipmentSetTable(strSet)
@@ -456,6 +442,7 @@ function GM:BuildModel(tblModelTable)
 		if tblModelInfo.Scale then
 			local scale = type(tblModelInfo.Scale) == "Vector" and tblModelInfo.Scale or tonumber(tblModelInfo.Scale)
 			if not scale then return ErrorNoHalt("scale is nil") end
+			if isnumber(scale) then scale = Vector(scale, scale, scale) end
 
 			if CLIENT then
 				local matrix = Matrix()

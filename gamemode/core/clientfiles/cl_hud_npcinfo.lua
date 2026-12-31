@@ -86,6 +86,7 @@ local function DrawNPCInfo()
 			if not NpcTable then continue end
 			local Friendly = NpcTable.Race == "human"
 			local NPCPos = (ent:GetPos() + Vector(0, 0, 80)):ToScreen()
+			if not NPCPos.visible then continue end
 			DrawNameText(ent, NPCPos, Friendly)
 			if not Friendly then DrawNPCHealthBar(ent, NPCPos) end
 		end

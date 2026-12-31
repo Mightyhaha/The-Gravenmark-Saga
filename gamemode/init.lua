@@ -39,6 +39,7 @@ end
 
 file.CreateDir(GM.DataFolder .. "/Maps")
 file.CreateDir(GM.DataFolder .. "/backups")
+file.CreateDir(GM.DataFolder .. "/previous")
 
 function GM:PlayerInitialSpawn(ply)
 	if not ply:IsBot() then return end
@@ -101,6 +102,20 @@ GM.SearchableProps = {
 }
 GM.SearchLoot = {"money", "wood", "item_canspoilingmeat", "item_orange"}
 
+local function HasQuestBusiness(ply, entNPC)
+	if not ply.Data then return true end
+	local strNPC = entNPC:GetNWString("npc")
+	for _, strQuest in ipairs(istable(entNPC.Quest) and entNPC.Quest or {}) do
+		local tblInfo = ply:GetQuest(strQuest)
+		if ply:CanAcceptQuest(strQuest) or (tblInfo and not tblInfo.Done) then return true end
+	end
+	for strQuest, tblInfo in pairs(ply.Data.Quests or {}) do
+		local tblQuest = QuestTable(strQuest)
+		if tblQuest and tblQuest.TurnInNPC == strNPC and not tblInfo.Done then return true end
+	end
+	return false
+end
+
 function GM:UseKeyPressed(ply)
 	if ply.UD_Fishing then
 		ply:FishingUse()
@@ -109,11 +124,11 @@ function GM:UseKeyPressed(ply)
 
 	local trace = ply:GetEyeTrace()
 
-	for _, Searchable in ipairs(self.SearchableProps) do
-		ply:SearchWorldProp(trace.Entity, Searchable.Model, self.SearchLoot, 1, Searchable.OpenModel)
+	if IsValid(trace.Entity) and trace.Entity:GetPos():DistToSqr(ply:GetPos()) <= 150 ^ 2 then
+		for _, Searchable in ipairs(self.SearchableProps) do
+			ply:SearchWorldProp(trace.Entity, Searchable.Model, self.SearchLoot, 1, Searchable.OpenModel)
+		end
 	end
-	ply:SearchQuestProp(trace.Entity, "models/props/cs_militia/caseofbeer01.mdl", "quest_beer", 1)
-	ply:SearchQuestProp(trace.Entity, "models/props_c17/oildrum001.mdl", "quest_oil", 1)
 
 	if IsValid(trace.Entity) and trace.Entity.UD_OreVeinKey then
 		ply:MineVein(trace.Entity)
@@ -156,15 +171,24 @@ function GM:UseKeyPressed(ply)
 	if UseTarget.Item then
 		local owner = UseTarget:GetOwner()
 
-		if (owner == ply or not IsValid(owner) or ply:IsInSquad(owner)) and
-			ply:AddItem(UseTarget.Item, UseTarget.Amount or 1) then
-			if IsValid(UseTarget:GetParent()) then
-				UseTarget:GetParent():Remove()
-			end
+		if owner == ply or not IsValid(owner) or ply:IsInSquad(owner) then
+			local intWanted = UseTarget.Amount or 1
+			local intTaken = ply:AddItem(UseTarget.Item, intWanted)
+			if not intTaken then
+				ply:CreateNotification("You are carrying too much")
+			elseif intTaken < intWanted then
+				UseTarget.Amount = intWanted - intTaken
+				UseTarget:SetNWInt("Amount", UseTarget.Amount)
+				ply:CreateNotification("You can only carry " .. intTaken .. " of them")
+			else
+				if IsValid(UseTarget:GetParent()) then
+					UseTarget:GetParent():Remove()
+				end
 
-			UseTarget:Remove()
+				UseTarget:Remove()
+			end
 		end
-	elseif UseTarget.Quest then
+	elseif UseTarget.Quest and (not UseTarget.Shop or HasQuestBusiness(ply, UseTarget)) then
 		GAMEMODE:PlayNPCVoice(UseTarget, "greeting", ply)
 		ply:ConCommand("UD_OpenQuestMenu " .. UseTarget:GetNWString("npc"))
 	elseif UseTarget.Shop then

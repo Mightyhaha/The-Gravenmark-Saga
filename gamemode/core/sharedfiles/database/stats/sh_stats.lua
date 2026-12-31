@@ -58,6 +58,7 @@ Stat.Name = "stat_intellect"
 Stat.PrintName = "Intellect"
 Stat.Desc = ""
 Stat.Default = 1
+Stat.Hide = true
 Register.Stat(Stat)
 
 local Stat = {}
@@ -89,6 +90,6 @@ Register.Stat(Stat)
 local Stat = {}
 Stat.Name = "stat_luck"
 Stat.PrintName = "Luck"
-Stat.Desc = "You find yourself to be more lucky. Increased chance of critical hits."
+Stat.Desc = "Raises your chance of critical hits and of finding loot."
 Stat.Default = 1
 Register.Stat(Stat)

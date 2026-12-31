@@ -5,7 +5,7 @@ local function Roamer(Name, PrintName, Title, Model, HeldItems, Health, Damage)
 	NPC.Title = Title
 	NPC.SpawnName = "npc_citizen"
 	NPC.Race = "undead"
-	NPC.DistanceRetreat = 300
+	NPC.DistanceRetreat = 750
 	NPC.Model = Model
 	NPC.Weapon = "weapon_crowbar"
 	NPC.KeyValues = {citizentype = 4}
@@ -32,9 +32,10 @@ NPC.Abilities = {
 }
 Register.NPC(NPC)
 
-local NPC = Roamer("roamer_paleknight", "The Pale Knight", "Who Rides After Midnight", "models/npcs/mercfootknight.mdl", {"weapon_melee_silver_longsword", "armor_shield_guard"}, 90, 7)
+local NPC = Roamer("roamer_paleknight", "The Pale Knight", "Who Rides After Midnight", "models/npcs/mercfootknight.mdl", {"weapon_melee_silver_greatsword"}, 90, 7)
 NPC.Color = {170, 200, 255, 255}
 NPC.RenderAlpha = 150
+NPC.Drops.weapon_melee_silver_greatsword = {Chance = 2}
 NPC.DeathSound = {"ambient/levels/citadel/weapon_disintegrate2.wav"}
 NPC.RoamerLine = "Hoofbeats in the dark. The Pale Knight rides tonight"
 NPC.RoamerSound = "ambient/levels/citadel/strange_talk3.wav"
@@ -48,6 +49,7 @@ Register.NPC(NPC)
 
 local NPC = Roamer("roamer_nightbeast", "The Night Beast", "That Which Hunts the Dark", nil, nil, 110, 12)
 NPC.EliteLoot = {Rolls = 2, Epic = {"unique_wyrmfang", "unique_sawtooth"}}
+NPC.Drops.dm_narpan_bottom = {Chance = 100, Min = 1, Max = 1}
 NPC.SpawnName = "npc_antlionguard"
 NPC.Race = "beast"
 NPC.Weapon = nil

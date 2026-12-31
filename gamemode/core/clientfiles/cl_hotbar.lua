@@ -6,13 +6,18 @@ function GM:SetHotBarKey(KeyIcon, Item, NewKey)
 	local ItemTable = ItemTable(Item)
 	if not ItemTable then return end
 	for Key, BoundInfo in pairs(GAMEMODE.HotBarBoundKeys or {}) do
-		if BoundInfo.Item == Item then
+		if BoundInfo.Item == Item and IsValid(BoundInfo.Panel) then
 			BoundInfo.Panel:SetItem(nil, Key, "none")
 			BoundInfo.Panel:SetAlpha(255)
-			GAMEMODE.HotBarBoundKeys[Key] = {Panel = KeyIcon, Item = nil}
+			BoundInfo.Panel:SetColor(nil)
+			BoundInfo.Panel.CountText = nil
+			GAMEMODE.HotBarBoundKeys[Key] = {Panel = BoundInfo.Panel, Item = nil}
 		end
 	end
 	KeyIcon:SetItem(ItemTable, NewKey, "none")
+	KeyIcon:SetColor((ItemTable.Level and ItemTable.Level > LocalPlayer():GetLevel()) and Red or nil)
+	KeyIcon.CountText = ItemTable.Stackable and LocalPlayer():GetItem(Item) or nil
+	KeyIcon:SetRightClick(function() GAMEMODE:ClearHotBarKey(NewKey) end)
 	if LocalPlayer():GetItem(Item) <= 0 then
 		KeyIcon:SetAlpha(100)
 	else
@@ -21,14 +26,46 @@ function GM:SetHotBarKey(KeyIcon, Item, NewKey)
 	GAMEMODE.HotBarBoundKeys[NewKey] = {Panel = KeyIcon, Item = Item}
 end
 
+function GM:ClearHotBarKey(Key)
+	local Bound = GAMEMODE.HotBarBoundKeys[Key]
+	if not Bound then return end
+	if IsValid(Bound.Panel) then
+		Bound.Panel:SetItem(nil, Key, "none")
+		Bound.Panel:SetAlpha(255)
+		Bound.Panel:SetColor(nil)
+		Bound.Panel.CountText = nil
+	end
+	GAMEMODE.HotBarBoundKeys[Key] = {Panel = Bound.Panel, Item = nil}
+	GAMEMODE:SaveHotBar()
+end
+
+function GM:SaveHotBar()
+	for i = 1, Keys do
+		local Bound = GAMEMODE.HotBarBoundKeys[i]
+		cookie.Set("ud_hotbarkeybinds_" .. i, Bound and Bound.Item or nil)
+	end
+end
+
 local function AddKeySlot(Parent, Key)
 	local Item = vgui.Create("FIconItem", Parent)
 	Item:SetSize(HotBarIconSize, HotBarIconSize)
 	Item:SetText(Key)
 	Item.FromHotBar = true
 	Item:SetDropedOn(function()
-		if GAMEMODE.DraggingPanel and GAMEMODE.DraggingPanel.Item and (GAMEMODE.DraggingPanel.FromInventory or GAMEMODE.DraggingPanel.FromHotBar) then
-			GAMEMODE:SetHotBarKey(Item, GAMEMODE.DraggingPanel.Item, Key)
+		local Dragging = GAMEMODE.DraggingPanel
+		if Dragging and Dragging.Item and (Dragging.FromInventory or Dragging.FromHotBar) then
+			local strDisplaced = GAMEMODE.HotBarBoundKeys[Key] and GAMEMODE.HotBarBoundKeys[Key].Item
+			local intFrom = nil
+			if Dragging.FromHotBar then
+				for BoundKey, BoundInfo in pairs(GAMEMODE.HotBarBoundKeys) do
+					if BoundInfo.Panel == Dragging and BoundInfo.Item == Dragging.Item then intFrom = BoundKey end
+				end
+			end
+			GAMEMODE:SetHotBarKey(Item, Dragging.Item, Key)
+			if intFrom and intFrom ~= Key and strDisplaced and strDisplaced ~= Dragging.Item then
+				GAMEMODE:SetHotBarKey(Dragging, strDisplaced, intFrom)
+			end
+			GAMEMODE:SaveHotBar()
 		end
 	end)
 	Parent:AddItem(Item)
@@ -66,8 +103,9 @@ function GM:UpdateHotBar()
 end
 
 local function DoKeyRelease(Key)
-	if GAMEMODE.HotBarBoundKeys[tonumber(Key) - 1] then
-		RunConsoleCommand("UD_UseItem", GAMEMODE.HotBarBoundKeys[Key - 1].Item)
+	local Bound = GAMEMODE.HotBarBoundKeys[Key - 1]
+	if Bound and Bound.Item then
+		RunConsoleCommand("UD_UseItem", Bound.Item)
 	end
 end
 local KeyEvents = {}
@@ -79,7 +117,9 @@ local function ThinkKeyDetect()
 	end
 
 	if LocalPlayer().UD_IsChating or GAMEMODE.CinematicFreecam then return end
-	for i = 1, 130 do
+	local Focus = vgui.GetKeyboardFocus()
+	local boolTyping = gui.IsConsoleVisible() or gui.IsGameUIVisible() or (IsValid(Focus) and Focus:GetClassName() == "TextEntry")
+	for i = KEY_1, KEY_9 do
 		KeyEvents[i] = KeyEvents[i] or 0
 		if input.IsKeyDown(i) then
 			if KeyEvents[i] == 0 then KeyEvents[i] = 1
@@ -92,7 +132,7 @@ local function ThinkKeyDetect()
 			elseif KeyEvents[i] == 2 then KeyEvents[i] = 3
 			elseif KeyEvents[i] == 3 then KeyEvents[i] = 0 end
 		end
-		if KeyEvents[i] == 3 then DoKeyRelease(i) end
+		if KeyEvents[i] == 3 and not boolTyping then DoKeyRelease(i) end
 		if KeyEventsDebug then
 			if KeyEvents[i] == 1 then LocalPlayer():ChatPrint("You pressed key " .. i)
 			elseif KeyEvents[i] == 3 then LocalPlayer():ChatPrint("You released key " .. i) end
@@ -107,4 +147,4 @@ hook.Add("Think", "UD_HotBar_ThinkKeyDetect", ThinkKeyDetect)
 
 hook.Add("StartChat", "UD_HotBar_StartChatIsChatting", function() LocalPlayer().UD_IsChating = true end)
 hook.Add("FinishChat", "UD_HotBar_FinishChatIsChatting", function() LocalPlayer().UD_IsChating = false end)
-hook.Add("ShutDown", "UD_HotBar_PlayerSaveShutDown", function() for Key, Info in pairs(GAMEMODE.HotBarBoundKeys or {}) do cookie.Set("ud_hotbarkeybinds_" .. Key, Info.Item) end end)
+hook.Add("ShutDown", "UD_HotBar_PlayerSaveShutDown", function() if GAMEMODE.HotBarPanel then GAMEMODE:SaveHotBar() end end)

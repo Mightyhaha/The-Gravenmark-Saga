@@ -29,7 +29,7 @@ local Quest = NewQuest("quest_grell_enforcers", "The King's Enforcers", 113, "qu
 	"Eight. My carts can move again, for a day or two. The Hand will send for more men, of course. Casimir never runs out of men. That's the whole trouble with him.")
 Quest.Kill = {hand_enforcer = 8}
 Quest.GainedExp = GM:GetQuestExp(113, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(113, "side"), [GM:GetQuestGear("slot_helm", 113)] = 1}
+Quest.GainedItems = {money = GM:GetQuestMoney(113, "side"), [GM:GetQuestGear("hammer", 113)] = 1}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_grell_writs", "Writs of Search", 117, "quest_grell_enforcers",
@@ -37,7 +37,7 @@ local Quest = NewQuest("quest_grell_writs", "Writs of Search", 117, "quest_grell
 	"A Kaelmoor grain barge. Two Vestergrim tithe-barns. A ferryman at the crossing. And here: 'the lodging of Halvard Grey, envoy, at the Weeping Statue.' They're not guessing any more. They're counting.")
 Quest.ObtainItems = {dm_hand_writ = 6}
 Quest.GainedExp = GM:GetQuestExp(117, "side")
-Quest.GainedItems = {money = GM:GetQuestMoney(117, "side"), food_herbaldraught = 4}
+Quest.GainedItems = {money = GM:GetQuestMoney(117, "side"), [GM:GetQuestGear("bow", 117)] = 1}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_grell_questioners", "The Questioners", 121, "quest_grell_writs",
@@ -79,6 +79,6 @@ local Quest = NewQuest("quest_grell_dispatch", "The Second Copy", 133, "quest_gr
 Quest.StartingItems = {dm_hand_dispatch = 1}
 Quest.ObtainItems = {dm_hand_dispatch = 1}
 Quest.TurnInNPC = "quest_ulric"
-Quest.GainedExp = GM:GetQuestExp(133, "main")
-Quest.GainedItems = {[GM:GetQuestGear("slot_offhand", 133)] = 1, money = GM:GetQuestMoney(133, "main")}
+Quest.GainedExp = GM:GetQuestExp(133, "side")
+Quest.GainedItems = {[GM:GetQuestGear("crossbow", 133)] = 1, money = GM:GetQuestMoney(133, "side")}
 Register.Quest(Quest)

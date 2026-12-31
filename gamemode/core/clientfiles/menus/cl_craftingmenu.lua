@@ -63,6 +63,7 @@ local function BuildDetail(Scroll, strRecipe)
 			local tblClass = GAMEMODE.WeaponClasses[tblItem.WeaponClass or ""]
 			AddLabel(Scroll, (tblClass and tblClass.PrintName or "Weapon") .. ": damage " .. tblItem.Power .. ", speed " .. tblItem.FireRate, Theme.InkSoft)
 			if tblItem.Range then AddLabel(Scroll, "Long reach", Theme.InkSoft) end
+			if tblItem.TwoHanded then AddLabel(Scroll, "Two-handed", Theme.InkSoft) end
 			if tblItem.CritBonus then AddLabel(Scroll, "+" .. math.Round(tblItem.CritBonus * 100) .. "% critical chance", Theme.InkSoft) end
 		end
 		if tblItem.Armor and tblItem.Armor > 0 then AddLabel(Scroll, "Armor: " .. tblItem.Armor, Theme.InkSoft) end
@@ -157,6 +158,25 @@ local function OpenCraftMenu(plyCaller, strCommand, tblArgs)
 	CraftButton:SetFont("UD_ThemeButton")
 	CraftButton:SetEnabled(false)
 
+	local CraftAllButton = vgui.Create("DButton", Bottom)
+	CraftAllButton:Dock(RIGHT)
+	CraftAllButton:DockMargin(0, 0, 4, 0)
+	CraftAllButton:SetWide(150)
+	CraftAllButton:SetText("Craft all")
+	CraftAllButton:SetFont("UD_ThemeButton")
+	CraftAllButton:SetEnabled(false)
+	CraftAllButton:SetTooltip("Craft as many as your materials allow (up to 50). Click again, or get hit, to stop.")
+
+	local function MaxMakeable(strRecipe)
+		local tblRecipe = RecipeTable(strRecipe)
+		if not tblRecipe or not LocalPlayer():CanMake(strRecipe) then return 0 end
+		local intMax = 50
+		for strItem, intNeed in pairs(tblRecipe.Ingredients or {}) do
+			if intNeed > 0 then intMax = math.min(intMax, math.floor(LocalPlayer():GetItem(strItem) / intNeed)) end
+		end
+		return math.max(intMax, 0)
+	end
+
 	local Hint = vgui.Create("DLabel", Bottom)
 	Hint:Dock(FILL)
 	Hint:SetTextColor(Theme.InkSoft)
@@ -231,6 +251,18 @@ local function OpenCraftMenu(plyCaller, strCommand, tblArgs)
 			RunConsoleCommand("UD_CraftRecipe", strSelected)
 		end
 	end
+	CraftAllButton.DoClick = function()
+		if LocalPlayer():GetNWInt("UD_CraftLeft", 0) > 0 then
+			Theme.PlaySound("tap")
+			RunConsoleCommand("UD_CraftStop")
+			return
+		end
+		local intCount = strSelected and MaxMakeable(strSelected) or 0
+		if intCount > 0 then
+			Theme.PlaySound("tap")
+			RunConsoleCommand("UD_CraftRecipe", strSelected, tostring(intCount))
+		end
+	end
 
 	Top.Think = function()
 		if (Frame.NextRefresh or 0) > CurTime() then return end
@@ -240,6 +272,15 @@ local function OpenCraftMenu(plyCaller, strCommand, tblArgs)
 		end
 		local tblRecipe = strSelected and RecipeTable(strSelected)
 		CraftButton:SetEnabled(tblRecipe and LocalPlayer():CanMake(strSelected) or false)
+		local intLeft = LocalPlayer():GetNWInt("UD_CraftLeft", 0)
+		if intLeft > 0 then
+			CraftAllButton:SetText("Stop (" .. intLeft .. " left)")
+			CraftAllButton:SetEnabled(true)
+		else
+			local intCount = strSelected and MaxMakeable(strSelected) or 0
+			CraftAllButton:SetText(intCount > 1 and ("Craft all (" .. intCount .. ")") or "Craft all")
+			CraftAllButton:SetEnabled(intCount > 1)
+		end
 		if not tblRecipe then return end
 		local strNow = StateSignature(tblRecipe)
 		if strNow ~= strSignature then

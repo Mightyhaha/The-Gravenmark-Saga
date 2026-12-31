@@ -2,7 +2,30 @@ GM.HoveredIcon = nil
 GM.DraggingPanel = nil
 GM.DraggingGhost = nil
 
+function GM:GetSortedItemKeys(tblItems)
+	local tblKeys = {}
+	for strItem, intAmount in pairs(tblItems or {}) do
+		if strItem ~= "money" and (tonumber(intAmount) or 0) > 0 and ItemTable(strItem) then
+			table.insert(tblKeys, strItem)
+		end
+	end
+	local function Group(tbl) return tbl.Slot and 1 or (tbl.Use and 2 or 3) end
+	table.sort(tblKeys, function(strA, strB)
+		local tblA, tblB = ItemTable(strA), ItemTable(strB)
+		local intA, intB = Group(tblA), Group(tblB)
+		if intA ~= intB then return intA < intB end
+		if (tblA.Slot or "") ~= (tblB.Slot or "") then return (tblA.Slot or "") < (tblB.Slot or "") end
+		if (tblA.Level or 0) ~= (tblB.Level or 0) then return (tblA.Level or 0) > (tblB.Level or 0) end
+		local strNameA, strNameB = tblA.PrintName or strA, tblB.PrintName or strB
+		if strNameA ~= strNameB then return strNameA < strNameB end
+		return strA < strB
+	end)
+	return tblKeys
+end
+
 function GM:DragDropThink()
+	if GAMEMODE.DraggingPanel and not IsValid(GAMEMODE.DraggingPanel) then GAMEMODE.DraggingPanel = nil end
+	if GAMEMODE.HoveredIcon and not IsValid(GAMEMODE.HoveredIcon) then GAMEMODE.HoveredIcon = nil end
 	if GAMEMODE.DraggingPanel then
 		if not GAMEMODE.DraggingGhost then
 			GAMEMODE.DraggingGhost = vgui.Create("FIconItem")
@@ -15,7 +38,7 @@ function GM:DragDropThink()
 		end
 		GAMEMODE.DraggingGhost:SetPos(gui.MouseX() + 1, gui.MouseY() + 1)
 		if not input.IsMouseDown(MOUSE_LEFT) then
-			if GAMEMODE.HoveredIcon then
+			if IsValid(GAMEMODE.HoveredIcon) and GAMEMODE.HoveredIcon.DoDropedOn then
 				GAMEMODE.HoveredIcon.DoDropedOn()
 			end
 			GAMEMODE.DraggingPanel = nil
@@ -35,10 +58,8 @@ function GM:DragDropGUIMouseReleased(mousecode)
 			GAMEMODE.DraggingPanel.DoDropItem()
 		elseif GAMEMODE.DraggingPanel.FromHotBar then
 			for Key, BoundInfo in pairs(GAMEMODE.HotBarBoundKeys or {}) do
-				if BoundInfo.Panel == GAMEMODE.DraggingPanel then
-					BoundInfo.Panel:SetItem(nil, Key, "none")
-					BoundInfo.Panel:SetAlpha(255)
-					GAMEMODE.HotBarBoundKeys[Key] = {Panel = nil, Item = nil}
+				if BoundInfo.Panel == GAMEMODE.DraggingPanel and BoundInfo.Item then
+					GAMEMODE:ClearHotBarKey(Key)
 				end
 			end
 		end

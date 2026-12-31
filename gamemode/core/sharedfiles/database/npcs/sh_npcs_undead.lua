@@ -60,19 +60,19 @@ end
 
 local NPC = Skeleton("undead_risen", "Risen Bones", 500, {"weapon_melee_rustysword"})
 NPC = AddDrop(NPC, "money", 40, 60, 120)
-NPC = AddDrop(NPC, "ud_ledger_page", 25)
+NPC = AddDrop(NPC, "ud_ledger_page", 25, 1, 1, 90)
 NPC = AddMultiplier(NPC, 18, 3)
 Register.NPC(NPC)
 
 local NPC = Skeleton("undead_barrowguard", "Barrow Guard", 400, {"weapon_melee_sword", "armor_shield_round"})
 NPC = AddDrop(NPC, "money", 50, 90, 160)
-NPC = AddDrop(NPC, "ud_ledger_page", 25)
+NPC = AddDrop(NPC, "ud_ledger_page", 25, 1, 1, 90)
 NPC = AddMultiplier(NPC, 26, 3)
 Register.NPC(NPC)
 
 local NPC = Skeleton("undead_gravespear", "Grave Spearman", 600, {"weapon_melee_spear"})
 NPC = AddDrop(NPC, "money", 50, 80, 150)
-NPC = AddDrop(NPC, "ud_ledger_page", 25)
+NPC = AddDrop(NPC, "ud_ledger_page", 25, 1, 1, 90)
 NPC = AddMultiplier(NPC, 20, 4)
 Register.NPC(NPC)
 
@@ -85,12 +85,11 @@ NPC.Abilities = {
 }
 NPC.Color = {200, 190, 160, 255}
 NPC = AddDrop(NPC, "money", 100, 600, 900)
-NPC = AddDrop(NPC, "ud_ledger_page", 100, 2, 2)
 NPC = AddMultiplier(NPC, 60, 6)
 NPC.EliteLoot = {Epic = {"unique_ossuary_blade", "unique_skullbreaker"}}
 Register.NPC(NPC)
 
-local NPC = Skeleton("undead_necromancer", "The Necromancer", 300, {"unique_gravecaller"})
+local NPC = Skeleton("undead_necromancer", "The Necromancer", 700, {"unique_gravecaller"})
 NPC.SkinModel = "models/mailer/characters/arantir.mdl"
 NPC.Title = "Who Wakes the Barrows"
 NPC.Boss = true
@@ -183,6 +182,7 @@ NPC.Abilities = {
 NPC = AddDrop(NPC, "money", 100, 1000, 1600)
 NPC = AddDrop(NPC, "ud_ledger_page", 100, 2, 2)
 NPC = AddDrop(NPC, "unique_hill_kings_torc", 8)
+NPC = AddDrop(NPC, "dm_narpan_handle", 100, 1, 1)
 NPC = AddMultiplier(NPC, 85, 8)
 NPC.EliteLoot = {Epic = {"unique_hill_kings_maul"}}
 Register.NPC(NPC)
@@ -202,7 +202,9 @@ NPC.Quest = {
 	"quest_barrow_field",
 	"quest_barrow_runners",
 	"quest_barrow_tokens",
+	"quest_barrow_diggers",
 	"quest_barrow_bloated",
+	"quest_barrow_hollowcart",
 	"quest_barrow_gravehouse",
 	"quest_barrow_spears",
 	"quest_barrow_lord",
@@ -230,6 +232,7 @@ NPC.Quest = {
 	"quest_wystan_hillking",
 	"quest_wystan_crypt",
 	"quest_barrow_ledger",
+	"quest_wystan_rats",
 	"quest_wystan_pit",
 	"quest_barrow_necromancer",
 }

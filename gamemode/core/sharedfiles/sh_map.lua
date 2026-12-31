@@ -90,7 +90,7 @@ if SERVER then
 		end
 	end
 
-	function GM:CreateWorldProp(strModel, vecPosition, angAngle, entEntity, boolLoad)
+	function GM:CreateWorldProp(strModel, vecPosition, angAngle, entEntity, boolLoad, boolFlush)
 		local tblNewObject = {Model = strModel or DefaultPropModel, Position = vecPosition, Angle = angAngle or Angle(0, 0, 0)}
 		table.insert(GAMEMODE.MapEntities.WorldProps, tblNewObject)
 
@@ -99,7 +99,7 @@ if SERVER then
 			if not intKey then return end
 			local entNewProp = ents.Create(GetPropClass(GAMEMODE:ResolvePropModel(tblNewObject.Model)))
 			tblNewObject.Entity = entNewProp
-			GAMEMODE:UpdateWorldProp(intKey, tblNewObject.Model, tblNewObject.Position, tblNewObject.Angle, nil, boolLoad)
+			GAMEMODE:UpdateWorldProp(intKey, tblNewObject.Model, tblNewObject.Position, tblNewObject.Angle, nil, boolLoad, boolFlush)
 			entNewProp:SetSkin(math.random(0, entNewProp:SkinCount()))
 			entNewProp:Spawn()
 		end
@@ -121,7 +121,7 @@ if SERVER then
 			entProp:SetModel(GAMEMODE:ResolvePropModel(Prop.Model or DefaultPropModel))
 			entProp:SetPos(Prop.Position or entProp:GetPos())
 			entProp:SetAngles(Prop.Angle or entProp:GetAngles())
-			if (boolFlush or strPreModel ~= entProp:GetModel()) and not boolLoad then
+			if boolFlush or (strPreModel ~= entProp:GetModel() and not boolLoad) then
 				entProp:SetPos(GetFlushToGround(entProp))
 			end
 			entProp:PhysicsInit(SOLID_VPHYSICS)
@@ -360,7 +360,7 @@ if SERVER then
 			GAMEMODE:CreateSpawnPoint(SpawnPoint.Position, SpawnPoint.Angle or Angle(0, 90, 0), SpawnPoint.NPC, SpawnPoint.Level, SpawnPoint.SpawnTime, SpawnPoint.Radius, SpawnPoint.Count, SpawnPoint.Route, SpawnPoint.When)
 		end
 		for k, WorldProp in ipairs(tblDecodedTable.WorldProps or {}) do
-			timer.Simple(0.05 * k, function() GAMEMODE:CreateWorldProp(WorldProp.Model, WorldProp.Position, WorldProp.Angle, nil, true) end)
+			timer.Simple(0.05 * k, function() GAMEMODE:CreateWorldProp(WorldProp.Model, WorldProp.Position, WorldProp.Angle, nil, true, WorldProp.Flush) end)
 		end
 		for _, PlayerSpawn in ipairs(tblDecodedTable.PlayerSpawns or {}) do
 			GAMEMODE:CreatePlayerSpawn(PlayerSpawn.Position, PlayerSpawn.Angle)
@@ -413,20 +413,63 @@ if SERVER then
 		return Spawn.Position + Lift
 	end
 
+	local StreamInRange = 7500
+	local StreamOutRange = 8500
+	local StreamSpawnBudget = 30
+
+	local function NearestPlayerDistSqr(vecPos, tblPlayers)
+		local flBest = math.huge
+		for _, ply in ipairs(tblPlayers) do
+			local flDist = ply:GetPos():DistToSqr(vecPos)
+			if flDist < flBest then flBest = flDist end
+		end
+		return flBest
+	end
+
+	local function StreamExempt(Spawn)
+		return (Spawn.Route or 0) > 0 or GAMEMODE:IsLandmarkNPC(NPCTable(Spawn.NPC))
+	end
+
+	local function StreamIdle(ent)
+		if ent.HasTask or ent.UD_Patrolling or ent.UD_CineActor or ent.UD_Roamer then return false end
+		if ent.GetEnemy and IsValid(ent:GetEnemy()) then return false end
+		if IsValid(ent.UD_Enemy) then return false end
+		return ent:Health() > 0 and ent:Health() >= ent:GetMaxHealth()
+	end
+
+	local function StreamOut(ent)
+		for _, entRaised in ipairs(ent.UD_Summons or {}) do
+			if IsValid(entRaised) and not entRaised.UD_Unbound then entRaised:Remove() end
+		end
+		ent:Remove()
+	end
+
 	function GM:SpawnMapEntities()
 		if GAMEMODE.EventHasStarted then return end
 		local NPCCount = #ents.FindByClass("npc_*")
+		local tblPlayers = player.GetAll()
+		local flInSqr, flOutSqr = StreamInRange ^ 2, StreamOutRange ^ 2
+		local intBudget = StreamSpawnBudget
 		for _, Spawn in ipairs(GAMEMODE.MapEntities.NPCSpawnPoints) do
-			if (Spawn.SpawnTime or 0) <= 0 then continue end
+			if (Spawn.SpawnTime or 0) <= 0 or not Spawn.Position then continue end
 			if not GAMEMODE:SpawnTimeAllows(Spawn.When) then continue end
+			local flSpawnDist = StreamExempt(Spawn) and 0 or NearestPlayerDistSqr(Spawn.Position, tblPlayers)
+			local boolStreamOut = flSpawnDist > flOutSqr
+			local boolCanSpawn = flSpawnDist <= flInSqr
 			for Slot = 1, Spawn.Count or 1 do
-				if NPCCount >= MaxNPCs then return end
 				local Monster = Spawn.Monsters[Slot]
-				if not IsValid(Monster) then
+				if IsValid(Monster) then
+					if boolStreamOut and StreamIdle(Monster) and NearestPlayerDistSqr(Monster:GetPos(), tblPlayers) > flOutSqr then
+						StreamOut(Monster)
+						Spawn.Monsters[Slot] = nil
+						Spawn.NextSpawns[Slot] = nil
+						NPCCount = NPCCount - 1
+					end
+				else
 					if not Spawn.NextSpawns[Slot] then
 						Spawn.NextSpawns[Slot] = Monster == nil and CurTime() or CurTime() + Spawn.SpawnTime
 					end
-					if CurTime() >= Spawn.NextSpawns[Slot] then
+					if boolCanSpawn and intBudget > 0 and NPCCount < MaxNPCs and CurTime() >= Spawn.NextSpawns[Slot] then
 						local NewMonster = GAMEMODE:CreateNPC(Spawn.NPC, {Position = FindSpawnPosition(Spawn), Angle = Spawn.Angle, Level = Spawn.Level})
 						if IsValid(NewMonster) then
 							NewMonster.UD_Route = Spawn.Route
@@ -434,6 +477,7 @@ if SERVER then
 						end
 						Spawn.Monsters[Slot] = IsValid(NewMonster) and NewMonster or NULL
 						Spawn.NextSpawns[Slot] = nil
+						intBudget = intBudget - 1
 						if IsValid(NewMonster) then NPCCount = NPCCount + 1 end
 					end
 				end
@@ -568,8 +612,8 @@ if SERVER then
 		if not entNPC:IsNPC() or not entNPC.Race or not ent.Race then return end
 		if not ent:IsNPC() and not ent:IsPlayer() then return end
 		if ent.Race == entNPC.Race then
-			entNPC:AddEntityRelationship(ent, GAMEMODE.RelationLike, 99)
-			if ent:IsNPC() then ent:AddEntityRelationship(entNPC, GAMEMODE.RelationLike, 99) end
+			if entNPC:Disposition(ent) ~= GAMEMODE.RelationLike then entNPC:AddEntityRelationship(ent, GAMEMODE.RelationLike, 99) end
+			if ent:IsNPC() and ent:Disposition(entNPC) ~= GAMEMODE.RelationLike then ent:AddEntityRelationship(entNPC, GAMEMODE.RelationLike, 99) end
 		else
 			if not ent.Invincible then entNPC:AddEntityRelationship(ent, GAMEMODE.RelationHate, 99) end
 			if not entNPC.Invincible and ent:IsNPC() then ent:AddEntityRelationship(entNPC, GAMEMODE.RelationHate, 99) end

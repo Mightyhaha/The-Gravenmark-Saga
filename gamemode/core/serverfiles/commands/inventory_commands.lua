@@ -32,10 +32,14 @@ concommand.Add("UD_DropItem", function(ply, command, args)
 end)
 
 function Player:GiveItem(Item, Amount, Target)
-	Amount = math.floor(Amount)
+	Amount = math.floor(tonumber(Amount) or 1)
 	local ItemTable = ItemTable(Item)
-	if not ItemTable.Giveable then return false end
-	Target:TransferItem(self, Item, Amount)
+	if not ItemTable or not ItemTable.Giveable or Amount < 1 then return false end
+	if not IsValid(Target) or not Target:IsPlayer() or Target == self or Target:GetPos():DistToSqr(self:GetPos()) > 300 ^ 2 then return false end
+	if not Target:TransferItem(self, Item, Amount) then
+		self:CreateNotification(Target:Nick() .. " can't carry that")
+		return false
+	end
 	Target:CreateNotification(self:Nick() .. " Gave you " .. tostring(math.Round(Amount)) .. " " .. ItemTable.PrintName)
 end
-concommand.Add("UD_GiveItem", function(ply, command, args) ply:GiveItem(args[1], args[2], player.GetByID(tonumber(args[3]))) end)
+concommand.Add("UD_GiveItem", function(ply, command, args) ply:GiveItem(args[1], args[2], player.GetByID(tonumber(args[3]) or 0)) end)

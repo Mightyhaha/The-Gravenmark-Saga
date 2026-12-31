@@ -44,10 +44,21 @@ end
 
 function Player:AddMaster(MasterName, ExpGain, ShowExp)
 	if not IsValid(self) then return false end
-	if ShowExp and SERVER then
-		self:CreateIndicator("+_" .. ExpGain .. "_" .. string.gsub(MasterTable(MasterName).PrintName, " ", "_"), self:GetPos() + Vector(0, 0, 70), "purple")
+	local tblMaster = MasterTable(MasterName)
+	local intOld = self:GetMasterExp(MasterName)
+	local intCap = self:GetMasterExpNextLevel(MasterName) - 1
+	local intNew = math.Clamp(intOld + ExpGain, 0, intCap)
+	if SERVER and ShowExp and tblMaster and intNew > intOld then
+		self:CreateIndicator("+_" .. (intNew - intOld) .. "_" .. string.gsub(tblMaster.PrintName, " ", "_"), self:GetPos() + Vector(0, 0, 70), "purple")
 	end
-	return self:SetMaster(MasterName, math.Clamp(self:GetMasterExp(MasterName) + ExpGain, 0, self:GetMasterExpNextLevel(MasterName) - 1))
+	if SERVER and tblMaster and ExpGain > 0 and intNew >= intCap and self:GetMasterLevel(MasterName) < GAMEMODE.Combat.MaxTradeTier and self:GetTotalMasters() < GAMEMODE.MaxMaxtersTiers then
+		self.UD_MasterFullNote = self.UD_MasterFullNote or {}
+		if CurTime() >= (self.UD_MasterFullNote[MasterName] or 0) then
+			self.UD_MasterFullNote[MasterName] = CurTime() + 60
+			self:CreateNotification(tblMaster.PrintName .. " is ready for tier " .. (self:GetMasterLevel(MasterName) + 1) .. ". Raise it in the Character tab or new experience is lost")
+		end
+	end
+	return self:SetMaster(MasterName, intNew)
 end
 
 function Player:RemoveMaster(MasterName, intRemoveExp)

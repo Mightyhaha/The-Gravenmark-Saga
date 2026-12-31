@@ -293,6 +293,11 @@ if CLIENT then
 		NewList:EnableHorizontal(HorizontalScrollEnabled)
 		NewList:EnableVerticalScrollbar(VerticalScrollEnabled)
 
+		local fncClear = NewList.Clear
+		function NewList:Clear()
+			return fncClear(self, true)
+		end
+
 		function NewList:Paint(w, h)
 			Theme.DrawParchment(0, 0, w, h, "inset")
 		end
@@ -309,18 +314,18 @@ if CLIENT then
 		return Label
 	end
 
-	local weight_format = "Weight %d/%d"
+	local weight_format = "Weight %s/%s"
 	function CreateGenericWeightBar(Parent, Weight, MaxWeight)
 		local WeightBar = vgui.Create("FPercentBar", Parent)
 		WeightBar:SetMax(MaxWeight)
 		WeightBar:SetValue(Weight)
-		WeightBar:SetText(string.format(weight_format, Weight, MaxWeight))
+		WeightBar:SetText(string.format(weight_format, math.Round(tonumber(Weight) or 0, 1), math.Round(tonumber(MaxWeight) or 0, 1)))
 
 		function WeightBar:Update(NewValue)
 			NewValue = tonumber(NewValue) or 0
 
 			WeightBar:SetValue(NewValue)
-			WeightBar:SetText(string.format(weight_format, NewValue, self:GetMax()))
+			WeightBar:SetText(string.format(weight_format, math.Round(NewValue, 1), math.Round(tonumber(self:GetMax()) or 0, 1)))
 		end
 
 		return WeightBar

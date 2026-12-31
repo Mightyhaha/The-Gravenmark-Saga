@@ -51,6 +51,21 @@ function SWEP:Reload()
 	local strAmmoType = self.WeaponTable.AmmoType
 	local intClipSize = self.WeaponTable.ClipSize
 	local intCurrentAmmo = self:GetOwner():GetAmmoCount(strAmmoType)
+	if SERVER and strAmmoType and strAmmoType ~= "none" and intCurrentAmmo <= 0 and self:Clip1() <= 0 and (self.UD_NextRefill or 0) < CurTime() then
+		self.UD_NextRefill = CurTime() + 2
+		local ply = self:GetOwner()
+		if IsValid(ply) and ply:IsPlayer() then
+			for strItem, intAmount in pairs(ply.Data and ply.Data.Inventory or {}) do
+				local tblItem = ItemTable(strItem)
+				if intAmount > 0 and tblItem and tblItem.AmmoAmount and tblItem.AmmoType == strAmmoType then
+					ply:UseItem(strItem)
+					break
+				end
+			end
+			intCurrentAmmo = ply:GetAmmoCount(strAmmoType)
+			if intCurrentAmmo <= 0 then ply:CreateNotification(strAmmoType == "ud_bolt" and "You are out of bolts" or "You are out of arrows") end
+		end
+	end
 	if strAmmoType ~= "none" and self:Clip1() < self.WeaponTable.ClipSize and intCurrentAmmo > 0 then
 		self:SetNWBool("reloading", true)
 		self:SetNextPrimaryFire(CurTime() + self.WeaponTable.ReloadTime)
@@ -87,7 +102,7 @@ function SWEP:WeaponAttack()
 	local isMelee = self.WeaponTable.Melee
 
 	if isMelee then
-		self:GetOwner():DoAnimationEvent(ACT_HL2MP_GESTURE_RANGE_ATTACK_MELEE)
+		self:GetOwner():DoAnimationEvent(self.WeaponTable.HoldType == "melee2" and ACT_HL2MP_GESTURE_RANGE_ATTACK_MELEE2 or ACT_HL2MP_GESTURE_RANGE_ATTACK_MELEE)
 	else
 		self:GetOwner():DoAttackEvent()
 	end

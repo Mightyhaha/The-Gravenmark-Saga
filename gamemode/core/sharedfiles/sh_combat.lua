@@ -49,6 +49,9 @@ GM.WeaponClasses = {
 	axe = {PrintName = "Axe", FireRate = 1.4, Output = 1, CritBonus = 0.1, HoldType = "melee"},
 	spear = {PrintName = "Spear", FireRate = 1.2, Output = 0.95, Range = 95, HoldType = "melee"},
 	hammer = {PrintName = "Hammer", FireRate = 0.9, Output = 1.05, HoldType = "melee"},
+	greatsword = {PrintName = "Greatsword", FireRate = 1.2, Output = 1.25, HoldType = "melee2", TwoHanded = true},
+	greataxe = {PrintName = "Greataxe", FireRate = 1.0, Output = 1.25, CritBonus = 0.15, HoldType = "melee2", TwoHanded = true},
+	halberd = {PrintName = "Halberd", FireRate = 0.95, Output = 1.2, Range = 115, HoldType = "melee2", TwoHanded = true},
 	bow = {PrintName = "Bow", FireRate = 2, ReloadTime = 0.5, Output = 0.85, HoldType = "pistol", AmmoType = "ud_arrow", ClipSize = 1, Accuracy = 0.015, Sound = "weapons/iceaxe/iceaxe_swing1.wav", ReloadSound = "weapons/crossbow/bolt_skewer1.wav"},
 	crossbow = {PrintName = "Crossbow", FireRate = 2, ReloadTime = 1.5, Output = 0.9, HoldType = "crossbow", AmmoType = "ud_bolt", ClipSize = 1, Accuracy = 0.004, Sound = "weapons/crossbow/fire1.wav", ReloadSound = "weapons/crossbow/bolt_load1.wav"},
 }

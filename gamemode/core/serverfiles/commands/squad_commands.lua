@@ -2,6 +2,8 @@ concommand.Add("UD_InvitePlayer", function(ply, command, args)
 	local Player = player.GetByID(tonumber(args[1]))
 	if not IsValid(ply) or not IsValid(Player) then return false end
 	if #(ply.Squad or {}) >= 5 then return false end
+	if Player == ply or (ply.UD_NextInvite or 0) > CurTime() then return false end
+	ply.UD_NextInvite = CurTime() + 3
 	Player:UpdateInvites(ply, 1)
 end)
 concommand.Add("UD_KickSquadPlayer", function(ply, command, args)
@@ -27,7 +29,8 @@ end)
 concommand.Add("UD_AcceptInvite", function(ply, command, args)
 	local Inviter = player.GetByID(tonumber(args[1]))
 	if not IsValid(ply) or not IsValid(Inviter) then return false end
-	if not ply.Invites[Inviter] == 1 then return end
+	if not ply.Invites or ply.Invites[Inviter] ~= 1 or Inviter == ply then return end
+	if #(Inviter.Squad or {}) >= 5 then return end
 	Inviter:SetNWEntity("SquadLeader", Inviter)
 	ply:SetNWEntity("SquadLeader", Inviter)
 	ply:UpdateInvites(Inviter, 0)

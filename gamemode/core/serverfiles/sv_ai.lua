@@ -1,5 +1,65 @@
 local LeashInterval = 0.25
 local AggroRangeSqr = 200 ^ 2
+local ReturnStuckTime = 3
+local ReturnStuckMove = 40
+local ReturnTimeout = 15
+
+local function ResetLeashedNPC(npc)
+	npc:SetHealth(npc:GetMaxHealth())
+	npc:SetNWInt("Health", npc:Health())
+	npc.UD_DamageMod = nil
+	npc.UD_AbilityDone = nil
+	npc.UD_AbilityNext = nil
+	npc.UD_GuardUntil = nil
+	npc.UD_ParryUntil = nil
+	npc:SetNWBool("UD_Enraged", false)
+	npc.FirstPlayerAttacker = nil
+	npc.LastPlayerAttacker = nil
+	npc.UD_ChaseLastPos = nil
+	npc.UD_ChaseMovedAt = nil
+	npc.UD_ChaseTarget = nil
+	for _, ply in ipairs(player.GetAll()) do
+		if ply.EntityDamageData then ply.EntityDamageData[npc] = nil end
+	end
+end
+
+local function DisengageNPC(npc)
+	if IsValid(npc:GetEnemy()) then npc:SetEnemy(NULL) end
+	if npc.ClearEnemyMemory then npc:ClearEnemyMemory() end
+end
+
+local function FinishReturn(npc, vecTeleport)
+	if vecTeleport then npc:SetPos(vecTeleport) end
+	npc:Idle()
+	npc.HasTask = false
+	npc.UD_ReturnStarted = nil
+	npc.UD_ReturnLastPos = nil
+	npc.UD_ReturnMovedAt = nil
+	ResetLeashedNPC(npc)
+	for ply, intDisposition in pairs(npc.UD_ReturnDispositions or {}) do
+		if IsValid(ply) then npc:AddEntityRelationship(ply, intDisposition, 99) end
+	end
+	npc.UD_ReturnDispositions = nil
+end
+
+function GM:SendNPCHome(npc)
+	if not IsValid(npc) or npc.HasTask or npc.DontReturn or not npc.Position then return false end
+	local NPCTable = NPCTable(npc.Name or npc:GetNWString("npc"))
+	if not NPCTable or not NPCTable.DistanceRetreat then return false end
+	npc.UD_ReturnDispositions = {}
+	for _, ply in ipairs(player.GetAll()) do
+		npc.UD_ReturnDispositions[ply] = npc:Disposition(ply)
+		npc:AddEntityRelationship(ply, D_NU, 99)
+	end
+	DisengageNPC(npc)
+	npc:ReturnSpawn()
+	npc.HasTask = true
+	local flNow = CurTime()
+	npc.UD_ReturnStarted = flNow
+	npc.UD_ReturnLastPos = npc:GetPos()
+	npc.UD_ReturnMovedAt = flNow
+	return true
+end
 
 local function UpdateNPCLeash()
 	local Players = player.GetAll()
@@ -17,30 +77,35 @@ local function UpdateNPCLeash()
 		local DistSqr = npc:GetPos():DistToSqr(Home)
 
 		if DistSqr > Leash ^ 2 and not npc.HasTask then
-			npc:ReturnSpawn()
-			npc.HasTask = true
-			timer.Simple(20, function()
-				if IsValid(npc) and npc.HasTask then
-					npc:Idle()
-					npc.HasTask = false
-				end
-			end)
+			GAMEMODE:SendNPCHome(npc)
 		end
 		if DistSqr > (Leash * 2) ^ 2 then
 			npc:SetPos(Home)
 			DistSqr = 0
 		end
 		if npc.HasTask then
-			if DistSqr < (Leash * 0.1) ^ 2 then
-				npc:Idle()
-				npc.HasTask = false
-			end
-			if npc:IsBlocked() then
-				npc:SetPos(Home)
-				npc.HasTask = false
+			local vecNow = npc:GetPos()
+			local flNow = CurTime()
+			npc.UD_ReturnStarted = npc.UD_ReturnStarted or flNow
+			npc.UD_ReturnMovedAt = npc.UD_ReturnMovedAt or flNow
+			if (vecNow.x - Home.x) ^ 2 + (vecNow.y - Home.y) ^ 2 < math.max(Leash * 0.1, 80) ^ 2 then
+				FinishReturn(npc)
+			elseif npc:IsBlocked() or flNow - (npc.UD_ReturnStarted or flNow) > ReturnTimeout then
+				FinishReturn(npc, Home)
+			else
+				if vecNow:DistToSqr(npc.UD_ReturnLastPos or vecNow) > ReturnStuckMove ^ 2 then
+					npc.UD_ReturnLastPos = vecNow
+					npc.UD_ReturnMovedAt = flNow
+				end
+				if flNow - (npc.UD_ReturnMovedAt or flNow) > ReturnStuckTime then
+					FinishReturn(npc, Home)
+				else
+					DisengageNPC(npc)
+					if not npc:IsCurrentSchedule(SCHED_FORCED_GO) then npc:ReturnSpawn() end
+				end
 			end
 		end
-		if npc:IsNPC() and not npc:GetEnemy() then
+		if npc:IsNPC() and not npc.HasTask and not npc.UD_CineActor and not IsValid(npc:GetEnemy()) then
 			local NPCPos = npc:GetPos()
 			local Nearest, NearestDistSqr = nil, AggroRangeSqr
 			for _, ply in ipairs(Players) do
@@ -49,11 +114,18 @@ local function UpdateNPCLeash()
 					Nearest, NearestDistSqr = ply, PlyDistSqr
 				end
 			end
-			if Nearest then npc:AttackEnemy(Nearest) end
+			if Nearest then
+				npc:SetEnemy(Nearest)
+				npc:UpdateEnemyMemory(Nearest, Nearest:GetPos())
+			end
 		end
 	end
 end
 timer.Create("UD_NPCLeash", LeashInterval, 0, UpdateNPCLeash)
+
+hook.Add("PostEntityTakeDamage", "UD_SyncNPCHealth", function(ent)
+	if IsValid(ent) and ent:IsNPC() and ent:GetNWString("npc", "") ~= "" then ent:SetNWInt("Health", math.max(ent:Health(), 0)) end
+end)
 
 local function SpawnLoot(Target, Killer, Item, Amount)
 	local Loot = CreateWorldItem(Item, Amount, Target:GetPos() + Vector(0, 0, 30))
@@ -157,6 +229,11 @@ local function NPCAdjustDamage(Victim, DamageInfo)
 		DamageInfo:SetDamage(math.max(math.Round(flDamage), 1))
 	end
 	if Attacker:IsPlayer() and not Invincible then
+		if Victim.HasTask and Victim:IsNPC() then
+			Attacker:CreateIndicator("Evade!", DamageInfo:GetDamagePosition(), "white", true)
+			DamageInfo:SetDamage(0)
+			return
+		end
 		if GAMEMODE.NPCParry and GAMEMODE:NPCParry(Victim, Attacker) then
 			DamageInfo:SetDamage(0)
 			return
@@ -177,8 +254,13 @@ local function NPCAdjustDamage(Victim, DamageInfo)
 			DisplayColor = "blue"
 		end
 		if Victim:IsCreature() then
-			if not Victim:GetEnemy() then
-				Victim:AttackEnemy(Attacker)
+			if not IsValid(Victim:GetEnemy()) and not Victim.HasTask then
+				if Victim:IsNPC() then
+					Victim:SetEnemy(Attacker)
+					Victim:UpdateEnemyMemory(Attacker, Attacker:GetPos())
+				else
+					Victim:AttackEnemy(Attacker)
+				end
 			end
 			Victim:AddEntityRelationship(Attacker, GAMEMODE.RelationHate, 99)
 		end
@@ -231,9 +313,42 @@ local function AnimalEnemy(entOwner)
 	if IsValid(entEnemy) and entEnemy.UD_Animal and not entEnemy.UD_Dead then return entEnemy end
 end
 
+local WeaponAwakeRange = 3500
+local WeaponAwakeCheck = 1
+
+local function WeaponOwnerAwake(entWeapon)
+	local entOwner = entWeapon:GetOwner()
+	if not IsValid(entOwner) then return false end
+	if entOwner.GetEnemy and IsValid(entOwner:GetEnemy()) then return true end
+	local vecPos = entOwner:GetPos()
+	for _, ply in ipairs(player.GetAll()) do
+		if ply:GetPos():DistToSqr(vecPos) < WeaponAwakeRange * WeaponAwakeRange then return true end
+	end
+	return false
+end
+
+local function PatchMedievalThink(SWEP, strClass)
+	if not isfunction(SWEP.onThink) then return end
+	SWEP.UD_OrigThink = SWEP.UD_OrigThink or SWEP.onThink
+	local fnThink = SWEP.UD_OrigThink
+	SWEP.onThink = function(self)
+		local flNow = CurTime()
+		if (self.UD_NextAwakeCheck or 0) <= flNow then
+			self.UD_NextAwakeCheck = flNow + WeaponAwakeCheck
+			self.UD_OwnerAwake = WeaponOwnerAwake(self)
+		end
+		if not self.UD_OwnerAwake then return end
+		return fnThink(self)
+	end
+	for _, entWeapon in ipairs(ents.FindByClass(strClass)) do
+		if IsValid(entWeapon) then hook.Add("Think", entWeapon, SWEP.onThink) end
+	end
+end
+
 local function PatchMedievalWeapons()
 	for _, strClass in ipairs(MedievalWeapons) do
 		local SWEP = weapons.GetStored(strClass)
+		if SWEP then PatchMedievalThink(SWEP, strClass) end
 		if SWEP and SWEP.PrimaryAttack and SWEP.Chase_Enemy then
 			SWEP.UD_OrigPrimary = SWEP.UD_OrigPrimary or SWEP.PrimaryAttack
 			SWEP.UD_OrigChase = SWEP.UD_OrigChase or SWEP.Chase_Enemy
@@ -275,3 +390,48 @@ local function PatchMedievalWeapons()
 end
 hook.Add("InitPostEntity", "UD_PatchMedievalWeapons", PatchMedievalWeapons)
 PatchMedievalWeapons()
+
+local TransmitHideRange = 6900
+local TransmitShowRange = 6500
+
+local function KeepTransmitting(entNPC)
+	if entNPC.UD_Roamer or entNPC.UD_CineActor or entNPC:GetNWBool("UD_Boss", false) then return true end
+	return GAMEMODE:IsLandmarkNPC(NPCTable(entNPC:GetNWString("npc", "")))
+end
+
+local function SetHeldTransmit(entNPC, ply, boolHide)
+	local entWeapon = entNPC.GetActiveWeapon and entNPC:GetActiveWeapon()
+	if IsValid(entWeapon) then entWeapon:SetPreventTransmit(ply, boolHide) end
+	for _, entChild in ipairs(entNPC:GetChildren()) do
+		if IsValid(entChild) and entChild ~= entWeapon then entChild:SetPreventTransmit(ply, boolHide) end
+	end
+end
+
+timer.Create("UD_FarNPCTransmit", 1, 0, function()
+	local tblPlayers = player.GetAll()
+	if #tblPlayers == 0 then return end
+	for _, entNPC in ipairs(ents.FindByClass("npc_*")) do
+		if IsValid(entNPC) and (entNPC:IsNPC() or entNPC.UD_Animal) then
+			local tblHidden = entNPC.UD_HiddenFrom
+			local boolKeep = KeepTransmitting(entNPC)
+			local vecPos = entNPC:GetPos()
+			for _, ply in ipairs(tblPlayers) do
+				local boolHidden = tblHidden and tblHidden[ply]
+				local flDist = ply:EyePos():DistToSqr(vecPos)
+				if boolHidden and (boolKeep or flDist < TransmitShowRange * TransmitShowRange) then
+					entNPC:SetPreventTransmit(ply, false)
+					SetHeldTransmit(entNPC, ply, false)
+					tblHidden[ply] = nil
+				elseif not boolHidden and not boolKeep and flDist > TransmitHideRange * TransmitHideRange then
+					tblHidden = tblHidden or {}
+					entNPC.UD_HiddenFrom = tblHidden
+					entNPC:SetPreventTransmit(ply, true)
+					SetHeldTransmit(entNPC, ply, true)
+					tblHidden[ply] = true
+				elseif boolHidden then
+					SetHeldTransmit(entNPC, ply, true)
+				end
+			end
+		end
+	end
+end)

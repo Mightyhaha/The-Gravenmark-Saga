@@ -132,9 +132,27 @@ timer.Create("UD_Patrols", 1.5, 0, function()
 		end
 	end
 	for _, entNPC in ipairs(ents.FindByClass("npc_*")) do
+		if IsValid(entNPC) and entNPC.UD_Summoned and not IsValid(entNPC.UD_SummonMaster) and not IsFighting(entNPC) then
+			entNPC.UD_OrphanSince = entNPC.UD_OrphanSince or flNow
+			if flNow - entNPC.UD_OrphanSince > 60 then
+				DespawnQuietly(entNPC)
+				continue
+			end
+		elseif IsValid(entNPC) then
+			entNPC.UD_OrphanSince = nil
+		end
 		if IsValid(entNPC) and entNPC:IsCreature() and entNPC:Health() > 0 and OutOfTime(entNPC) then
 			entNPC.UD_OutOfTimeSince = entNPC.UD_OutOfTimeSince or flNow + math.Rand(0, 4)
-			if flNow >= entNPC.UD_OutOfTimeSince and (not IsFighting(entNPC) or flNow - entNPC.UD_OutOfTimeSince > GAMEMODE.OutOfTimeGrace) then
+			local boolBoss = entNPC:GetNWBool("UD_Boss", false)
+			if flNow >= entNPC.UD_OutOfTimeSince and (not IsFighting(entNPC) or (not boolBoss and flNow - entNPC.UD_OutOfTimeSince > GAMEMODE.OutOfTimeGrace)) then
+				if boolBoss then
+					local tblNPC = NPCTable(entNPC:GetNWString("npc", ""))
+					for _, ply in ipairs(player.GetAll()) do
+						if ply:GetPos():DistToSqr(entNPC:GetPos()) < 1500 ^ 2 then
+							GAMEMODE:Announce((tblNPC and tblNPC.PrintName or "The enemy") .. (GAMEMODE:IsNight() and " melts away into the night." or " sinks back into the earth with the dawn."), Color(240, 200, 120), nil, ply)
+						end
+					end
+				end
 				DespawnQuietly(entNPC)
 			end
 		elseif IsValid(entNPC) then
@@ -153,6 +171,36 @@ timer.Create("UD_Patrols", 1.5, 0, function()
 	end
 end)
 
+local function RoamerWants()
+	local tblKills, tblItems = {}, {}
+	for _, ply in ipairs(player.GetAll()) do
+		local tblQuests = ply.Data and ply.Data.Quests
+		for strQuest, tblInfo in pairs(tblQuests or {}) do
+			local tblQuestTable = QuestTable(strQuest)
+			if tblQuestTable and istable(tblInfo) and not tblInfo.Done then
+				local tblHave = tblInfo.Kills or {}
+				for strNPC, intNeeded in pairs(tblQuestTable.Kill or {}) do
+					if (tonumber(tblHave[strNPC]) or 0) < intNeeded then tblKills[strNPC] = true end
+				end
+				for strItem, intNeeded in pairs(tblQuestTable.ObtainItems or {}) do
+					if not ply:HasItem(strItem, intNeeded) then tblItems[strItem] = true end
+				end
+			end
+		end
+	end
+	return tblKills, tblItems
+end
+
+local function RoamerNeeded(strNPC, tblKills, tblItems)
+	if tblKills[strNPC] then return true end
+	local tblNPC = NPCTable(strNPC)
+	for strItem in pairs(tblNPC and tblNPC.Drops or {}) do
+		local tblItem = tblItems[strItem] and ItemTable(strItem)
+		if tblItem and tblItem.QuestItem then return true end
+	end
+	return false
+end
+
 function GM:SpawnNightRoamer(intRoute, strNPC, boolDev)
 	if IsValid(self.ActiveRoamer) then self.ActiveRoamer:Remove() end
 	local tblRoutes = {}
@@ -162,6 +210,14 @@ function GM:SpawnNightRoamer(intRoute, strNPC, boolDev)
 		end
 	end
 	if #tblRoutes == 0 then return false end
+	if not intRoute and not strNPC then
+		local tblKills, tblItems = RoamerWants()
+		local tblNeeded = {}
+		for _, Candidate in ipairs(tblRoutes) do
+			if self:IsNightRoamer(Candidate.Monster) and RoamerNeeded(Candidate.Monster, tblKills, tblItems) then table.insert(tblNeeded, Candidate) end
+		end
+		if #tblNeeded > 0 then tblRoutes = tblNeeded end
+	end
 	local Route = tblRoutes[math.random(#tblRoutes)]
 	if not strNPC and self:IsNightRoamer(Route.Monster) then strNPC = Route.Monster end
 	strNPC = strNPC or self.NightRoamers[math.random(#self.NightRoamers)]
@@ -195,6 +251,7 @@ end)
 
 hook.Add("OnNPCKilled", "UD_NightRoamerSlain", function(entNPC, entAttacker)
 	if not IsValid(entNPC) or not entNPC.UD_Roamer then return end
+	if not (IsValid(entAttacker) and entAttacker:IsPlayer()) and IsValid(entNPC.LastPlayerAttacker) then entAttacker = entNPC.LastPlayerAttacker end
 	local strKiller = IsValid(entAttacker) and entAttacker:IsPlayer() and entAttacker:Nick() or "Someone"
 	GAMEMODE:Announce(strKiller .. " has slain " .. (entNPC.UD_RoamerName or "the night walker") .. "!", Color(255, 215, 120), "ambient/levels/citadel/strange_talk5.wav")
 	if GAMEMODE.ActiveRoamer == entNPC then GAMEMODE.ActiveRoamer = nil end

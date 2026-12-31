@@ -136,7 +136,9 @@ local NPC = QuestGiver("quest_maren", "Maren Holt", "Smuggler of Kaelmoor", "mod
 	"quest_maren_wat",
 	"quest_maren_crag",
 	"quest_maren_tolls",
+	"quest_maren_gully",
 	"quest_maren_nightcrossing",
+	"quest_maren_grimhide",
 })
 Register.NPC(NPC)
 
@@ -149,6 +151,7 @@ local NPC = QuestGiver("quest_bryn", "Bryn Tallow", "Corporal of the Dunmarrow L
 	"quest_bryn_knoll",
 	"quest_bryn_pay",
 	"quest_bryn_hangman",
+	"quest_bryn_greyrun",
 })
 Register.NPC(NPC)
 
@@ -156,10 +159,12 @@ local NPC = QuestGiver("quest_halvard", "Halvard Grey", "Envoy of Vestergrim", "
 	"quest_halvard_proof",
 	"quest_halvard_honour",
 	"quest_halvard_count",
+	"quest_halvard_furs",
 	"quest_halvard_manifests",
 	"quest_halvard_bowmen",
 	"quest_halvard_seal",
 	"quest_halvard_kingsown",
+	"quest_halvard_pickets",
 	"quest_halvard_aldric",
 })
 NPC.Voice = "keeper_groan"
@@ -178,6 +183,7 @@ NPC.PhaseUntil = "quest_grell_dispatch"
 Register.NPC(NPC)
 
 local NPC = QuestGiver("quest_aldric_siege", "Aldric of Kaelmoor", "Lord of Kaelmoor", "models/Humans/Group03/Male_06.mdl", {
+	"quest_aldric_council",
 	"quest_siege_gate",
 	"quest_siege_wall",
 	"quest_siege_sworn",
@@ -187,6 +193,16 @@ local NPC = QuestGiver("quest_aldric_siege", "Aldric of Kaelmoor", "Lord of Kael
 })
 NPC.Voice = "hero"
 NPC.PhaseAfter = "quest_grell_dispatch"
+Register.NPC(NPC)
+
+local NPC = QuestGiver("quest_hakon", "Hakon Fell", "Huntsman of the Northmoor", "models/Humans/Group03/Male_08.mdl", {
+	"quest_hakon_wolves",
+	"quest_hakon_lynx",
+	"quest_hakon_bears",
+	"quest_hakon_blackfang",
+	"quest_hakon_snowmaw",
+})
+NPC.Voice = "keeper_groan"
 Register.NPC(NPC)
 
 local NPC = QuickNPC("kaelmoor_retainer", "Kaelmoor Retainer", "npc_breen", "human", nil, Mercs .. "mercveteran.mdl")
@@ -206,6 +222,7 @@ local NPC = QuickNPC("shop_provisioner", "Old Bettany", "npc_breen", "human", ni
 NPC = AddBool(NPC, false, true, true)
 NPC.Title = "Camp Cook"
 NPC.Shop = "shop_provisions"
+NPC.Quest = {"quest_bettany_narpan"}
 NPC.DeathDistance = 14
 Register.NPC(NPC)
 
@@ -221,6 +238,7 @@ local NPC = QuickNPC("shop_smith", "Brannoc Hale", "npc_breen", "human", nil, "m
 NPC = AddBool(NPC, false, true, true)
 NPC.Title = "Master Smith"
 NPC.Shop = "shop_craftsupplies"
+NPC.Quest = {}
 NPC.Voice = "dwarf"
 NPC.DeathDistance = 14
 Register.NPC(NPC)
@@ -315,18 +333,19 @@ Register.NPC(NPC)
 local NPC = MorvaineMelee("morvaine_knight", "Morvaine Knight", 400, RedSide .. "chvrouge.mdl", {"weapon_melee_sword", "armor_shield_round"})
 NPC = AddDrop(NPC, "money", 60, 40, 70)
 NPC = AddDrop(NPC, "dm_morvaine_banner", 35)
-NPC = AddDrop(NPC, "dm_kaelmoor_manifest", 30)
+NPC = AddDrop(NPC, "dm_kaelmoor_manifest", 30, 1, 1, 60)
 NPC = AddDrop(NPC, "armor_shield_round", 3)
 NPC = AddDrop(NPC, "armor_chest_breastplate", 2)
 NPC = AddDrop(NPC, "armor_shoulder_pauldrons", 2)
 NPC = AddMultiplier(NPC, 30, 4)
 Register.NPC(NPC)
 
-local NPC = MorvaineMelee("morvaine_royalguard", "Hallowgate Guard", 400, RedSide .. "groyalrouge.mdl", {"weapon_melee_spear"})
+local NPC = MorvaineMelee("morvaine_royalguard", "Hallowgate Guard", 400, RedSide .. "groyalrouge.mdl", {"weapon_melee_silver_halberd"})
 NPC = AddDrop(NPC, "money", 60, 50, 90)
 NPC = AddDrop(NPC, "dm_morvaine_banner", 35)
-NPC = AddDrop(NPC, "dm_kaelmoor_manifest", 35)
+NPC = AddDrop(NPC, "dm_kaelmoor_manifest", 35, 1, 1, 60)
 NPC = AddDrop(NPC, "weapon_melee_boarspear", 3)
+NPC = AddDrop(NPC, "weapon_melee_silver_halberd", 2, 1, 1, 64)
 NPC = AddDrop(NPC, "armor_helm_greathelm", 2)
 NPC = AddMultiplier(NPC, 34, 5)
 Register.NPC(NPC)
@@ -445,8 +464,8 @@ NPC.Abilities = {
 	{Type = "blink", Behind = true, Range = 550, Interval = 18, FirstDelay = 6, Sound = "npc/fast_zombie/claw_miss1.wav"},
 }
 NPC = AddDrop(NPC, "money", 60, 70, 120)
-NPC = AddDrop(NPC, "dm_gallows_tally", 35)
-NPC = AddDrop(NPC, "dm_council_casket", 20)
+NPC = AddDrop(NPC, "dm_gallows_tally", 35, 1, 1, 70)
+NPC = AddDrop(NPC, "dm_council_casket", 20, 1, 1, 70)
 NPC = AddDrop(NPC, "weapon_melee_shortsword", 2)
 NPC = AddMultiplier(NPC, 20, 5)
 Register.NPC(NPC)
@@ -456,20 +475,22 @@ NPC.HeldItems = {"weapon_ranged_steel_crossbow"}
 NPC.Ranged = {Range = 1500, Interval = 3.2, Windup = 1, Speed = 2600, Spread = 10}
 NPC = AddDrop(NPC, "money", 60, 70, 120)
 NPC = AddDrop(NPC, "item_arrows", 50)
-NPC = AddDrop(NPC, "dm_gallows_tally", 35)
-NPC = AddDrop(NPC, "dm_council_casket", 20)
+NPC = AddDrop(NPC, "dm_gallows_tally", 35, 1, 1, 70)
+NPC = AddDrop(NPC, "dm_council_casket", 20, 1, 1, 70)
 NPC = AddDrop(NPC, "weapon_ranged_steel_crossbow", 2)
 NPC = AddMultiplier(NPC, 16, 5)
 Register.NPC(NPC)
 
 local NPC = GallowsMelee("bandit_headsman", "Gallows Headsman", 350, "mercveteran.mdl", "npc_medieval_axe")
 NPC.Color = {85, 75, 75, 255}
+NPC.HeldItems = {"weapon_melee_glass_greataxe"}
 NPC.Abilities = {
 	{Type = "slam", Interval = 15, Radius = 150, Range = 180, Windup = 1.4, Damage = 1.5, FirstDelay = 6},
 }
 NPC = AddDrop(NPC, "money", 70, 90, 150)
 NPC = AddDrop(NPC, "dm_gallows_tally", 40)
 NPC = AddDrop(NPC, "weapon_melee_silver_beardedaxe", 2)
+NPC = AddDrop(NPC, "weapon_melee_glass_greataxe", 1)
 NPC = AddMultiplier(NPC, 40, 6)
 Register.NPC(NPC)
 
@@ -477,6 +498,7 @@ local NPC = GallowsMelee("bandit_hangman", "Gib Rook", 350, "mercveteran.mdl", "
 NPC.Title = "The Hangman of the Knoll"
 NPC.Boss = true
 NPC.Color = {95, 85, 80, 255}
+NPC.HeldItems = {"weapon_melee_iron_greataxe"}
 NPC.Abilities = {
 	{Type = "slam", Interval = 14, Radius = 160, Range = 190, Windup = 1.4, Damage = 1.6, FirstDelay = 6},
 	{Type = "enrage", Health = 0.35, Damage = 1.4, Line = "Gib Rook: \"There's rope enough for you too!\""},
@@ -485,11 +507,12 @@ NPC = AddDrop(NPC, "money", 100, 150, 260)
 NPC = AddDrop(NPC, "dm_company_toll", 100, 1, 2)
 NPC = AddDrop(NPC, "dm_ashbeads", 100, 1, 2)
 NPC = AddDrop(NPC, "weapon_melee_waraxe", 15)
+NPC = AddDrop(NPC, "weapon_melee_iron_greataxe", 2)
 NPC = AddDrop(NPC, "armor_helm_paddedcoif", 10)
 NPC = AddMultiplier(NPC, 55, 5)
 Register.NPC(NPC)
 
-local NPC = GallowsMelee("bandit_gallowsmaster", "Jasper Crane", 350, "hedgeknight.mdl", "npc_medieval_axe")
+local NPC = GallowsMelee("bandit_gallowsmaster", "Jasper Crane", 800, "hedgeknight.mdl", "npc_medieval_axe")
 NPC.Title = "The Gallowsmaster"
 NPC.Boss = true
 NPC.Color = {80, 70, 70, 255}
@@ -572,7 +595,7 @@ NPC = AddDrop(NPC, "armor_helm_graven", 1)
 NPC = AddMultiplier(NPC, 40, 6)
 Register.NPC(NPC)
 
-local NPC = MorvaineMelee("keep_bladesworn", "Valcrest Bladesworn", 400, RedSide .. "harmesrouge00.mdl", {"weapon_melee_gravensteel_bastard"})
+local NPC = MorvaineMelee("keep_bladesworn", "Valcrest Bladesworn", 400, RedSide .. "harmesrouge00.mdl", {"weapon_melee_gravensteel_zweihander"})
 NPC.Color = {225, 220, 235, 255}
 NPC.Abilities = {
 	{Type = "parry", Interval = 10, FirstDelay = 5, Duration = 1.6, Riposte = 1.4, Range = 240, Quiet = true},
@@ -580,6 +603,7 @@ NPC.Abilities = {
 }
 NPC = AddDrop(NPC, "money", 75, 150, 240)
 NPC = AddDrop(NPC, "weapon_melee_gravensteel_bastard", 2)
+NPC = AddDrop(NPC, "weapon_melee_gravensteel_zweihander", 1)
 NPC = AddDrop(NPC, "armor_shoulder_graven", 1)
 NPC = AddMultiplier(NPC, 28, 7)
 Register.NPC(NPC)
@@ -596,12 +620,13 @@ NPC.Abilities = {
 }
 NPC = AddDrop(NPC, "money", 100, 1500, 2200)
 NPC = AddDrop(NPC, "unique_wallwardens_ring", 8)
+NPC = AddDrop(NPC, "dm_narpan_rim", 100, 1, 1)
 NPC = AddDrop(NPC, "weapon_melee_gravensteel_maul", 15)
 NPC = AddDrop(NPC, "armor_helm_graven", 10)
 NPC = AddMultiplier(NPC, 100, 8)
 Register.NPC(NPC)
 
-local NPC = MorvaineMelee("valcrest_corvin", "Corvin Valcrest", 300, RedSide .. "roirouge.mdl", {"unique_the_other_hand"})
+local NPC = MorvaineMelee("valcrest_corvin", "Corvin Valcrest", 750, RedSide .. "roirouge.mdl", {"unique_the_other_hand"})
 NPC.Title = "The Prince Who Never Lost"
 NPC.Boss = true
 NPC.Abilities = {

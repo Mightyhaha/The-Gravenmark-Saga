@@ -43,10 +43,10 @@ Register.Quest(Quest)
 
 local Quest = NewQuest("quest_dm_caches", "The Old Caches", 6, "quest_dm_rations",
 	"Before Morvaine came, the old levy hid supplies all over this forest, in chests, lockers, anything with a lid. Most were looted years ago, but not all. Search the old chests you find: use one and wait while you dig through it. Bring me two of our levy caches, one per chest. Anything else you find in there, keep.",
-	"Flints, arrowheads, a little coin, and my old quilted belt, of all things. Take it. It never fit me anyway.")
+	"Flints, arrowheads, a little coin, and my old marching boots, of all things. Take them. They never fit me anyway.")
 Quest.ObtainItems = {dm_levy_cache = 2}
 Quest.GainedExp = GM:GetQuestExp(6, "starter")
-Quest.GainedItems = {[GM:GetQuestGear("slot_waist", 6)] = 1, money = GM:GetQuestMoney(6, "starter")}
+Quest.GainedItems = {[GM:GetQuestGear("slot_boots", 6)] = 1, money = GM:GetQuestMoney(6, "starter")}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_trifecta_banners", "Wardens on the Road", 8, "quest_dm_caches",
@@ -62,7 +62,7 @@ local Quest = NewQuest("quest_dm_turncloaks", "Turncloaks in the Pines", 10, "qu
 	"A sad business. They were farmers once, like half this camp. Here, a proper blade. That rusty thing is an insult to your arm.")
 Quest.Kill = {bandit_deserter = 6}
 Quest.GainedExp = GM:GetQuestExp(10, "starter")
-Quest.GainedItems = {[GM:GetQuestGear("sword", 10)] = 1}
+Quest.GainedItems = {[GM:GetQuestGear("sword", 10)] = 1, money = GM:GetQuestMoney(10, "starter")}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_dm_coinpurses", "Blood Money", 12, "quest_dm_turncloaks",
@@ -83,10 +83,10 @@ Register.Quest(Quest)
 
 local Quest = NewQuest("quest_dm_blackjory", "Black Jory", 16, "quest_dm_ironforthelevy",
 	"The brigands have a chief now: Black Jory, a Vestergrim deserter who's done well enough to buy himself a shield. Kill him, and thin out his forest brigands while you're at it. Five brigands, and Jory.",
-	"Jory's dead? Vestergrim won't miss him, and neither will I. Take this hand axe. It's better than anything he was carrying. I'll have more work for you soon, but not yet. Until then, go and see Corporal Tallow. She's camped with Maren Holt at the west mouth of the old mine, north of the hill, and she's always short of hands.")
+	"Jory's dead? Vestergrim won't miss him, and neither will I. Take this war axe. It's better than anything he was carrying. I'll have more work for you soon, but not yet. Until then, go and see Corporal Tallow. She's camped with Maren Holt at the west mouth of the old mine, north of the hill, and she's always short of hands.")
 Quest.Kill = {bandit_brigand = 5, bandit_jory = 1}
-Quest.GainedExp = GM:GetQuestExp(16, "main")
-Quest.GainedItems = {[GM:GetQuestGear("axe", 16)] = 1, money = GM:GetQuestMoney(16, "main")}
+Quest.GainedExp = GM:GetQuestExp(16, "starter")
+Quest.GainedItems = {[GM:GetQuestGear("axe", 16)] = 1, money = GM:GetQuestMoney(16, "starter")}
 Register.Quest(Quest)
 
 local Quest = NewQuest("quest_dm_sealedletter", "A Letter for the Lord", 19, "quest_dm_blackjory",
@@ -103,6 +103,6 @@ if game.GetMap() == "rp_bremergard_forest" then
 		{Text = "Come out in the mine at Ulric's camp", Position = Vector(-12852, 3528, -1031), Radius = 600},
 	}
 end
-Quest.GainedExp = GM:GetQuestExp(19, "main")
-Quest.GainedItems = {money = GM:GetQuestMoney(19, "main")}
+Quest.GainedExp = GM:GetQuestExp(19, "starter")
+Quest.GainedItems = {money = GM:GetQuestMoney(19, "starter")}
 Register.Quest(Quest)

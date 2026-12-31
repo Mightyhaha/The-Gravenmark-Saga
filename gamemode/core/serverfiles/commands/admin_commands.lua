@@ -6,7 +6,6 @@ function GM:ChangeMapTimed(NewMap, MapChangeDelay)
 			ply:SaveGameNow()
 		end
 	end
-	GAMEMODE.StopSaving = true
 	for _, ply in ipairs(player.GetAll()) do
 		if IsValid(ply) then
 			ply:CreateNotification("Server changing map to " .. NewMap .. " in " .. MapChangeDelay .. " seconds")
@@ -17,14 +16,17 @@ function GM:ChangeMapTimed(NewMap, MapChangeDelay)
 			end
 		end
 	end
-	timer.Simple(MapChangeDelay, function() game.ConsoleCommand("changelevel " .. NewMap .. "\n") end)
+	timer.Simple(MapChangeDelay, function()
+		for _, ply in ipairs(player.GetAll()) do ply:SaveGameNow() end
+		GAMEMODE.StopSaving = true
+		RunConsoleCommand("changelevel", NewMap)
+	end)
 end
 concommand.Add("UD_Admin_ChangeMap", function(ply, command, args)
-	if (not IsValid(ply) or ply:IsAdmin()) and args[1] then
-		local NewMap = args[1]
-		local MapChangeDelay = tonumber(args[2]) or 10
-		GAMEMODE:ChangeMapTimed(NewMap, MapChangeDelay)
-	end
+	if IsValid(ply) and not ply:IsAdmin() then return end
+	local NewMap = args[1]
+	if not NewMap or not string.match(NewMap, "^[%w_%-]+$") or not file.Exists("maps/" .. NewMap .. ".bsp", "GAME") then return end
+	GAMEMODE:ChangeMapTimed(NewMap, math.Clamp(math.floor(tonumber(args[2]) or 10), 1, 120))
 end)
 
 function GM:AdminBackup()

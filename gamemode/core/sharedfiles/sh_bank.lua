@@ -6,11 +6,11 @@ function Player:GetBankSize()
 end
 function Player:GetBankTotalSize() return 50 end
 
-function Player:AddItemToBank(Item, Amount)
+function Player:AddItemToBank(Item, Amount, boolForce)
 	if not IsValid(self) or not self.Data then return false end
 	local ItemTable = ItemTable(Item)
 	if not ItemTable then return false end
-	if self:HasBankRoomFor({[Item] = Amount}) then
+	if boolForce or self:HasBankRoomFor({[Item] = Amount}) then
 		self.Data.Bank = self.Data.Bank or {}
 		local NewTotal = (self.Data.Bank[Item] or 0) + Amount
 		self.Data.Bank[Item] = math.max(NewTotal, 0)
@@ -60,6 +60,6 @@ end
 
 if CLIENT then
 	net.Receive("UD_UpdateBankItem", function()
-		LocalPlayer():AddItemToBank(net.ReadString(), net.ReadDouble())
+		LocalPlayer():AddItemToBank(net.ReadString(), net.ReadDouble(), true)
 	end)
 end

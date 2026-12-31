@@ -18,3 +18,7 @@ function GM:PlayerCanSeePlayersChat(Text, TeamOnly, Listener, Speaker)
 	if GAMEMODE.ChatDistance and Listener:GetPos():Distance(Speaker:GetPos()) >= GAMEMODE.ChatDistance then return false end --Too Far
 	return true
 end
+
+concommand.Add("UD_ToggleSquadChat", function(ply)
+	if IsValid(ply) then ply:SetNWBool("SquadChat", not ply:GetNWBool("SquadChat")) end
+end)

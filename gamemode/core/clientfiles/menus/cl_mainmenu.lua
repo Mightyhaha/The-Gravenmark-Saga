@@ -12,6 +12,7 @@ function PANEL:Init()
 	self.TabSheet = CreateGenericTabPanel(self.Frame)
 	self.InventoryTab = self.TabSheet:NewTab("Inventory", "inventorytab", "icon16/user.png", "Manipulate your items")
 	self.SkillsTab = self.TabSheet:NewTab("Skills", "skillstab", "icon16/star.png", "Spend your skill points")
+	self.QuestsTab = self.TabSheet:NewTab("Quests", "queststab", "icon16/book.png", "Your quest journal")
 	self.CharacterTab = self.TabSheet:NewTab("Character", "charactertab", "icon16/user.png", "Customize your character")
 	self.PlayersTab = self.TabSheet:NewTab("Players", "playerstab", "icon16/group.png", "List of players")
 	self.AchievementsTab = self.TabSheet:NewTab("Achievements", "achievementstab", "icon16/award_star_gold_1.png", "Achievements and titles")
@@ -64,6 +65,7 @@ function GM:OnSpawnMenuOpen()
 	GAMEMODE.MainMenu.CharacterTab:LoadHeader()
 	GAMEMODE.MainMenu.CharacterTab:LoadMasters()
 	GAMEMODE.MainMenu.AchievementsTab:Refresh()
+	if IsValid(GAMEMODE.MainMenu.QuestsTab) then GAMEMODE.MainMenu.QuestsTab:Refresh() end
 	RunConsoleCommand("UD_RequestAchievements")
 end
 
@@ -102,14 +104,19 @@ function GM:DisplayPrompt(Type, Title, OkPressed, Amount)
 		GAMEMODE.AcctivePrompt = nil
 	end
 	if Type == "number" then
+		if type(Amount) == "string" then Amount = LocalPlayer().Data.Inventory[Amount] end
+		Amount = math.max(math.floor(tonumber(Amount) or 1), 1)
 		local PromptVarPicker = CreateGenericSlider(GAMEMODE.AcctivePrompt, "Amount", 1, Amount, 0)
 		PromptVarPicker:SetPos(5, 25)
 		PromptVarPicker:SetWide(GAMEMODE.AcctivePrompt:GetWide() - 10)
-		if type(Amount) == "string" then Amount = LocalPlayer().Data.Inventory[Amount] end
+		PromptVarPicker:SetValue(1)
 		AcceptButton.DoClick = function()
-			OkPressed(math.Clamp(PromptVarPicker:GetValue(), 1, Amount))
+			OkPressed(math.Clamp(math.Round(tonumber(PromptVarPicker:GetValue()) or 1), 1, Amount))
 			GAMEMODE.AcctivePrompt:Close()
 			GAMEMODE.AcctivePrompt = nil
+		end
+		if IsValid(PromptVarPicker.TextArea) then
+			PromptVarPicker.TextArea.OnEnter = function() AcceptButton.DoClick() end
 		end
 		AcceptButton:SetPos(5, PromptVarPicker:GetTall() + 25 + 5)
 		CancelButton:SetPos(GAMEMODE.AcctivePrompt:GetWide() / 2 + 2.5, PromptVarPicker:GetTall() + 25 + 5)

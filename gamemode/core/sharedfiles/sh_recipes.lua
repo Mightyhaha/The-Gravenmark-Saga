@@ -122,9 +122,23 @@ function Player:CanMake(strRecipe)
 end
 
 if SERVER then
+	function Player:StopCraftRepeat()
+		self.UD_CraftRepeat = 0
+		self:SetNWInt("UD_CraftLeft", 0)
+	end
+
 	function Player:CraftRecipe(strRecipe)
-		if not self:CanMake(strRecipe) then return false end
+		if not self:CanMake(strRecipe) then
+			self:StopCraftRepeat()
+			return false
+		end
 		local tblRecipeTable = RecipeTable(strRecipe)
+		local flFreed = self:TotalWeightOf(tblRecipeTable.Ingredients) - (self.Weight or 0)
+		if not self:HasRoomFor(tblRecipeTable.Products, -flFreed) then
+			self:CreateNotification("Your pack is too full for " .. tblRecipeTable.PrintName)
+			self:StopCraftRepeat()
+			return false
+		end
 		self:Freeze(true)
 		self.NextCraft = (tblRecipeTable.MakeTime or 0) + CurTime()
 		if tblRecipeTable.MakeTime then
@@ -133,7 +147,10 @@ if SERVER then
 		timer.Simple(tblRecipeTable.MakeTime or 0, function()
 			if not IsValid(self) then return false end
 			self:Freeze(false)
-			if not self:MeetsCraftRequirements(strRecipe) then return false end
+			if not self:MeetsCraftRequirements(strRecipe) then
+				self:StopCraftRepeat()
+				return false
+			end
 			local intChance = tblRecipeTable.Chance or 100
 			local intTotalRequiredMasterLevel = 0
 			local intTotalMasterLevel = 0
@@ -152,14 +169,43 @@ if SERVER then
 						self:AddMaster(strMaster, math.Round(tblRecipeTable.GainExp * (intLevel / self:GetMasterLevel(strMaster))), true)
 					end
 				end
+				if (self.UD_CraftRepeat or 0) <= 0 then self:CreateNotification("You made " .. tblRecipeTable.PrintName) end
 			elseif tblRecipeTable.BadProducts then
 				self:GiveItems(tblRecipeTable.BadProducts)
+				local tblBad = ItemTable(next(tblRecipeTable.BadProducts))
+				self:CreateNotification("It went wrong. You made " .. (tblBad and tblBad.PrintName or "a mess") .. " instead")
+			else
+				self:CreateNotification("It went wrong and the materials were wasted")
 			end
 			local fxdSparks = EffectData()
 			fxdSparks:SetOrigin(self:GetPos() + Vector(0,0,70))
 			util.Effect("cball_explode", fxdSparks)
+			if (self.UD_CraftRepeat or 0) > 0 and self:Alive() then
+				self.UD_CraftRepeat = self.UD_CraftRepeat - 1
+				self:SetNWInt("UD_CraftLeft", self.UD_CraftRepeat)
+				timer.Simple(0.1, function() if IsValid(self) then self:CraftRecipe(strRecipe) end end)
+			else
+				self:StopCraftRepeat()
+			end
 			return true
 		end)
 	end
-	concommand.Add("UD_CraftRecipe", function(ply, command, args) ply:CraftRecipe(args[1]) end)
+	concommand.Add("UD_CraftRecipe", function(ply, command, args)
+		if not IsValid(ply) or not args[1] then return end
+		ply.UD_CraftRepeat = math.Clamp(math.floor(tonumber(args[2]) or 1), 1, 50) - 1
+		ply:SetNWInt("UD_CraftLeft", ply.UD_CraftRepeat)
+		ply:CraftRecipe(args[1])
+	end)
+	concommand.Add("UD_CraftStop", function(ply)
+		if IsValid(ply) and (ply.UD_CraftRepeat or 0) > 0 then
+			ply:StopCraftRepeat()
+			ply:CreateNotification("You stop after this one")
+		end
+	end)
+	hook.Add("EntityTakeDamage", "UD_CraftInterrupt", function(entVictim)
+		if entVictim:IsPlayer() and (entVictim.UD_CraftRepeat or 0) > 0 then
+			entVictim:StopCraftRepeat()
+			entVictim:CreateNotification("Crafting stopped: you were hit")
+		end
+	end)
 end

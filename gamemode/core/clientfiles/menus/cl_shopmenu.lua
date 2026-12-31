@@ -69,11 +69,8 @@ function PANEL:LoadPlayer()
 	if Inventory["money"] and Inventory["money"] > 0 then
 		self:AddItem(self.PlayerInventoryPanel, "money", Inventory["money"], "sell")
 	end
-	for Item, Amount in pairs(Inventory) do
-		if Amount > 0 and Item ~= "money" then
-			local ItemTable = ItemTable(Item)
-			self:AddItem(self.PlayerInventoryPanel, Item, Amount, "sell", ItemTable.SellPrice)
-		end
+	for _, Item in ipairs(GAMEMODE:GetSortedItemKeys(Inventory)) do
+		self:AddItem(self.PlayerInventoryPanel, Item, Inventory[Item], "sell", ItemTable(Item).SellPrice)
 	end
 end
 

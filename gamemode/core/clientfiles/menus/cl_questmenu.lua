@@ -31,14 +31,43 @@ local function TurnInName(QuestTable)
 	return NPCTable and NPCTable.PrintName or QuestTable.TurnInNPC
 end
 
+function GM:GetQuestTurnInName(QuestTable)
+	return TurnInName(QuestTable)
+end
+
+local function QuestRank(strQuest, strNPC)
+	local ply = LocalPlayer()
+	local tblQuest = QuestTable(strQuest)
+	local Info = ply:GetQuest(strQuest)
+	if Info and Info.Done then return 5 end
+	if Info then
+		if (not tblQuest.TurnInNPC or tblQuest.TurnInNPC == strNPC) and ply:HasMetQuestObjectives(strQuest) then return 1 end
+		return 3
+	end
+	if ply:CanAcceptQuest(strQuest) then return 2 end
+	return 4
+end
+
 function PANEL:LoadQuests(Quests, NPCName)
 	Quests = self.QuestTable or Quests
 	self.QuestTable = Quests
 	self.NPCName = self.NPCName or NPCName
 	self.QuestList:Clear()
+	local Ordered = {}
 	for _, quest in pairs(Quests) do
 		local QuestTable = QuestTable(quest)
-		if not QuestTable.QuestNeeded or (QuestTable.QuestNeeded and LocalPlayer():HasCompletedQuest(QuestTable.QuestNeeded)) then
+		if QuestTable and (not QuestTable.QuestNeeded or LocalPlayer():HasCompletedQuest(QuestTable.QuestNeeded)) then
+			table.insert(Ordered, {Quest = quest, Rank = QuestRank(quest, self.NPCName), Index = #Ordered + 1})
+		end
+	end
+	table.sort(Ordered, function(a, b)
+		if a.Rank ~= b.Rank then return a.Rank < b.Rank end
+		return a.Index < b.Index
+	end)
+	for _, Entry in ipairs(Ordered) do
+		local quest = Entry.Quest
+		local QuestTable = QuestTable(quest)
+		do
 			local questbutton = vgui.Create("FListItem")
 			questbutton:SetHeaderSize(20)
 			questbutton:SetFont("UD_ThemeLabel")
@@ -60,6 +89,12 @@ function PANEL:LoadQuests(Quests, NPCName)
 								RunConsoleCommand("UD_TurnInQuest", quest)
 								self:SellectQuest(quest)
 							end)
+						elseif LocalPlayer():HasMetQuestObjectives(quest) then
+							local TurnInButton = questbutton:AddButton("gui/arrow_in", "Pack too full: free up " .. LocalPlayer():QuestRewardOverweight(quest) .. " weight", function()
+								RunConsoleCommand("UD_TurnInQuest", quest)
+								self:SellectQuest(quest)
+							end)
+							TurnInButton:SetAlpha(100)
 						else
 							local TurnInButton = questbutton:AddButton("gui/arrow_in", "Complete the quest first!", function() end)
 							TurnInButton:SetAlpha(100)
@@ -72,68 +107,78 @@ function PANEL:LoadQuests(Quests, NPCName)
 			self.QuestList:AddItem(questbutton)
 		end
 	end
+	local strShow = self.SelectedQuest or (Ordered[1] and Ordered[1].Quest)
+	if strShow then self:SellectQuest(strShow) end
 end
 
 function PANEL:SellectQuest(Quest)
-	self.QuestDescription:Clear()
+	self.SelectedQuest = Quest
+	GAMEMODE:FillQuestDescription(self.QuestDescription, Quest, self.ItemIconSize)
+end
+
+function GM:FillQuestDescription(pnlList, Quest, intIconSize)
+	pnlList:Clear()
 	local quest = QuestTable(Quest)
 	local PlayerQuestTable = LocalPlayer():GetQuest(Quest) or {}
 	if not quest or not PlayerQuestTable then return end
-	self.QuestDescription:AddItem(CreateGenericLabel(nil, "UD_ThemeHeader", quest.PrintName, Theme.Ink))
-	self.QuestDescription:AddItem(CreateGenericLabel(nil, "UD_ThemeBody", quest.Story, Theme.Ink))
+	pnlList:AddItem(CreateGenericLabel(nil, "UD_ThemeHeader", quest.PrintName, Theme.Ink))
+	pnlList:AddItem(CreateGenericLabel(nil, "UD_ThemeBody", quest.Story, Theme.Ink))
 	if PlayerQuestTable.Done and quest.TurnInStory then
-		self.QuestDescription:AddItem(CreateGenericLabel(nil, "UD_ThemeBody", quest.TurnInStory, Theme.Ink))
+		pnlList:AddItem(CreateGenericLabel(nil, "UD_ThemeBody", quest.TurnInStory, Theme.Ink))
 	end
 	for NPC, Amount in pairs(quest.Kill or {}) do
 		local NPCTable = NPCTable(NPC)
 		local KillTable = PlayerQuestTable.Kills or {}
 		local KillsGot = KillTable[NPC] or 0
-		local Text = "Kill " .. math.Clamp(KillsGot, 0, Amount) .. "/" .. Amount .. " " .. NPCTable.PrintName
+		local Text = "Kill " .. math.Clamp(KillsGot, 0, Amount) .. "/" .. Amount .. " " .. (NPCTable and NPCTable.PrintName or NPC)
 		if PlayerQuestTable.Done or KillsGot >= Amount then Text = Text .. " (Done)" end
-		self.QuestDescription:AddItem(ObjectiveLabel(Text))
+		pnlList:AddItem(ObjectiveLabel(Text))
 	end
 	for Item, Amount in pairs(quest.ObtainItems or {}) do
 		local ItemTable = ItemTable(Item)
 		local ItemsGot = LocalPlayer():GetItem(Item) or 0
-		local Text = "Get " .. math.Clamp(ItemsGot, 0, Amount) .. "/" .. Amount .. " " .. ItemTable.PrintName
+		local Text = "Get " .. math.Clamp(ItemsGot, 0, Amount) .. "/" .. Amount .. " " .. (ItemTable and ItemTable.PrintName or Item)
 		if PlayerQuestTable.Done or ItemsGot >= Amount then Text = Text .. " (Done)" end
-		self.QuestDescription:AddItem(ObjectiveLabel(Text))
+		pnlList:AddItem(ObjectiveLabel(Text))
 	end
 	for intStep, Step in ipairs(quest.Route or {}) do
 		local Text = Step.Text
 		if PlayerQuestTable.Done or intStep <= (tonumber(PlayerQuestTable.Route) or 0) then Text = Text .. " (Done)" end
-		self.QuestDescription:AddItem(ObjectiveLabel(Text))
+		pnlList:AddItem(ObjectiveLabel(Text))
 	end
 	if quest.TurnInNPC then
 		local Text = "Speak to " .. TurnInName(quest)
 		if PlayerQuestTable.Done then Text = Text .. " (Done)" end
-		self.QuestDescription:AddItem(ObjectiveLabel(Text))
+		pnlList:AddItem(ObjectiveLabel(Text))
 	end
-	self.QuestDescription:AddItem(CreateGenericLabel(nil, "UD_ThemeLabel", "Rewards:", Theme.Ink))
+	if LocalPlayer():HasMetQuestObjectives(Quest) and not LocalPlayer():HasRoomForQuestReward(Quest) then
+		pnlList:AddItem(CreateGenericLabel(nil, "UD_ThemeLabel", "Your pack is too full for the reward. Free up " .. LocalPlayer():QuestRewardOverweight(Quest) .. " weight first.", Theme.InkRed))
+	end
+	pnlList:AddItem(CreateGenericLabel(nil, "UD_ThemeLabel", "Rewards:", Theme.Ink))
 	if (quest.GainedExp or 0) > 0 then
-		self.QuestDescription:AddItem(CreateGenericLabel(nil, nil, quest.GainedExp .. " Exp", Theme.InkSoft))
+		pnlList:AddItem(CreateGenericLabel(nil, nil, quest.GainedExp .. " Exp", Theme.InkSoft))
 	end
 	for Master, Amount in SortedPairs(quest.GainedMasters or {}) do
 		local MasterTable = MasterTable(Master)
-		self.QuestDescription:AddItem(CreateGenericLabel(nil, nil, Amount .. " " .. (MasterTable and MasterTable.PrintName or Master) .. " exp", Theme.InkSoft))
+		pnlList:AddItem(CreateGenericLabel(nil, nil, Amount .. " " .. (MasterTable and MasterTable.PrintName or Master) .. " exp", Theme.InkSoft))
 	end
 	local ItemReward = nil
 	for Item, Amount in pairs(quest.GainedItems or {}) do
 		if not ItemReward then
 			ItemReward = CreateGenericList(nil, 1, true, false)
-			ItemReward:SetTall(self.ItemIconSize + 2)
+			ItemReward:SetTall(intIconSize + 2)
 			ItemReward.Paint = function() end
-			self.QuestDescription:AddItem(ItemReward)
+			pnlList:AddItem(ItemReward)
 		end
 		local ItemTable = ItemTable(Item)
 		local Item = vgui.Create("FIconItem")
-		Item:SetSize(self.ItemIconSize, self.ItemIconSize)
-		Item:SetItem(ItemTable, Amount, "")
+		Item:SetSize(intIconSize, intIconSize)
+		Item:SetItem(ItemTable, Amount, "none")
 		Item:SetDragable(false)
 		ItemReward:AddItem(Item)
 	end
 
-	self.QuestDescription:InvalidateLayout()
+	pnlList:InvalidateLayout()
 end
 
 function PANEL:AddShopButton(strShop)

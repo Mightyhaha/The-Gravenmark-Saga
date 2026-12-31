@@ -43,7 +43,12 @@ end
 
 if SERVER then
 	local function PlayerSpawnHook(ply)
+		if IsValid(ply.UD_ViewEntity) then
+			ply:SetViewEntity(ply.UD_ViewEntity)
+			return
+		end
 		local ViewEntity = ents.Create("prop_dynamic")
+		ply.UD_ViewEntity = ViewEntity
 		ViewEntity:SetModel("models/error.mdl")
 		ViewEntity:Spawn()
 		ViewEntity:SetMoveType(MOVETYPE_NONE)

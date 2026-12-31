@@ -1,5 +1,5 @@
 GM.ClashSoundFolder = "gravenmark/clash"
-GM.ClashSoundGroups = {sword = "sword", axe = "axe", spear = "spear", hammer = "mace"}
+GM.ClashSoundGroups = {sword = "sword", axe = "axe", spear = "spear", hammer = "mace", greatsword = "sword", greataxe = "axe", halberd = "spear"}
 GM.ClashSounds = {}
 
 for _, strGroup in pairs(GM.ClashSoundGroups) do
@@ -14,7 +14,7 @@ end
 
 GM.SwingSoundFolder = "gravenmark/swing"
 GM.SwingFallback = {"npc/zombie/claw_miss1.wav", "npc/zombie/claw_miss2.wav", "npc/vort/claw_swing1.wav", "npc/vort/claw_swing2.wav"}
-GM.SwingPitch = {sword = {100, 112}, axe = {88, 98}, spear = {104, 116}, hammer = {74, 84}}
+GM.SwingPitch = {sword = {100, 112}, axe = {88, 98}, spear = {104, 116}, hammer = {74, 84}, greatsword = {84, 94}, greataxe = {76, 86}, halberd = {92, 102}}
 GM.SwingSounds = {}
 
 for strClass in pairs(GM.SwingPitch) do
@@ -54,6 +54,7 @@ end
 
 if SERVER then
 	concommand.Add("UD_Dev_ClashTest", function(ply, cmd, args)
+		if IsValid(ply) and not (game.SinglePlayer() or ply:IsAdmin()) then return end
 		for strGroup, tblFiles in SortedPairs(GAMEMODE.ClashSounds) do
 			print("[Clash] " .. strGroup .. ": " .. #tblFiles .. " sounds" .. (tblFiles[1] and (", e.g. " .. tblFiles[1]) or ""))
 		end
@@ -66,7 +67,7 @@ end
 
 GM.ClashShare = 0.4
 GM.BodyHitSounds = {"physics/flesh/flesh_impact_hard1.wav", "physics/flesh/flesh_impact_hard2.wav", "physics/flesh/flesh_impact_hard3.wav", "physics/flesh/flesh_impact_hard4.wav", "physics/flesh/flesh_impact_hard5.wav", "physics/flesh/flesh_impact_hard6.wav"}
-GM.BodyHitPitch = {sword = {100, 110}, axe = {88, 96}, spear = {104, 114}, hammer = {72, 82}}
+GM.BodyHitPitch = {sword = {100, 110}, axe = {88, 96}, spear = {104, 114}, hammer = {72, 82}, greatsword = {84, 94}, greataxe = {76, 84}, halberd = {92, 100}}
 
 function GM:PlayClashSound(tblWeapon, trcTrace)
 	if not tblWeapon or not tblWeapon.Melee or not trcTrace then return end

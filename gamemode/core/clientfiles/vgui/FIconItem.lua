@@ -43,7 +43,7 @@ function PANEL:OnMouseReleased(mousecode)
 	end
 	if mousecode == MOUSE_LEFT then
 		if GAMEMODE.DraggingPanel then
-			if GAMEMODE.HoveredIcon then
+			if IsValid(GAMEMODE.HoveredIcon) and GAMEMODE.HoveredIcon.DoDropedOn then
 				GAMEMODE.HoveredIcon.DoDropedOn()
 			end
 			GAMEMODE.DraggingPanel = nil
@@ -104,6 +104,12 @@ function PANEL:Paint(w, h)
 		surface.SetTextPos(w - width - 2, h - tall - 1)
 		surface.DrawText(tostring(self.Text))
 	end
+	if self.CountText then
+		surface.SetFont("DefaultFixedOutline")
+		surface.SetTextColor(255, 255, 255, 255)
+		surface.SetTextPos(2, 1)
+		surface.DrawText(tostring(self.CountText))
+	end
 
 	-- spawnicon hover effect
 	self.OverlayFade = math.Clamp((self.OverlayFade or 0) - RealFrameTime() * 640 * 2, 0, 255)
@@ -158,6 +164,283 @@ function PANEL:SetColor(Color)
 	self.Color = Color
 end
 
+local RarityInk = {
+	uncommon = Color(36, 128, 22),
+	rare = Color(18, 86, 180),
+	epic = Color(122, 42, 182),
+	legendary = Color(204, 98, 0),
+}
+
+local StatOrder = {stat_maxhealth = 1, stat_strength = 2, stat_dexterity = 3, stat_agility = 4, stat_intellect = 5, stat_luck = 6, stat_maxweight = 7, stat_movespeed = 8}
+
+local function FormatAmount(flValue)
+	if math.abs(flValue - math.Round(flValue)) < 0.05 then return string.format("%d", math.Round(flValue)) end
+	return string.format("%.1f", flValue)
+end
+
+local function StatName(strStat)
+	local tblStat = StatTable(strStat)
+	return tblStat and tblStat.PrintName or strStat
+end
+
+local function SortedStats(tblBuffs)
+	local tblKeys = table.GetKeys(tblBuffs or {})
+	table.sort(tblKeys, function(strA, strB)
+		local intA, intB = StatOrder[strA] or 99, StatOrder[strB] or 99
+		if intA ~= intB then return intA < intB end
+		return StatName(strA) < StatName(strB)
+	end)
+	return tblKeys
+end
+
+local function SignedStat(flAmount, strStat)
+	return (flAmount < 0 and "-" or "+") .. FormatAmount(math.abs(flAmount)) .. " " .. StatName(strStat)
+end
+
+local function Seg(Text, clrColor, strFont)
+	return {Text = tostring(Text), Color = clrColor or Theme.Ink, Font = strFont or "UD_ThemeSmall"}
+end
+
+local function AddLine(tblLines, ...)
+	table.insert(tblLines, {...})
+end
+
+local function AddBlank(tblLines)
+	if #tblLines > 0 and #tblLines[#tblLines] > 0 then table.insert(tblLines, {}) end
+end
+
+local function AddText(tblLines, strText, clrColor)
+	for _, strPart in ipairs(string.Explode("\n", strText)) do
+		if string.Trim(strPart) == "" then
+			AddBlank(tblLines)
+		else
+			AddLine(tblLines, Seg(strPart, clrColor))
+		end
+	end
+end
+
+local function StartsWith(strText, strStart)
+	return string.sub(strText, 1, #strStart) == strStart
+end
+
+local function BuildItemTooltip(ItemTable, Amount, UseCommand, Cost)
+	local ply = LocalPlayer()
+	local tblLines = {}
+	local strRarity = GAMEMODE:GetRarity(ItemTable)
+	local clrRarity = RarityInk[strRarity] or Theme.Ink
+	local strName = ItemTable.PrintName or ItemTable.Name or ""
+	if Amount and Amount >= 1000 then strName = strName .. " (x" .. Amount .. ")" end
+	AddLine(tblLines, Seg(strName, clrRarity, "UD_ThemeLabel"))
+
+	local tblInfo = {}
+	local tblRarity = GAMEMODE.Rarities[strRarity]
+	if tblRarity and strRarity ~= "common" then table.insert(tblInfo, Seg(tblRarity.PrintName, clrRarity)) end
+	if ItemTable.Level and ItemTable.Level > 1 then
+		if ItemTable.Level > ply:GetLevel() then
+			table.insert(tblInfo, Seg("Requires level " .. ItemTable.Level, Theme.InkRed))
+		else
+			table.insert(tblInfo, Seg("Level " .. ItemTable.Level, Theme.InkSoft))
+		end
+	end
+	if ItemTable.Weight and ItemTable.Weight > 0 then table.insert(tblInfo, Seg("Weight " .. ItemTable.Weight, Theme.InkSoft)) end
+	if #tblInfo > 0 then
+		local tblRow = {}
+		for intIndex, tblSeg in ipairs(tblInfo) do
+			if intIndex > 1 then table.insert(tblRow, Seg("  ·  ", Theme.InkFaint)) end
+			table.insert(tblRow, tblSeg)
+		end
+		table.insert(tblLines, tblRow)
+	end
+
+	if ItemTable.Desc and ItemTable.Desc ~= "" then AddText(tblLines, ItemTable.Desc, Theme.InkSoft) end
+
+	if ItemTable.Power then
+		local intBullets = ItemTable.NumOfBullets or 1
+		local tblRow = {Seg("Damage: ", Theme.InkSoft), Seg(ItemTable.Power)}
+		if intBullets > 1 then table.insert(tblRow, Seg(" x" .. intBullets)) end
+		if ItemTable.FireRate then table.insert(tblRow, Seg(" (" .. FormatAmount(ItemTable.Power * intBullets * ItemTable.FireRate) .. " per second)", Theme.InkSoft)) end
+		table.insert(tblLines, tblRow)
+	end
+	if ItemTable.FireRate then AddLine(tblLines, Seg("Speed: ", Theme.InkSoft), Seg(ItemTable.FireRate)) end
+	local tblClass = ItemTable.WeaponClass and GAMEMODE.WeaponClasses[ItemTable.WeaponClass]
+	if tblClass then AddLine(tblLines, Seg("Type: ", Theme.InkSoft), Seg(tblClass.PrintName)) end
+	if ItemTable.CritBonus then AddLine(tblLines, Seg("+" .. math.Round(ItemTable.CritBonus * 100) .. "% critical chance", Theme.InkGreen)) end
+	if ItemTable.Range then AddLine(tblLines, Seg("Long reach", Theme.InkGreen)) end
+	if ItemTable.TwoHanded then AddLine(tblLines, Seg("Two-handed (no shield)", Theme.InkSoft)) end
+	if ItemTable.ClipSize and ItemTable.ClipSize >= 0 then AddLine(tblLines, Seg("Clipsize: ", Theme.InkSoft), Seg(ItemTable.ClipSize)) end
+	local tblSlot = ItemTable.Slot and ItemTable.Slot ~= "slot_primaryweapon" and SlotTable(ItemTable.Slot)
+	if tblSlot then AddLine(tblLines, Seg("Slot: ", Theme.InkSoft), Seg(tblSlot.PrintName)) end
+	if ItemTable.Armor then AddLine(tblLines, Seg("Armor: ", Theme.InkSoft), Seg(ItemTable.Armor)) end
+
+	local tblBuffs = ItemTable.SocketBaseBuffs or ItemTable.Buffs or {}
+	for _, strStat in ipairs(SortedStats(tblBuffs)) do
+		local flAmount = tonumber(tblBuffs[strStat]) or 0
+		AddLine(tblLines, Seg(SignedStat(flAmount, strStat), flAmount < 0 and Theme.InkRed or Theme.InkGreen))
+	end
+
+	if GAMEMODE.AddSocketTooltip then
+		for _, strSocket in ipairs(string.Explode("\n", GAMEMODE:AddSocketTooltip("", ItemTable))) do
+			local strGem, strParts = string.match(strSocket, "^Socket: (.-) %((.*)%)$")
+			if strGem then
+				AddLine(tblLines, Seg("Socket: ", Theme.InkSoft), Seg(strGem), Seg(" (" .. strParts .. ")", Theme.InkGreen))
+			elseif strSocket ~= "" then
+				AddLine(tblLines, Seg(strSocket, Theme.InkFaint))
+			end
+		end
+	end
+
+	if ItemTable.PowerDesc then AddText(tblLines, ItemTable.PowerDesc, Theme.InkGreen) end
+	if ItemTable.Lore then
+		AddBlank(tblLines)
+		AddText(tblLines, "\"" .. ItemTable.Lore .. "\"", Theme.InkFaint)
+	end
+
+	local SetTable = EquipmentSetTable(ItemTable.Set) or {}
+	if SetTable.Items then
+		local intWorn = 0
+		for _, strItem in ipairs(SetTable.Items) do
+			if ply:IsWearingPiece(strItem) then intWorn = intWorn + 1 end
+		end
+		local boolFull = intWorn >= #SetTable.Items
+		AddBlank(tblLines)
+		AddLine(tblLines, Seg("Set: " .. (SetTable.PrintName or ItemTable.Set), Theme.InkBlue), Seg(" (" .. intWorn .. "/" .. #SetTable.Items .. ")", Theme.InkSoft))
+		for _, strItem in ipairs(SetTable.Items) do
+			local SetItemTable = GAMEMODE.DataBase.Items[strItem]
+			if SetItemTable then
+				AddLine(tblLines, Seg(SetItemTable.PrintName or strItem, ply:IsWearingPiece(strItem) and Theme.Ink or Theme.InkFaint))
+			end
+		end
+		for _, strStat in ipairs(SortedStats(SetTable.Buffs)) do
+			local flAmount = tonumber(SetTable.Buffs[strStat]) or 0
+			local clrBonus = boolFull and (flAmount < 0 and Theme.InkRed or Theme.InkGreen) or Theme.InkFaint
+			AddLine(tblLines, Seg("Set bonus: " .. SignedStat(flAmount, strStat), clrBonus))
+		end
+	end
+
+	local strCompare = GAMEMODE.GetComparisonText and GAMEMODE:GetComparisonText(ItemTable)
+	if strCompare then
+		AddBlank(tblLines)
+		for intLine, strLine in ipairs(string.Explode("\n", strCompare)) do
+			local clrLine = intLine == 1 and Theme.Ink or Theme.InkSoft
+			if intLine > 1 then
+				if StartsWith(strLine, "+") or StartsWith(strLine, "Gains") then
+					clrLine = Theme.InkGreen
+				elseif StartsWith(strLine, "-") or StartsWith(strLine, "Loses") or StartsWith(strLine, "Two-handed") then
+					clrLine = Theme.InkRed
+				end
+			end
+			AddLine(tblLines, Seg(strLine, clrLine))
+		end
+	end
+
+	if UseCommand == "buy" and Cost > 0 then
+		local boolAfford = ply.Data and ply.Data.Inventory and ply:HasItem("money", Cost)
+		AddBlank(tblLines)
+		AddLine(tblLines, Seg("Buy for ", Theme.InkSoft), Seg(Cost .. " denars", boolAfford and Theme.Ink or Theme.InkRed))
+	end
+	if UseCommand == "sell" and Cost > 0 then
+		AddBlank(tblLines)
+		AddLine(tblLines, Seg("Sell for ", Theme.InkSoft), Seg(Cost .. " denars"))
+	end
+	if (UseCommand == "sell" or UseCommand == "deposit" or UseCommand == "withdraw") and Amount > 1 then
+		AddLine(tblLines, Seg("Shift+double-click: whole stack", Theme.InkFaint))
+	end
+	return tblLines
+end
+
+local TOOLTIP = {}
+TOOLTIP.MaxWidth = 300
+TOOLTIP.BlankHeight = 6
+
+function TOOLTIP:Init()
+	self.Lines = {}
+	self:SetMouseInputEnabled(false)
+	self:SetKeyboardInputEnabled(false)
+	self:SetVisible(false)
+end
+
+function TOOLTIP:SetLines(tblLines)
+	self.Lines = tblLines or {}
+	self.Placed = nil
+	if self:IsVisible() then
+		self:SizeToContents()
+		local pnlParent = self:GetParent()
+		if IsValid(pnlParent) then pnlParent:InvalidateLayout() end
+	end
+end
+
+function TOOLTIP:BuildLayout()
+	local tblPlaced, intWidest, intY = {}, 0, 0
+	for _, tblLine in ipairs(self.Lines) do
+		if #tblLine == 0 then
+			intY = intY + self.BlankHeight
+		else
+			local intX, intRowTall = 0, 0
+			for _, tblSeg in ipairs(tblLine) do
+				surface.SetFont(tblSeg.Font)
+				local _, intTall = surface.GetTextSize("Ag")
+				intRowTall = math.max(intRowTall, intTall)
+				for strToken in string.gmatch(tblSeg.Text, "%s*%S+%s*") do
+					local intW = surface.GetTextSize(strToken)
+					if intX > 0 and intX + surface.GetTextSize(string.TrimRight(strToken)) > self.MaxWidth then
+						intY = intY + intRowTall
+						intX, intRowTall = 0, intTall
+						strToken = string.TrimLeft(strToken)
+						intW = surface.GetTextSize(strToken)
+					end
+					table.insert(tblPlaced, {Text = strToken, Font = tblSeg.Font, Color = tblSeg.Color, X = intX, Y = intY})
+					intWidest = math.max(intWidest, intX + surface.GetTextSize(string.TrimRight(strToken)))
+					intX = intX + intW
+				end
+			end
+			intY = intY + intRowTall
+		end
+	end
+	self.Placed = tblPlaced
+	return intWidest, intY
+end
+
+function TOOLTIP:SizeToContents()
+	local intW, intH = self:BuildLayout()
+	self:SetSize(math.ceil(intW) + 4, math.ceil(intH) + 2)
+end
+
+function TOOLTIP:Paint(w, h)
+	if not self.Placed then self:BuildLayout() end
+	for _, tblPlaced in ipairs(self.Placed) do
+		surface.SetFont(tblPlaced.Font)
+		surface.SetTextColor(tblPlaced.Color.r, tblPlaced.Color.g, tblPlaced.Color.b, tblPlaced.Color.a or 255)
+		surface.SetTextPos(2 + tblPlaced.X, 1 + tblPlaced.Y)
+		surface.DrawText(tblPlaced.Text)
+	end
+end
+vgui.Register("UD_ItemTooltip", TOOLTIP, "Panel")
+
+function PANEL:OnRemove()
+	if IsValid(self.TooltipPanel) then self.TooltipPanel:Remove() end
+end
+
+function PANEL:SetItemTooltip(tblLines)
+	self:SetTooltip(nil)
+	if not IsValid(self.TooltipPanel) then self.TooltipPanel = vgui.Create("UD_ItemTooltip") end
+	self.TooltipPanel:SetLines(tblLines)
+	self:SetTooltipPanel(self.TooltipPanel)
+end
+
+function PANEL:ClearItemTooltip()
+	self:SetTooltipPanel(nil)
+end
+
+local function RunPromptAmount(ItemTable, Amount, Question, Command, CallAmount)
+	if (Amount >= 5) and not CallAmount then
+		GAMEMODE:DisplayPrompt("number", Question, function(ItemAmount)
+			RunConsoleCommand(Command, ItemTable.Name, ItemAmount)
+		end, Amount)
+	else
+		RunConsoleCommand(Command, ItemTable.Name, CallAmount or 1)
+	end
+end
+
 function PANEL:SetItem(ItemTable, Amount, UseCommand, Cost)
 	if not ItemTable then
 		self.RarityColor = nil
@@ -167,6 +450,7 @@ function PANEL:SetItem(ItemTable, Amount, UseCommand, Cost)
 		self:SetRightClick(function() end)
 		self:SetDoubleClick(function() end)
 		self:SetTooltip(nil)
+		self:ClearItemTooltip()
 		return
 	end
 	local Rarity = GAMEMODE.Rarities[GAMEMODE:GetRarity(ItemTable)]
@@ -182,7 +466,7 @@ function PANEL:SetItem(ItemTable, Amount, UseCommand, Cost)
 	if ItemTable.Slot then self.Slot = ItemTable.Slot end
 	if UseCommand == "use" and ItemTable.Dropable then
 		self.DoDropItem = function()
-			self:RunPromptAmount(ItemTable, Amount, "How many to drop", "UD_DropItem")
+			RunPromptAmount(ItemTable, Amount, "How many to drop", "UD_DropItem")
 		end
 	end
 	if UseCommand == "use" and ItemTable.Giveable then
@@ -204,70 +488,36 @@ function PANEL:SetItem(ItemTable, Amount, UseCommand, Cost)
 	end
 	if UseCommand == "sell" then
 		self.DoUseItem = function(AmountToSell)
-			self:RunPromptAmount(ItemTable, Amount, "How many to sell", "UD_SellItem", AmountToSell)
+			AmountToSell = AmountToSell or (input.IsShiftDown() and Amount or nil)
+			local function Sell() RunPromptAmount(ItemTable, Amount, "How many to sell", "UD_SellItem", AmountToSell) end
+			local boolValuable = ItemTable.Slot and (GAMEMODE:GetRarity(ItemTable) ~= "common" or (ItemTable.Gems and #ItemTable.Gems > 0))
+			if boolValuable then
+				local strPrice = (AmountToSell or Amount < 5) and (" for " .. Cost * (AmountToSell or 1) .. " denars") or ""
+				Theme.Query("Sell " .. ItemTable.PrintName .. strPrice .. "?", "Sell", "Sell", Sell, "Keep")
+			else
+				Sell()
+			end
 		end
 	end
 	if UseCommand == "deposit" then
 		self.DoUseItem = function(AmountToDeposit)
-			self:RunPromptAmount(ItemTable, Amount, "How many to deposit", "UD_DepositItem", AmountToDeposit)
+			AmountToDeposit = AmountToDeposit or (input.IsShiftDown() and Amount or nil)
+			RunPromptAmount(ItemTable, Amount, "How many to deposit", "UD_DepositItem", AmountToDeposit)
 		end
 	end
 	if UseCommand == "withdraw" then
 		self.DoUseItem = function(AmountToWithdraw)
-			self:RunPromptAmount(ItemTable, Amount, "How many to withdraw", "UD_WithdrawItem", AmountToWithdraw)
+			AmountToWithdraw = AmountToWithdraw or (input.IsShiftDown() and Amount or nil)
+			RunPromptAmount(ItemTable, Amount, "How many to withdraw", "UD_WithdrawItem", AmountToWithdraw)
 		end
 	end
-	---------ToolTip---------
-	local Tooltip = Format("%s", ItemTable.PrintName)
-	if Amount and Amount >= 1000 then Tooltip = Format("%s (x%s)", Tooltip, Amount) end
-	if ItemTable.Level and ItemTable.Level > 1 then Tooltip = Format("%s (lv. %s)", Tooltip, ItemTable.Level) end
 	if ItemTable.Level and ItemTable.Level > LocalPlayer():GetLevel() then self:SetColor(Red) end
-	if ItemTable.Weight and ItemTable.Weight > 0 then Tooltip = Format("%s (%s Kgs)", Tooltip, ItemTable.Weight) end
-	if self.RarityColor then Tooltip = Format("%s\n%s", Tooltip, Rarity.PrintName) end
-	if ItemTable.Desc then Tooltip = Format("%s\n%s", Tooltip, ItemTable.Desc) end
-	if ItemTable.Power then Tooltip = Format("%s\nDamage: %s", Tooltip, ItemTable.Power) end
-	if ItemTable.NumOfBullets and ItemTable.NumOfBullets > 1 then Tooltip = Format("%sx%s", Tooltip, ItemTable.NumOfBullets) end
-	if ItemTable.FireRate then Tooltip = Format("%s (%s)", Tooltip, ItemTable.Power * ItemTable.NumOfBullets * ItemTable.FireRate) end
-	if ItemTable.FireRate then Tooltip = Format("%s\nSpeed: %s", Tooltip, ItemTable.FireRate) end
-	if ItemTable.WeaponClass and GAMEMODE.WeaponClasses[ItemTable.WeaponClass] then Tooltip = Format("%s\nType: %s", Tooltip, GAMEMODE.WeaponClasses[ItemTable.WeaponClass].PrintName) end
-	if ItemTable.CritBonus then Tooltip = Format("%s\n+%s%% critical chance", Tooltip, math.Round(ItemTable.CritBonus * 100)) end
-	if ItemTable.Range then Tooltip = Format("%s\nLong reach", Tooltip) end
-	if ItemTable.ClipSize and ItemTable.ClipSize >= 0 then Tooltip = Format("%s\nClipsize: %s", Tooltip, ItemTable.ClipSize) end
-	if ItemTable.Slot and ItemTable.Slot ~= "slot_primaryweapon" then Tooltip = Format("%s\nSlot: %s", Tooltip, SlotTable(ItemTable.Slot).PrintName) end
-	if ItemTable.Armor then Tooltip = Format("%s\nArmor: %s", Tooltip, ItemTable.Armor) end
-	for Stat, Amount in pairs(ItemTable.SocketBaseBuffs or ItemTable.Buffs or {}) do
-		local StatTable = StatTable(Stat)
-		Tooltip = Format("%s\n+%s %s", Tooltip, Amount, StatTable.PrintName)
-	end
-	if GAMEMODE.AddSocketTooltip then Tooltip = GAMEMODE:AddSocketTooltip(Tooltip, ItemTable) end
-	if ItemTable.PowerDesc then Tooltip = Format("%s\n%s", Tooltip, ItemTable.PowerDesc) end
-	if ItemTable.Lore then Tooltip = Format("%s\n\n\"%s\"", Tooltip, ItemTable.Lore) end
-	local SetTable = EquipmentSetTable(ItemTable.Set) or {}
-	if SetTable.Items then
-		Tooltip = Format("%s\n\nSet: %s", Tooltip, SetTable.PrintName)
-	end
-	for _, Item in pairs(SetTable.Items or {}) do
-		local SetItemTable = GAMEMODE.DataBase.Items[Item]
-		if SetItemTable then
-			local Wearing = LocalPlayer():IsWearingPiece(Item) and 1 or 0
-			Tooltip = Format("%s\n%s/%s %s", Tooltip, Wearing, 1, SetItemTable.PrintName or Item)
-		end
-	end
-	for Stat, Amount in pairs(SetTable.Buffs or {}) do
-		local StatTable = StatTable(Stat)
-		Tooltip = Format("%s\n+%s %s", Tooltip, Amount, StatTable.PrintName)
-	end
-
-	local strCompare = GAMEMODE.GetComparisonText and GAMEMODE:GetComparisonText(ItemTable)
-	if strCompare then Tooltip = Tooltip .. "\n\n" .. strCompare end
-
-	if UseCommand == "buy" and Cost > 0 then Tooltip = Format("%s\n\nBuy for %s denars", Tooltip, Cost) end
-	if UseCommand == "sell" and Cost > 0 then Tooltip = Format("%s\n\nSell for %s denars", Tooltip, Cost) end
-	self:SetTooltip(Tooltip)
+	self:SetItemTooltip(BuildItemTooltip(ItemTable, Amount, UseCommand, Cost))
 	------Double Click------
 	if self.DoUseItem then self:SetDoubleClick(self.DoUseItem) end
 	-------Right Click-------
 	local menuFunc = function()
+		if UseCommand == "none" then return end
 		GAMEMODE.ActiveMenu = nil
 		GAMEMODE.ActiveMenu = DermaMenu()
 		if UseCommand == "use" and ItemTable.Use and self.DoUseItem then GAMEMODE.ActiveMenu:AddOption("Use", function() self.DoUseItem() end) end
@@ -276,6 +526,8 @@ function PANEL:SetItem(ItemTable, Amount, UseCommand, Cost)
 		if UseCommand == "sell" and Cost > 0 and Amount > 1 then GAMEMODE.ActiveMenu:AddOption("Sell All", function() self.DoUseItem(Amount) end) end
 		if UseCommand == "deposit" and self.DoUseItem then GAMEMODE.ActiveMenu:AddOption("Deposit", function() self.DoUseItem() end) end
 		if UseCommand == "withdraw" and self.DoUseItem then GAMEMODE.ActiveMenu:AddOption("Withdraw", function() self.DoUseItem() end) end
+		if UseCommand == "deposit" and self.DoUseItem and Amount > 1 then GAMEMODE.ActiveMenu:AddOption("Deposit All", function() self.DoUseItem(Amount) end) end
+		if UseCommand == "withdraw" and self.DoUseItem and Amount > 1 then GAMEMODE.ActiveMenu:AddOption("Withdraw All", function() self.DoUseItem(Amount) end) end
 		if UseCommand == "use" and GAMEMODE.AddSocketMenu then GAMEMODE:AddSocketMenu(GAMEMODE.ActiveMenu, ItemTable) end
 		if UseCommand == "use" and ItemTable.Dropable then GAMEMODE.ActiveMenu:AddOption("Drop", function() self.DoDropItem() end) end
 		if UseCommand == "use" and ItemTable.Giveable and player.GetCount() > 1 then
@@ -293,13 +545,7 @@ function PANEL:SetItem(ItemTable, Amount, UseCommand, Cost)
 end
 
 function PANEL:RunPromptAmount(ItemTable, Amount, Question, Command, CallAmount)
-	if (Amount >= 5) and not CallAmount then
-		GAMEMODE:DisplayPrompt("number", Question, function(ItemAmount)
-			RunConsoleCommand(Command, ItemTable.Name, ItemAmount)
-		end, Amount)
-	else
-		RunConsoleCommand(Command, ItemTable.Name, CallAmount or 1)
-	end
+	return RunPromptAmount(ItemTable, Amount, Question, Command, CallAmount)
 end
 
 function PANEL:SetSlot(SlotTable)
@@ -311,6 +557,7 @@ function PANEL:SetSlot(SlotTable)
 	self.IsPaperDollSlot = true
 	self:SetDragable(false)
 	self:SetIcon(nil)
+	self:ClearItemTooltip()
 	self:SetTooltip(Tooltip)
 	self:SetDropedOn(function()
 		local Dragging = GAMEMODE.DraggingPanel
@@ -333,6 +580,7 @@ function PANEL:SetSkill(SkillTable, SkillLevel)
 	if SkillTable.Desc[SkillLevel] then Tooltip = Format("%s\n%s", Tooltip, SkillTable.Desc[SkillLevel]) end
 	if SkillTable.Desc[SkillLevel + 1] and SkillTable.Desc[SkillLevel] then Tooltip = Format("%s\n\n%s", Tooltip, "Next Level") end
 	if SkillTable.Desc[SkillLevel + 1] then Tooltip = Format("%s\n%s", Tooltip, SkillTable.Desc[SkillLevel + 1]) end
+	self:ClearItemTooltip()
 	self:SetTooltip(Tooltip)
 	self:SetIcon(SkillTable.Icon or nil)
 	self:SetText((SkillLevel or 0) .. "/" .. SkillTable.Levels)

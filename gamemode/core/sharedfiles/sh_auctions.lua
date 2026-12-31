@@ -6,11 +6,19 @@ GM.Auctions = {}
 
 if SERVER then
 
+	local function NearAuctioneer(ply)
+		local entNPC = ply.UseTarget
+		if IsValid(entNPC) and entNPC.Auction and entNPC:GetPos():DistToSqr(ply:GetPos()) <= 150 ^ 2 then return true end
+		ply:CreateNotification("Speak to an auctioneer first")
+		return false
+	end
+
 	function GM:AddAuction(Seller, Item, Amount, SellPrice)
-		if not IsValid(Seller) or not Seller:HasItem(Item, Amount) then return false end
+		Amount, SellPrice = math.floor(tonumber(Amount) or 0), math.floor(tonumber(SellPrice) or 0)
+		local tblItem = ItemTable(Item)
+		if not IsValid(Seller) or not tblItem or (tblItem.SellPrice or 0) <= 0 or Amount < 1 or SellPrice < 1 or SellPrice == math.huge then return false end
+		if not NearAuctioneer(Seller) or not Seller:HasItem(Item, Amount) then return false end
 		if not Seller:RemoveItem(Item, Amount) then return false end
-		if (ItemTable(Item).SellPrice or 0) <= 0 then return false end
-		if Amount <= 0 or SellPrice <= 0 then return false end
 		table.insert(GAMEMODE.Auctions, {SellerID = Seller:SteamID(), Item = Item, Amount = Amount, Price = SellPrice, TimeLeft = CleanUpTime})
 		Seller:CreateNotification("You created an auction for " .. Amount .. " " .. ItemTable(Item).PrintName .. " at the price of " .. SellPrice .. ".")
 		Seller:ConCommand("UD_RequestAuctionInfo " .. #GAMEMODE.Auctions)
@@ -30,7 +38,7 @@ if SERVER then
 	end
 
 	function GM:PickUpAuction(PickerUpper, Key)
-		if not IsValid(PickerUpper) or not GAMEMODE.Auctions[Key] then return false end
+		if not IsValid(PickerUpper) or not GAMEMODE.Auctions[Key] or not NearAuctioneer(PickerUpper) then return false end
 		local AuctionTable = GAMEMODE.Auctions[Key]
 		if AuctionTable.TimeLeft <= CleanUpTime - DefaultAuctionTime then
 			if AuctionTable.SellerID == PickerUpper:SteamID() then
@@ -47,7 +55,7 @@ if SERVER then
 	end
 
 	function GM:BuyOutAuction(Buyer, Key)
-		if not IsValid(Buyer) or not GAMEMODE.Auctions[Key] then return false end
+		if not IsValid(Buyer) or not GAMEMODE.Auctions[Key] or not NearAuctioneer(Buyer) then return false end
 		if GAMEMODE.Auctions[Key].SellerID == Buyer:SteamID() then return false end
 		if GAMEMODE.Auctions[Key].TimeLeft <= CleanUpTime - DefaultAuctionTime then return false end
 		local AuctionTable = GAMEMODE.Auctions[Key]
@@ -129,13 +137,9 @@ if SERVER then
 	end)
 
 	concommand.Add("UD_CreateAuction", function(ply, command, args)
-		GAMEMODE:AddAuction(
-			ply,
-			args[1],
-			math.max(tonumber(args[2] or 1), 1),
-			math.max(tonumber(args[3] or 1), 1),
-			tonumber(args[3] or 1)
-		)
+		local intAmount, intPrice = tonumber(args[2]), tonumber(args[3])
+		if not args[1] or not intAmount or not intPrice then return end
+		GAMEMODE:AddAuction(ply, args[1], math.max(intAmount, 1), math.max(intPrice, 1))
 	end)
 
 	concommand.Add("UD_CancelAuction", function(ply, command, args)

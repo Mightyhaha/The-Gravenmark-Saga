@@ -282,5 +282,5 @@ Item = AddStats(Item, 55, 2.2)
 Item = AddSound(Item, "weapons/iceaxe/iceaxe_swing1.wav")
 Item.Level = 20
 Item.Weight = 1
-Item.Sellprice = 5460
+Item.SellPrice = 5460
 Register.Item(Item)

@@ -81,10 +81,8 @@ function PANEL:LoadInventory(Temp)
 	local WorkInv = LocalPlayer().Data.Inventory or {}
 	self.inventorylist:Clear()
 	if WorkInv["money"] and WorkInv["money"] > 0 then self:AddItem("money", WorkInv["money"]) end
-	for item, amount in pairs(WorkInv) do
-		if amount > 0 and item ~= "money" then
-			self:AddItem(item, amount)
-		end
+	for _, item in ipairs(GAMEMODE:GetSortedItemKeys(WorkInv)) do
+		self:AddItem(item, WorkInv[item])
 	end
 
 	for name, slotTable in pairs(GAMEMODE.DataBase.Slots) do
@@ -118,6 +116,10 @@ function PANEL:LoadInventory(Temp)
 			NewStat:SetTextColor(Theme.Ink)
 			NewStat:SetText(stat.PrintName .. " " .. LocalPlayer().Stats[stat.Name])
 			NewStat:SizeToContents()
+			if stat.Desc and stat.Desc ~= "" then
+				NewStat:SetMouseInputEnabled(true)
+				NewStat:SetTooltip(stat.Desc)
+			end
 			self.StatsDisplay:AddItem(NewStat)
 		end
 	end

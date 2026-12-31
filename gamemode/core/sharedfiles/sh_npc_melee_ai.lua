@@ -5,6 +5,8 @@ GM.MeleeAI = {
 	RepathDistance = 80,
 	RepathDelay = 0.5,
 	ChaseRange = 2500,
+	StuckTime = 6,
+	StuckMove = 48,
 	Classes = {"npc_citizen"},
 }
 
@@ -107,9 +109,24 @@ local function DriveMelee(entNPC, entEnemy, Settings)
 	local flBulk = math.max((entEnemy:OBBMaxs().x - entEnemy:OBBMins().x) * 0.5 - 16, 0)
 	if flDist - flBulk <= Settings.Reach and math.abs(vecTo.z) < Settings.ReachHeight then
 		entNPC.UD_ChaseTarget = nil
+		entNPC.UD_ChaseLastPos = nil
 		if entNPC:IsCurrentSchedule(SCHED_MELEE_ATTACK1) then return end
 		entNPC:SetSchedule(SCHED_MELEE_ATTACK1)
 		return
+	end
+
+	if entEnemy:IsPlayer() and entNPC.Position and not entNPC.DontReturn and not entNPC.UD_CineActor and GAMEMODE.SendNPCHome then
+		local flNow = CurTime()
+		local vecNPC = entNPC:GetPos()
+		if not entNPC.UD_ChaseLastPos or flNow - (entNPC.UD_ChaseSeen or 0) > 1 or vecNPC:DistToSqr(entNPC.UD_ChaseLastPos) > Settings.StuckMove ^ 2 then
+			entNPC.UD_ChaseLastPos = vecNPC
+			entNPC.UD_ChaseMovedAt = flNow
+		elseif flNow - (entNPC.UD_ChaseMovedAt or flNow) > Settings.StuckTime and GAMEMODE:SendNPCHome(entNPC) then
+			entNPC.UD_ChaseLastPos = nil
+			entNPC.UD_ChaseTarget = nil
+			return
+		end
+		entNPC.UD_ChaseSeen = flNow
 	end
 
 	if entNPC:IsCurrentSchedule(SCHED_FORCED_GO_RUN) and entNPC.UD_ChaseTarget then

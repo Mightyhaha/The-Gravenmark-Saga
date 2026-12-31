@@ -70,5 +70,5 @@ Register.NPC(NPC)
 local NPC = QuickNPC("shop_books", "Richard", "npc_citizen", "human", nil, "models/Humans/Group03/Male_02.mdl")
 NPC = AddBool(NPC, false, true, true)
 NPC.Shop = "shop_books"
-NPC.Deathdistance = 14
+NPC.DeathDistance = 14
 Register.NPC(NPC)

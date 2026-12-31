@@ -62,29 +62,32 @@ An item with `Item.QuestItem = "<quest name>"` only drops while the killer has t
 
 ### Story NPCs and quests
 
-All of these are placed with the map editor (`UD_Dev_EditMap`). They are defined in `sh_npcs_trifecta.lua`, `sh_quest_dunmarrow_levy.lua`, `sh_quest_trifecta.lua`, `sh_quest_trifecta_allies.lua`, `sh_quest_westroad.lua`, `sh_quest_kaelmoor.lua`, `sh_quest_graveyard.lua`, `sh_quest_pondmill.lua`, `sh_quest_gravenmark.lua` and `sh_items_trifecta.lua` (Edda and Wystan are in `sh_npcs_undead.lua`).
+All of these are placed with the map editor (`UD_Dev_EditMap`). They are defined in `sh_npcs_trifecta.lua`, `sh_quest_dunmarrow_levy.lua`, `sh_quest_trifecta.lua`, `sh_quest_trifecta_allies.lua`, `sh_quest_westroad.lua`, `sh_quest_kaelmoor.lua`, `sh_quest_graveyard.lua`, `sh_quest_pondmill.lua`, `sh_quest_gravenmark.lua`, `sh_quest_northmoor.lua`, `sh_quest_narpan.lua` and `sh_items_trifecta.lua` (Edda and Wystan are in `sh_npcs_undead.lua`).
 
 | NPC | Where | Quests |
 | --- | --- | --- |
 | Sergeant Osric Varne (`quest_sergeant`) | Levy Camp | Levels 1 to 19: gear, first kills, looting, searching chests; ends by sending you to Ulric |
-| Ulric of Dunmarrow (`quest_ulric`) | Ulric's Camp, far west | Levels 22 to 75: the Threefold Council main story; then sends you to Wystan (90), Grell (110) and Aldric at Gravenmark Keep (134) |
-| Maren Holt (`quest_maren`) | The Old Mine Tunnel, by the west mouth | Levels 15 to 40: Kaelmoor smuggling side quests |
-| Bryn Tallow (`quest_bryn`) | The Old Mine Tunnel, beside Maren Holt at the west mouth, (10752, -5632) | Levels 17 to 28: the West Road checkpoint, Red Hal and Hangman's Knoll. Varne sends you to her after Black Jory |
-| Halvard Grey (`quest_halvard`) | The Weeping Statue | Levels 45 to 76: Vestergrim side quests at Ferryman's Rest and Vane's Hold; receives Ulric's council writ, then sends you to Aldric |
+| Ulric of Dunmarrow (`quest_ulric`) | Ulric's Camp, far west | Levels 25 to 74: the Threefold Council main story; then sends you to Wystan (90), Grell (110) and Aldric at Gravenmark Keep (135) |
+| Maren Holt (`quest_maren`) | The Old Mine Tunnel, by the west mouth | Levels 14 to 45: Kaelmoor smuggling side quests, and the bears of Bruin's Gully |
+| Bryn Tallow (`quest_bryn`) | The Old Mine Tunnel, beside Maren Holt at the west mouth, (10752, -5632) | Levels 17 to 35: the West Road checkpoint, Red Hal, Hangman's Knoll and the wolves of The Grey Run. Varne sends you to her after Black Jory |
+| Halvard Grey (`quest_halvard`) | The Weeping Statue | Levels 45 to 76: Vestergrim side quests at Ferryman's Rest, Vane's Hold and Whitefang Wood; receives Ulric's council writ, then sends you to Aldric |
 | Aldric of Kaelmoor (`quest_aldric`) | High ground west of The Great Hideout, (7168, 9472) | Levels 78 to 88: breaking the Gallows Company; ends by sending you to Ulric. Hidden once you finish The Second Copy (see Phasing) |
 | Wystan (`quest_wystan`) | Outside the north gate of the Necromancer's Graveyard, (-11650, -1650) | Levels 92 to 125: clearing the graveyard; the last quest is turned in to Edda |
+| Hakon Fell (`quest_hakon`), "Huntsman of the Northmoor" | A hunter's camp at (12288, 11008) on the moor's south edge, just north-east of The Great Hideout | Levels 92 to 100: hunting the Northmoor once Jasper Crane is dead, ending with Snowmaw and the legendary greatsword Giantslayer (see Legendaries: Giantslayer and Panduril) |
 | Lord Mordecai Grell (`quest_grell`) | High ground north-east of Pond Mill, (-11264, -9216) | Levels 113 to 133: driving the King's Hand out of Pond Mill; ends by sending you to Ulric |
 | Aldric of Kaelmoor (`quest_aldric_siege`) | Siege camp on the field south-east of Gravenmark Keep, (-3456, 8320) | Levels 135 to 149: the siege of Gravenmark Keep, ending with Corvin Valcrest. Shown only after The Second Copy, with three Kaelmoor Retainers (`kaelmoor_retainer`) |
-| Mother Edda (`quest_edda`) | Barrow House, east edge of the field | Levels 36 to 60: the Barrow Dead chain (below); takes the Necromancer's staff at 125 |
+| Mother Edda (`quest_edda`) | Barrow House, east edge of the field | Levels 36 to 60: the Barrow Dead chain (below), with a side branch to the grave-robbers at Smugglers' Hollow; takes the Necromancer's staff at 125 |
 | Hilde Rook (`shop_quartermaster`) | Not placed yet | Sells gear up to level 20 and starter materials |
-| Old Bettany (`shop_provisioner`) | Ulric's Camp | Camp cook, sells food and bedrolls |
-| Brannoc Hale (`shop_smith`) | Ulric's Camp | Master smith, sells every crafting material |
+| Old Bettany (`shop_provisioner`) | Ulric's Camp | Camp cook, sells food and bedrolls. Gives The Skillet That Was Broken (145) |
+| Brannoc Hale (`shop_smith`) | Ulric's Camp | Master smith, sells every crafting material. Takes the hand-in for The Skillet That Was Broken and gives Panduril |
+
+**Traders with quests.** Old Bettany (`NPC.Quest = {"quest_bettany_narpan"}`) and Brannoc Hale (`NPC.Quest = {}`, so he can take a hand-in without giving any quest) have quests as well as a shop, and so does Osgar Reed, the fisher. Using an NPC that has both opens the shop straight away unless you have business there: a quest in its list that you can take or have running, or a running quest that is handed in to it (`HasQuestBusiness` in `init.lua`). Then it opens the quest list as before, with its **Browse wares** button. On the minimap and world map these traders show the quest-giver icon instead of the trader icon.
 
 Enemies are Morvaine (`morvaine_recruit`, `_warden`, `_soldier`, `_outrider`, `_captain`, `_knight`, `_royalguard`, bosses `_roadsergeant` and `_marshal`) and the Gallows Company bandits (`bandit_deserter`, `_brigand`, `_sellsword`, `_veteran`, `_footknight`, `_hedgeknight`, named `bandit_jory` and `bandit_wat`, bosses `bandit_redhal`, `bandit_hangman` and `bandit_raubritter`, and at The Great Hideout `_cutthroat`, `_crossbowman`, `_headsman` and boss `bandit_gallowsmaster`). Bandits are their own race, so they fight Morvaine too. At Pond Mill, the King's Hand (`hand_enforcer`, `_arbalester`, `_inquisitor`, boss `hand_quaile`) are King Casimir's own questioners. They are Morvaine's race and wear the Morvaine models in a dark Hallowgate tint. The Gravenmark Keep garrison (`keep_gravenguard`, `keep_bladesworn`, boss `keep_castellan`, and Prince Corvin, `valcrest_corvin`) are Morvaine's race too.
 
-The Hideout bandits each have a trick. The Gallows Cutthroat (HP 20 per level, hits hard) steps behind its target every 18 seconds or so (`blink` with `Behind`). The Gallows Crossbowman is an archer (`NPC.Ranged`) holding a steel crossbow: slower shots than a bow (every 3.2 seconds) with faster bolts. The Gallows Headsman (HP 40 per level) has a small slam every 15 seconds. Jasper Crane, the Gallowsmaster (87), is the boss: see Boss abilities. Cutthroats and crossbowmen also hold Hangman's Knoll at levels 25 to 28, so players meet both tricks early.
+The Hideout bandits each have a trick. The Gallows Cutthroat (HP 20 per level, hits hard) steps behind its target every 18 seconds or so (`blink` with `Behind`). The Gallows Crossbowman is an archer (`NPC.Ranged`) holding a steel crossbow: slower shots than a bow (every 3.2 seconds) with faster bolts. The Gallows Headsman (HP 40 per level) swings a two-handed glass greataxe and has a small slam every 15 seconds. Jasper Crane, the Gallowsmaster (87), is the boss: see Boss abilities. Cutthroats and crossbowmen also hold Hangman's Knoll at levels 25 to 28, so players meet both tricks early.
 
-The story is spread over levels 1 to 150, and the Rebellion legendary chain (Ulric, after "The First Sitting") runs from 100 to 150. Grinding is expected between quests. Quest experience, coin and gear scale with the quest's level (`GM.QuestRewards`, `GM:GetQuestExp`, `GM:GetQuestMoney` and `GM:GetQuestGear` in `sh_combat.lua`): the Dunmarrow quests give half a level's worth of experience, main story quests 0.9, side quests 0.4, and a gear reward is the best crafted item of its kind at or below the quest's level.
+The story is spread over levels 1 to 150, and the Rebellion legendary chain (Ulric, after "The First Sitting") runs from 100 to 150. Two more legendaries end side questlines: Giantslayer, at the end of Hakon Fell's Northmoor hunts (92 to 100), and Panduril, from Old Bettany's The Skillet That Was Broken (145). Grinding is expected between quests. Quest experience, coin and gear scale with the quest's level (`GM.QuestRewards`, `GM:GetQuestExp`, `GM:GetQuestMoney` and `GM:GetQuestGear` in `sh_combat.lua`): the Dunmarrow quests give half a level's worth of experience, main story quests 0.9, side quests 0.4, and a gear reward is the best crafted item of its kind at or below the quest's level.
 
 There is no fast travel. The way to Ulric's camp is the old smugglers' tunnel. On the valley floor in the Old Mine Tunnel zone, a cave at about (11230, -5790) runs down to an iron gate at (10336, -4992). Past the gate, the map's own teleport at (10036, -4552) puts you in the mine under Ulric's camp, and a second teleport at that end brings you back. Varne's last quest, A Letter for the Lord (19), walks you through it with a `Route`: the cave, the gate, the end of the tunnel, then the mine at Ulric's camp. The route only exists on rp_bremergard_forest. On any other map the quest is a plain "take the letter to Ulric".
 
@@ -94,71 +97,82 @@ The map zones on rp_bremergard_forest, roughly in levelling order. Spawn levels 
 | --- | --- | --- |
 | Levy Camp | 1 to 5 | Sergeant Varne |
 | Road Camp | 3 to 10 | Morvaine recruits 2 to 4 on the road from Levy Camp, then recruits 5 and 7, wardens 9, soldiers 10 |
-| Bremer Mere | 1 to 10 | The fisher |
+| Bremer Mere | hub | The fisher |
 | Hart's Meadow | 3 to 8 | Two herds of Red Stags, 5 and 7, on the open ground west of Road Camp and north of Barrow House. They run from you; hunt them for hides and game meat |
 | Deserters' Hill | 8 to 20 | Deserters 11 to 12, brigands 16, Black Jory 18, sellswords 20, Red Hal (`bandit_redhal`) 20 |
-| Smugglers' Hollow | 10 to 18 | Deserters 12 to 13, brigands 15 to 17 |
-| The Old Mine Tunnel | 18 to 25 | Maren Holt and Bryn Tallow by the west mouth; the cave into the tunnel to Ulric's camp; Morvaine outriders 14 to 16 in the valley west of it; sellswords 19 to 23 and veterans 25 on the east side |
+| The Old Mine Tunnel | 14 to 25 | Maren Holt and Bryn Tallow by the west mouth; the cave into the tunnel to Ulric's camp; Morvaine outriders 14 to 16 in the valley west of it; sellswords 19 to 23 and veterans 25 on the east side |
 | Redhal's Crag | 20 to 30 | Veterans 25 to 30, Wat 26, Gallows knights 27 to 30 |
 | The West Road | 19 to 29 | West of the Old Mine Tunnel, across the valley and over the ridge, a Morvaine checkpoint: soldiers 19 at the south-east corner, outriders 20 on the road east of it, soldiers 21 and 23, wardens 21 to 24, archers 22 and 24 on the edges, and Sergeant Odo Brask 25 at the north end. South of the checkpoint, the Gallows Company on Hangman's Knoll (the north path leads up): sellswords 24 and 26, crossbowmen 25 and 27 on the east edge, cutthroats 26 and 28, veterans 27 and 28, and Gib Rook the Hangman 29 at the south end. Three chests for The Levy's Pay |
 | The Grey Run | 30 to 35 | Open ground north of Morvaine Outpost: three packs of Grey Wolves 31 to 33, and the Dire Wolf 35 at the south end, close enough to the 33 pack that they answer each other's calls |
-| Bruin's Gully | 36 to 44 | A narrow gully along the east edge of the map, behind the hills east of Morvaine Outpost: Brown Bears 37 to 42, alone or in pairs, and Old Grimhide the Cave Bear 44 at the south end. The bears growl and warn before they charge |
+| Bruin's Gully | 36 to 44 | The hills along the east edge of the playable map, east of Morvaine Outpost: Brown Bears 37 to 42, alone or in pairs, and Old Grimhide the Cave Bear 44 at the south end. The bears growl and warn before they charge |
 | Morvaine Outpost | 30 to 45 | Soldiers, wardens and outriders 31 to 38 around the foot of the castle; a captain, soldiers and knights 41 to 43 inside |
-| Barrow House | 35 to 60 | Mother Edda at the east edge. By day: Plague Dead 36 to 39, Barrow Runners 37, Bloated Dead 40. At night: Plague Dead, Runners and Bloated Dead 33 to 42, skeletons 51 (Barrow Guards 56) and the Barrow Lord 60 in and around the house. Bloated Dead 60 on the house mound at all hours |
-| Ferryman's Rest | 45 to 55 | Gallows knights 46 to 55, hedge knights 56 and Sir Gaspard Thorne 58 on the east side; three Morvaine wall archers 56 on the wall |
-| River Watch | 50 to 60 | Soldiers 50, Hallowgate Guards 52 |
+| Barrow House | 35 to 60 | Mother Edda at the east edge. By day: Plague Dead 36 to 39, Barrow Runners 37, Bloated Dead 46. At night: Plague Dead and Runners 33 to 42, a pair of Plague Dead 46 and Bloated Dead 46 to 48 for The Swollen Dead, skeletons 51 (Barrow Guards 56) and the Barrow Lord 60 in and around the house. Bloated Dead 60 on the house mound at all hours |
+| Smugglers' Hollow | 45 to 55 | A Gallows Company camp in the old smugglers' tents, west past the barrows: veterans 46 and 50, crossbowmen 48 and Gallows knights 53 |
+| Ferryman's Rest | 45 to 58 | Gallows knights 46 to 55, hedge knights 56 and Sir Gaspard Thorne 58 on the east side; three Morvaine wall archers 56 on the wall |
+| River Watch | 50 to 60 | Soldiers 50, Hallowgate Guards 52, knights 57 |
 | The Weeping Statue | hub | Halvard Grey |
 | Ulric's Camp | hub | Ulric, the smith, the cook and the weapon sellers |
-| Vane's Hold | 60 to 75 | Knights 62 to 64, archers 63 to 65 (east yard by the stables, and under the south wall), wall archers 64 on the keep roof, Hallowgate Guards 66 to 68 at the keep and 72 to 74 in the yards, Marshal Vane 70 |
+| Vane's Hold | 60 to 75 | Knights 62 to 64, archers 63 to 65 (east yard by the stables, and under the south wall), wall archers 64 on the keep roof, Hallowgate Guards 66 to 68 at the keep and 72 to 74 in the yards, Marshal Vane 70. On the field south of the hold, the new marshal's pickets: knights 71, archers 73 and Hallowgate Guards 75 |
 | Whitefang Wood | 62 to 68 | The woods west of Vane's Hold: packs of White Wolves 63, 66 and 68 |
 | The Great Hideout | 75 to 88 | Aldric's camp on the high ground to the west. In the basin: cutthroats 77 to 86, crossbowmen 79 to 84, headsmen 83 to 85, and Jasper Crane the Gallowsmaster 87 on the east side |
-| The Northmoor | 90 to 102 | The open basin and the high shelf north-east of The Great Hideout: Dread Wolf packs 90, 92 and 97, Shadow Lynxes 94 and 96, Great Bears 95 and 99, and Snowmaw the Pale Bear 102 in the far north-east corner |
-| Necromancer's Graveyard | 85 to 125 | Wystan outside the north gate. At all hours, east side: ghouls 89 to 94, acolytes 92 and 99, wights 96. The old rows in the middle: wights 101, risen 103, acolytes 105, ghouls 106, and Hrothmund the Hill-King 109 with two wights 107 in the south rows. West side: grave spearmen 113, barrow guards 115, acolytes 117, and the plague pit by the south-west wall (Bloated Dead 119, Plague Dead 121). On the flat ground past the low ledge south of the pit: Plague Rats 114 and Giant Rats 118. At night, in the crypt under the north-west corner: spearmen 115 at the door, risen 120 and the Necromancer 125. The Night Beast may roam here (route 3, level 125) |
+| The Northmoor | 90 to 102 | The open basin and the high shelf north-east of The Great Hideout: Hakon Fell's hunter's camp on the south edge, (12288, 11008); Dread Wolf packs 90, 92 and 97, Shadow Lynxes 94 and 96, Great Bears 95 in the basin and 99 on the north shelf, and Snowmaw the Pale Bear 102 at the basin's north-east end. Blackfang may roam the basin at night (route 4, level 100) |
+| Necromancer's Graveyard | 85 to 125 | Wystan outside the north gate. At all hours, east side: ghouls 89 to 94, acolytes 92 and 99, wights 96. The old rows in the middle: wights 101, risen 103, acolytes 105, ghouls 106, and Hrothmund the Hill-King 109 with two wights 107 in the south rows. West side: grave spearmen 113, barrow guards 115, acolytes 117, and the plague pit by the south-west wall (Bloated Dead 119, Plague Dead 121). On the flat ground past the low ledge south of the pit: Plague Rats 114 and Giant Rats 118. At night, in the crypt under the north-west corner: spearmen 115 at the door, risen 120 and the Necromancer 125. The Night Beast may roam here (route 3, level 150) |
 | Pond Mill | 110 to 135 | Lord Grell's camp on the high ground to the north-east. The King's Hand: on the east ridge, enforcers 111 and 114 and arbalesters 112; on the north shelf, arbalesters 116, enforcers 117 and inquisitors 122; in the basin, inquisitors 119 and enforcers 120; on the west bank, arbalesters 122 to 126. In the mill yard: enforcers 127, arbalesters 128, and Ser Roderick Quaile, the Hand of the King, 132 with two inquisitors 130 in front of the sawmill door |
 | Gravenmark Keep | 130 to 150 | Aldric's siege camp on the field south-east of the south gate, out of bow range. Outer bailey: Gravenguard 132 to 138 (three at the gate), Bladesworn 137 to 141, and Gerold Voss the Castellan 144 with two Gravenguard 142 in front of the portcullis to the inner castle; wall archers 132 to 136 on the outer walls. Inner ward, around the keep: Bladesworn and Gravenguard 143 to 147; wall archers 138 to 144 on the inner walls and the keep roof. Corvin Valcrest 150, alone in the great hall |
-| The King's Chase | 136 to 148 | The old royal hunting ground, a strip along the west edge of the map behind Gravenmark Keep: Dread Wolves 136 at the south end, a Shadow Lynx 139, Elder Bears 141 and 145, Dread Wolves 144, and Ashmane the Wolf-King 148 at the north end |
+| The King's Chase | 136 to 148 | The old royal hunting ground, the wooded hills between Gravenmark Keep's west wall and the edge of the map: Dread Wolves 136 at the south end, a Shadow Lynx 139, Elder Bears 141 and 145, Dread Wolves 144, and Ashmane the Wolf-King 148 at the north end |
 
 | Quest | Level | Targets and where |
 | --- | --- | --- |
 | Green Steel | 2 | Recruits 2 to 4, on the road west of Levy Camp |
 | Bog Iron | 3 | Bog iron rocks by the river west of Levy Camp, smelted at the camp brazier |
 | Wardens on the Road | 8 | Wardens 9, Road Camp |
-| Turncloaks in the Pines | 10 | Deserters 11 to 13, Deserters' Hill or Smugglers' Hollow |
+| Turncloaks in the Pines | 10 | Deserters 11 to 12, Deserters' Hill |
 | Iron for the Levy | 13 | Soldiers 10, Road Camp |
-| Spilled Wagons (Maren) | 15 | Seized cargo from outriders 14 to 16, the valley west of the Old Mine Tunnel |
+| Spilled Wagons (Maren) | 14 | Seized cargo from outriders 14 to 16, the valley west of the Old Mine Tunnel |
 | Black Jory | 16 | Brigands 16 and Jory 18, Deserters' Hill |
 | Riders in the Valley (Bryn) | 17 | Outriders 14 to 16, the valley west of the Old Mine Tunnel |
 | The West Road (Bryn) | 18 | A `Route` over the ridge to the checkpoint, then soldiers 19 to 23 there |
 | Horns on the West Road (Bryn) | 20 | 4 Signal Horns from wardens and archers (35%) at the checkpoint |
 | Red Hal (Bryn) | 21 | Red Hal 20 and sellswords 20, north side of Deserters' Hill |
-| A Quiet Gift from Kaelmoor | 22 | Supply bundles from Morvaine soldiers, wardens, outriders and archers; the West Road checkpoint is the nearest |
 | A Loose Tongue (Maren) | 24 | Sellswords 19 to 23 at the Old Mine Tunnel (or 20 on Deserters' Hill), Wat 26 at Redhal's Crag |
 | The Warden of the West Road (Bryn) | 24 | Sergeant Odo Brask 25 and the orders he carries, the West Road |
 | Smoke on the Knoll (Bryn) | 25 | A `Route` up the north path, then crossbowmen 25 and 27, Hangman's Knoll |
+| A Quiet Gift from Kaelmoor | 25 | Supply bundles from Morvaine soldiers, wardens, outriders and archers; the West Road checkpoint is the nearest |
 | The Levy's Pay (Bryn) | 26 | 3 Levy Paybags from searching chests (`FoundBySearching`); three stand on Hangman's Knoll |
-| Mail on the Crag (Maren) | 27 | Gallows knights 27 to 30, Redhal's Crag |
 | The Hangman (Bryn) | 28 | Gib Rook 29 and cutthroats 26 to 28, Hangman's Knoll |
+| Mail on the Crag (Maren) | 30 | Gallows knights 27 to 30, Redhal's Crag |
+| Beads of Ash | 31 | 4 strings of ash-beads from Gallows sellswords (40%) and veterans (30%) while on the quest; Red Hal and Gib Rook always drop 1 or 2 |
 | Toll-Silver (Maren) | 32 | Company tolls from Red Hal, sellswords and veterans |
 | The Threefold Council | 35 | Soldiers 34 to 38 around the outpost, the captain 41 inside |
+| The Grey Run (Bryn) | 35 | 6 Grey Wolves 31 to 33 and the Dire Wolf 35, The Grey Run north of Morvaine Outpost |
+| Bears in the Gully (Maren) | 38 | 5 Brown Bears 37 to 42, Bruin's Gully |
 | Night Crossing (Maren), Grell's Pride | 40, 42 | Knights 41 to 43, Morvaine Outpost |
 | Trophies for Vestergrim (Halvard) | 45 | Banners from wall archers, knights and Hallowgate Guards |
+| Old Grimhide (Maren) | 45 | Old Grimhide the Cave Bear 44, south end of Bruin's Gully |
 | The Nephew's Warning | 50 | Soldiers 50 and Hallowgate Guards 52, River Watch |
 | Grell's Honour (Halvard) | 55 | Gallows knights 46 to 55, Ferryman's Rest |
 | The Robber Knight | 58 | Hedge knights 56 and Sir Gaspard Thorne 58, Ferryman's Rest |
 | A Count of Knights (Halvard) | 62 | Knights 62 to 64, Vane's Hold |
+| White Furs for Vestergrim (Halvard) | 63 | 8 White Wolves 63 to 68, Whitefang Wood west of Vane's Hold |
 | Bowmen of the Hold (Halvard) | 64 | Archers 63 to 65 in the yards, Vane's Hold (not the wall archers on the roof) |
-| Maren's Manifests (Halvard) | 65 | 4 Kaelmoor Manifests from Morvaine knights (30%) and Hallowgate Guards (35%) while on the quest, Vane's Hold. Gives the Kaelmoor Smuggler's Signet |
+| Maren's Manifests (Halvard) | 65 | 4 Kaelmoor Manifests from Morvaine knights (30%) and Hallowgate Guards (35%) of level 60 and up while on the quest, Vane's Hold. Gives the Kaelmoor Smuggler's Signet |
 | The Marshal of the Crossing | 67 | Knights 62 to 64 and Marshal Vane 70, Vane's Hold |
 | The Marshal's Seal (Halvard) | 68 | Marshal Vane's seal |
 | The King's Own (Halvard) | 71 | Hallowgate Guards 66 to 74, Vane's Hold |
-| The First Sitting | 75 | Carry Ulric's writ to Halvard |
+| The New Marshal's Pickets (Halvard) | 73 | 4 knights 71 and 2 archers 73, the pickets on the field south of Vane's Hold |
+| The First Sitting | 74 | Carry Ulric's writ to Halvard |
 | The Lord of Kaelmoor (Halvard) | 76 | Carry Aldric's cipher-letter to his camp west of The Great Hideout; a `Route` marks the camp |
 | Knives in the Dark (Aldric) | 78 | Cutthroats 77 to 86, The Great Hideout |
 | Bolts from the Treeline (Aldric) | 80 | Crossbowmen 79 to 84 |
-| The Company's Tally (Aldric) | 82 | 6 Gallows Tally-Sticks, dropped by any Hideout bandit while on the quest |
-| Three Seats (Aldric) | 85 | The Jeweller's Casket, from cutthroats and crossbowmen (20%) while on the quest. Gives the Council Seal Ring |
+| The Company's Tally (Aldric) | 82 | 6 Gallows Tally-Sticks, dropped by any Hideout bandit while on the quest (cutthroats and crossbowmen only from level 70 up, so not the ones on Hangman's Knoll) |
+| Three Seats (Aldric) | 83 | The Jeweller's Casket, from cutthroats and crossbowmen (20%) of level 70 and up while on the quest. Gives the Council Seal Ring |
 | The Gallowsmaster (Aldric) | 85 | 3 headsmen and Jasper Crane 87, east side of the Hideout |
 | Carts of the Dead (Aldric) | 88 | Carry the Gallowsmaster's ledger to Ulric |
+| Dread on the Moor (Hakon) | 92 | 8 Dread Wolves, 90 to 97, the Northmoor. Opens once The Gallowsmaster is done |
+| Eyes in the Grass (Hakon) | 94 | 3 Shadow Lynxes, 94 and 96. Only two spawn, so wait for one to come back |
+| The Great Bears (Hakon) | 97 | 4 Great Bears, 95 and 99 |
+| Blackfang (Hakon) | 100 | Blackfang, the night monster of route 4 in the Northmoor basin. Optional: the finale doesn't need it |
+| Giantslayer (Hakon) | 100 | Snowmaw 102, far north-east corner of the Northmoor. Gives Giantslayer |
 | The Last Sexton | 90 | Carry Ulric's letter to Wystan outside the graveyard's north gate; a `Route` marks him |
 | Ghouls at the Gate (Wystan) | 92 | 8 ghouls, 89 to 106 |
 | Grave-Silver (Wystan) | 95 | 5 Grave-Silver coins from acolytes (55% while on the quest) |
@@ -167,26 +181,30 @@ The map zones on rp_bremergard_forest, roughly in levelling order. Spawn levels 
 | The Restless Rows (Wystan) | 105 | 10 risen and 6 ghouls; the risen acolytes raise count too |
 | The Hill-King (Wystan) | 108 | Hrothmund 109 and 3 wights, south rows |
 | The Crypt Watch (Wystan) | 112 | 6 grave spearmen and 4 barrow guards, west side |
-| The Ledger of Names (Wystan) | 116 | 5 Ledger Pages |
+| The Ledger of Names (Wystan) | 116 | 5 Ledger Pages, from skeletons of level 90 and up (25%), wights (15%) and the Hill-King (always 2) |
+| What the Rats Eat (Wystan) | 117 | 6 Plague Rats 114 and 3 Giant Rats 118, on the flat ground past the ledge south of the plague pit |
 | The Plague Pit (Wystan) | 120 | 4 Bloated Dead and 6 Plague Dead, south-west wall |
 | Who Wakes the Barrows (Wystan, turned in to Edda) | 125 | The Necromancer, at night in the crypt |
 | A Lord Out of Doors | 110 | Carry Ulric's letter to Lord Grell's camp above Pond Mill; a `Route` marks it |
 | The King's Enforcers (Grell) | 113 | 8 enforcers, 111 to 127 |
 | Writs of Search (Grell) | 117 | 6 Writs of Search, from any of the King's Hand (30 to 40% while on the quest) |
 | The Questioners (Grell) | 121 | 4 inquisitors, 119 and 122 |
-| Bolts from the West Bank (Grell) | 124 | 6 arbalesters, 122 to 126 on the west bank (or anywhere) |
+| Bolts from the West Bank (Grell) | 124 | 6 arbalesters, 122 to 126 on the west bank (or the 116s on the north shelf; the 112s on the east ridge are mostly too low to count) |
 | Grell's Charge (Grell) | 127 | 6 enforcers and 4 arbalesters; the mill yard has both |
 | The Hand of the King (Grell) | 130 | Quaile 132 and 2 inquisitors, and his seal (he always drops it) |
 | The Second Copy (Grell) | 133 | Carry the Hand's dispatch to Ulric |
-| To the Wall | 134 | Carry Ulric's letter to Aldric's siege camp south-east of Gravenmark Keep; a `Route` marks it |
+| To the Wall | 135 | Carry Ulric's letter to Aldric's siege camp south-east of Gravenmark Keep; a `Route` marks it |
 | The South Gate (Aldric) | 135 | 6 Gravenguard, 132 to 138 in the outer bailey |
 | Arrows from the Wall (Aldric) | 138 | 6 wall archers, 132 to 136 on the outer walls or 138 to 144 on the inner castle |
 | Corvin's Sworn Swords (Aldric) | 141 | 5 Bladesworn, 137 to 141 in the outer bailey |
 | The Castellan (Aldric) | 144 | Gerold Voss 144 and 3 Gravenguard; he stands in front of the portcullis with two of them |
 | The Inner Ward (Aldric) | 147 | 4 Bladesworn and 4 Gravenguard, 143 to 147 around the keep |
 | The Prince Who Never Lost (Aldric) | 149 | Beat Corvin Valcrest 150 in the great hall and take the second copy of the Hand's report (he always drops it) |
+| The Skillet That Was Broken (Bettany, handed in to Brannoc) | 145 | Narpan's Handle from Hrothmund 109 (graveyard south rows), Narpan's Rim from Gerold Voss 144 (Gravenmark Keep) and the Bottom of Narpan from the Night Beast (night monster, route 3). Each always drops while the quest is running. Gives Panduril |
 
-Sir Gaspard Thorne (`bandit_raubritter`) respawns every 3 minutes and is far stronger than the knights around him. The Gallows camp at Ferryman's Rest is about 1,100 units from the three Morvaine wall archers, so the two sides may fight each other. Outriders and veterans aren't quest targets and are good grinding packs. The Morvaine column on patrol route 2 (three knights and three outriders) is level 55, so it's no danger to anyone who has reached Ferryman's Rest. After 88, Ulric sends you to Wystan at the Necromancer's Graveyard (90 to 125), at 110 to Lord Grell at Pond Mill (110 to 133), and at 134 to Aldric's siege camp outside Gravenmark Keep (134 to 150), the end of the story. "The Old Caches" needs at least two searchable chests near the camp.
+Quest kills only count when the enemy is no more than 10 levels below the quest (`QuestKillLevelGap` in `sh_quest.lua`), so a level 60 quest can't be finished on level 45 copies of its target. The quest items that low-level enemies also carry have a level floor (the sixth argument of `AddDrop`): Kaelmoor Manifests drop only from level 60 up, Gallows Tally-Sticks and the Jeweller's Casket from cutthroats and crossbowmen of level 70 and up, and Ledger Pages from skeletons of level 90 and up.
+
+Sir Gaspard Thorne (`bandit_raubritter`) respawns every 3 minutes and is far stronger than the knights around him. The Gallows camp at Ferryman's Rest is about 1,100 units from the three Morvaine wall archers, so the two sides may fight each other. Outriders and veterans (outside Smugglers' Hollow) aren't quest targets and are good grinding packs. The Morvaine column on patrol route 2 (three knights and three outriders) is level 55, so it's no danger to anyone who has reached Ferryman's Rest. After 88, Ulric sends you to Wystan at the Necromancer's Graveyard (90 to 125), at 110 to Lord Grell at Pond Mill (110 to 133), and at 135 to Aldric's siege camp outside Gravenmark Keep (135 to 150), the end of the story. With Crane dead, Hakon Fell's hunts on the Northmoor (92 to 100) open as well, just north-east of the Hideout. "The Old Caches" needs at least two searchable chests near the camp.
 
 **Phasing.** An NPC can be shown to some players and not to others, by quest. `NPC.PhaseAfter = "<quest>"` shows it only to players who have finished that quest, and `NPC.PhaseUntil = "<quest>"` hides it from players once they have. A hidden NPC is still there on the server, but for that player it isn't drawn and has no name plate, quest marker, minimap dot or world map icon; it can't be used, and the player walks through it (`GM:IsNPCInPhase` in `sh_landmarks.lua`). Aldric uses this to move. The Hideout Aldric (`quest_aldric`, `PhaseUntil = "quest_grell_dispatch"`) disappears when you finish The Second Copy, and at the same moment the siege-camp Aldric (`quest_aldric_siege`) and his retainers appear outside Gravenmark Keep. Every player sees exactly one Aldric.
 
@@ -198,7 +216,7 @@ The graveyard dead walk by day, unlike the Harrow house. The Grave Ghoul (HP 18 
 
 The King's Hand each have a trick too. The King's Enforcer (HP 36 per level) carries an ebony mace and a graven shield; the first time one drops to half health it bangs its shield and every Hand nearby hits harder for 8 seconds (a quiet `warcry`), so kill the one that's hurt first. The King's Arbalester is an archer with a gravensteel crossbow: long range (1700), slow shots, very fast bolts. The King's Inquisitor (HP 26 per level) is a duellist: every 9 seconds or so it stops, faces you and holds its sword up for 1.8 seconds, glowing silver (`parry`). Any melee hit in that window is parried ("Parried!") and answered with a riposte. Stop swinging, or switch to a bow. Ser Roderick Quaile (132) is the boss: see Boss abilities.
 
-The Keep garrison fights like the King's Hand, only better. The Gravenguard (HP 40 per level) are the wardens of the wall. They carry a gravensteel bearded axe and a graven shield, and lock the shield every 12 seconds or so (a quiet `guard`: 70% less damage for 3 seconds), so hit them when it drops. The Valcrest Bladesworn (HP 28 per level, hits hard) are Corvin's own students, in pale steel with gravensteel bastard swords. They parry like inquisitors (a quiet `parry`), and if you back away they `lunge`: a silver circle marks the ground under you, and a moment later they cross the gap and cut everyone still inside it. Gerold Voss, the Castellan (144), and Corvin Valcrest (150) are bosses: see Boss abilities.
+The Keep garrison fights like the King's Hand, only better. The Gravenguard (HP 40 per level) are the wardens of the wall. They carry a gravensteel bearded axe and a graven shield, and lock the shield every 12 seconds or so (a quiet `guard`: 70% less damage for 3 seconds), so hit them when it drops. The Valcrest Bladesworn (HP 28 per level, hits hard) are Corvin's own students, in pale steel with two-handed gravensteel zweihanders. They parry like inquisitors (a quiet `parry`), and if you back away they `lunge`: a silver circle marks the ground under you, and a moment later they cross the gap and cut everyone still inside it. Gerold Voss, the Castellan (144), and Corvin Valcrest (150) are bosses: see Boss abilities.
 
 | NPC | Base | Suggested levels |
 | --- | --- | --- |
@@ -215,18 +233,20 @@ The Keep garrison fights like the King's Hand, only better. The Gravenguard (HP 
 | Hrothmund the Hill-King (`undead_gravelord`), boss | Skeleton tinted old gold, the Hill-King's Maul | 109, the graveyard's south rows, back every 3 minutes |
 | The Necromancer (`undead_necromancer`), boss | Arantir, raises skeletons | 125, the crypt under the graveyard's north-west corner, at night |
 
-Mother Edda's quests (`sh_quest_barrows.lua`), each needing the one before. The last two are now Wystan's: he gives them in the graveyard chain (see the quest table above), and the Necromancer's staff goes back to Edda.
+Mother Edda's quests (`sh_quest_barrows.lua`), each needing the one before, except Diggers in the Night and The Covered Cart: a side branch after Grave-Tokens that follows the grave-robbers to Smugglers' Hollow. The last two are now Wystan's: he gives them in the graveyard chain (see the quest table above), and the Necromancer's staff goes back to Edda.
 
 | Quest | Level | Task | Reward |
 | --- | --- | --- | --- |
 | The Restless Field | 36 | Kill 8 Plague Dead | Edda's Rowan Charm, coin, 2 Herbal Draughts |
 | Runners in the Rows | 40 | Kill 6 Barrow Runners | Boots, coin |
 | Grave-Tokens | 44 | Bring 6 Grave-Tokens (any zombie, while on the quest) | Helmet, coin |
+| Diggers in the Night | 47 | Kill 8 Gallows veterans at Smugglers' Hollow | Greataxe, coin |
 | The Swollen Dead | 48 | Kill 3 Bloated Dead and 6 Plague Dead | Dunmarrow Oathring, coin |
+| The Covered Cart | 51 | Kill 4 Gallows knights and 4 Gallows crossbowmen at Smugglers' Hollow | Halberd, coin |
 | The Harrow Cellar | 52 | Kill 10 Risen Bones | Harrow Cellar Key, coin, 4 Herbal Draughts |
-| The Old Watch | 57 | Kill 6 Grave Spearmen and 4 Barrow Guards | Spear |
+| The Old Watch | 57 | Kill 6 Grave Spearmen and 4 Barrow Guards | Spear, coin |
 | The Barrow Lord | 60 | Kill the Barrow Lord and 6 Barrow Guards | Chest piece, coin |
-| The Ledger of Names (Wystan) | 116 | Bring 5 Ledger Pages (any skeleton or wight; the Barrow Lord and the Hill-King always drop 2) | Edda's Mourning Jet, coin |
+| The Ledger of Names (Wystan) | 116 | Bring 5 Ledger Pages (skeletons of level 90 and up, or wights; the Hill-King always drops 2) | Edda's Mourning Jet, coin |
 | Who Wakes the Barrows (Wystan, turned in to Edda) | 125 | Kill the Necromancer | Gravecaller, Ashen Vow, coin |
 
 Gravecaller (`sh_items_zy_undead.lua`) is an epic level 125 spear-class staff built on the Gravensteel spear, tinted grave-green with a green glow. Each kill with it heals 8% of your health.
@@ -266,14 +286,15 @@ The base NPC still does the AI and animation, but each client draws the `SkinMod
 
 An item whose model has `BoneMerge = true` (the Morrowind longswords) snaps onto the hand bones instead of using offsets, on players and on NPCs.
 
-The Medieval NPC Melee Weapons addon also gives NPC weapons that show their own sword and shield and run their own melee AI (`npc_short_sword`, `npc_short_sword_shield`, `npc_long_sword`, `npc_long_sword_shield`, `npc_silver_sword`, `npc_silver_sword_shield`, `npc_medieval_axe`, `npc_axe_shield`). Use them as `NPC.Weapon` without `HeldItems`, as the Gallows Company does. The gamemode cancels their view kick and knockback on players and undoes the fixed health they set on their owner.
+The Medieval NPC Melee Weapons addon also gives NPC weapons that show their own sword and shield and run their own melee AI (`npc_short_sword`, `npc_short_sword_shield`, `npc_long_sword`, `npc_long_sword_shield`, `npc_silver_sword`, `npc_silver_sword_shield`, `npc_medieval_axe`, `npc_axe_shield`). Use them as `NPC.Weapon` without `HeldItems`, as most of the Gallows Company does. The crossbowmen, headsmen, Gib Rook and Jasper Crane keep the addon weapon for its AI and add `HeldItems`, which hides it like any other NPC weapon. The gamemode cancels their view kick and knockback on players and undoes the fixed health they set on their owner.
 
 ### Day and night
 
 `sh_daynight.lua` runs a clock: a full day takes 48 real minutes (`GM.DayNight.CycleMinutes`), starting at 09:00 when the map loads. Day is 07:00 to 19:00, dusk 19:00 to 21:00, night until 05:00 and dawn until 07:00. The time shows in the top-left corner of the minimap.
 
-- The map's own lighting is dimmed through light style 0 (`engine.LightStyle`), from `m` by day to `c` at night, in small steps across dusk and dawn. Each step makes clients reload the lightmaps, which can stutter for a moment. Only the ground and buildings are relit: relighting the map's static models (`render.RedownloadAllLightmaps(true)`) turns the distant trees dark on this map, so trees and rocks keep their daytime light and night fog darkens them with distance instead. The fog fades in from the map's own fog toward a near-black blue that closes in at 2200 units (`NightFogEnd`, `NightFogDensity`), and nothing is reloaded at all until the first dusk.
-- The sky is darkened with an overlay, and at night every player carries a small warm light so the forest isn't pitch black. `ud_lantern 0` turns that light off for yourself.
+- The map's own lighting is dimmed through light style 0 (`engine.LightStyle`), from `m` by day to `c` at night, in 3 steps across dusk and dawn (`GM.DayNight.LightSteps`). Each step makes clients reload all of the map's lightmaps, which stutters for a moment, so there are only a few; fog and the sky overlay still fade smoothly in between. Only the ground and buildings are relit: relighting the map's static models (`render.RedownloadAllLightmaps(true)`) turns the distant trees dark on this map, so trees and rocks keep their daytime light and night fog darkens them with distance instead. The fog fades in from the map's own fog toward a near-black blue that closes in at 2200 units (`NightFogEnd`, `NightFogDensity`), and nothing is reloaded at all until the first dusk.
+- The sky is darkened with an overlay, and at night every player carries a small warm light that lights nearby characters and props (not the ground, because lighting the world makes the engine rebuild lightmaps every frame). `ud_lantern 0` turns that light off for yourself.
+- **Braziers and lanterns give light.** A world prop with the brazier model (or the map's `it_lantern2`, `wall_lamp2` or `wall_lamp3`, all in the map editor's prop list) glows with a flickering fire light: at night outdoors, and all the time when it stands under a roof, such as in a cave or crypt (checked once with a trace straight up). Only the 4 nearest within 1600 units are lit, because every lit light makes the engine relight the surfaces around it each frame. The Old Mine Tunnel (both halves, mirrored across the teleporter so the jump stays seamless), the Necromancer's crypt and the Barrow House cellar have braziers. `UD_Dev_ProbeCave <name> <x> <y> <z>` maps the walkable floor of a cave into the dev watch folder, which is how those spots were picked.
 - At nightfall and dawn every player gets an announcement in the middle of the screen and in chat.
 - The undead hit 25% harder at night (`GM.DayNight.NightUndeadDamage`).
 - `UD_Dev_SetTime <hour>` sets the clock, for example `UD_Dev_SetTime 22`.
@@ -283,20 +304,144 @@ The Medieval NPC Melee Weapons addon also gives NPC weapons that show their own 
 `sh_world.lua`, placed with the map editor's **Patrol routes** mode.
 
 - **Patrol routes** are chains of nodes (up to 250). NPCs from a spawn point with that route's number start at the nearest node and walk the chain, either as a **loop** (after the last node, back to the first) or **back and forth** (to the end, then turn around). A route can make them wait a number of seconds at each node, and walk or run. They break off to fight, and the leash then pulls them back to where they left the route, not to their spawn point, so routes can be as long as you like. An NPC that hasn't moved for 8 seconds skips to the next node. A one-node route sends them to that spot and keeps them there.
-- **Day or night spawns:** a spawn point can spawn **Always**, **Only at night** or **Only by day**. Out of their time, NPCs vanish in a puff of dust within a few seconds and come back when their time returns. One that is fighting someone within 1500 units gets 20 more seconds (`GM.OutOfTimeGrace`), then vanishes anyway. Use night-only spawn points for rare night creatures.
+- **Day or night spawns:** a spawn point can spawn **Always**, **Only at night** or **Only by day**. Out of their time, NPCs vanish in a puff of dust within a few seconds and come back when their time returns. One that is fighting someone within 1500 units gets 20 more seconds (`GM.OutOfTimeGrace`), then vanishes anyway. Bosses are the exception: they stay until the fight is over, then fade, and players within 1500 units are told it "melts away into the night" or "sinks back into the earth with the dawn". Use night-only spawn points for rare night creatures. Summoned minions whose summoner is gone vanish after 60 seconds out of a fight.
 - **Stuck spawns:** an NPC that spawns with its body inside a wall, tree or rock is moved to the nearest clear spot within 256 units at about the same height, and the console prints `[Gravenmark] Moved <npc> out of a wall or prop: [from] to [to]`, so you can move that spawn point in the map editor. Quest givers, shopkeepers, bankers and invincible NPCs are left where they are.
 - **NPC limit:** at most 600 NPCs are alive at once (`MaxNPCs` in `sh_map.lua`). When the limit is reached, the spawn points further down the list wait until there's room. Day-only and night-only spawns never count at the same time.
-- **Night monsters:** tick **A night monster may roam this route** on a route, pick which monster from the dropdown (or leave it on **any**) and set the monster's level. Each nightfall there is a 60% chance (`GM.NightRoamerChance`) that, 20 to 90 seconds later, one of the night monsters (`GM.NightRoamers`) appears at the first node of a random ticked route and walks it from there. Everyone gets an announcement, naming the place if the route has a name. If it's still alive at dawn and not fighting, it fades away. Whoever kills it is announced to everyone. Only one walks at a time.
+- **Streaming:** only spawn points near a player have their NPCs out. A spawn point more than 8500 units from every player has its idle, unhurt NPCs removed, and they come back as soon as a player is within 7500 units, at most 30 new NPCs a second (`StreamInRange`, `StreamOutRange`, `StreamSpawnBudget` in `sh_map.lua`). NPCs that are fighting, hurt, on a patrol route, roaming or in a cinematic stay, and so do quest givers, traders, banks and other landmark NPCs. A killed NPC keeps its normal respawn time; streaming only skips the wait for NPCs that were alive when they were removed. Far NPCs that are still out are also not sent to clients beyond 6900 units (`sv_ai.lua`).
+- **Night monsters:** tick **A night monster may roam this route** on a route, pick which monster from the dropdown (or leave it on **any**) and set the monster's level. Each nightfall there is a 60% chance (`GM.NightRoamerChance`) that, 20 to 90 seconds later, one of the night monsters (`GM.NightRoamers`) appears at the first node of a random ticked route and walks it from there. If a player online has a running quest that still needs a night monster, as a kill target (Blackfang) or for a quest item it drops (the Night Beast's Bottom of Narpan), only the routes whose monster is needed are picked, so that monster comes on most roaming nights; the 60% chance stays the same. Everyone gets an announcement, naming the place if the route has a name. If it's still alive at dawn and not fighting, it fades away. Whoever kills it is announced to everyone. Only one walks at a time.
+- On rp_bremergard_forest each night monster has its own route: the Gravewight (55) on the River Watch road (route 1), the Pale Knight (65) on the graveyard road (route 2), the Night Beast (150) on the long loop from the Necromancer's graveyard round the whole map (route 3) and Blackfang (100) in the Northmoor basin (route 4). A monster appears at its route's first node, so routes 1 and 2 start away from the soldier camps on them. The Morvaine soldiers and the bandits on those roads fight whichever monster comes by.
 - The night monsters (`sh_npcs_roamers.lua`) are bosses with elite loot (two rolls, and a good chance of a gem):
   - **The Gravewight**, "Walker of the Night Roads": a skeleton with an iron longsword. It raises Risen Bones as it walks, slams the ground and goes into a rage at 30%.
-  - **The Pale Knight**, "Who Rides After Midnight": a see-through ghostly knight with a silver longsword and a guard shield. It steps behind its target, slams, turns half-ethereal at half health (takes 80% less damage for 5 seconds) and rages at 25%.
-  - **The Night Beast**, "That Which Hunts the Dark": an antlion guard tinted almost black (`roamer_nightbeast`). It charges and shoves like any antlion guard, pounds the ground in a wide circle every 13 seconds and rages at 30%. It is its own race, so it also fights bandits, soldiers and the dead it meets, and as a boss it takes only a quarter of their damage.
-  - **Blackfang**, "Werewolf of Bremer Wood": a werewolf (`roamer_werewolf`, an animal, see Animals). It lunges at you from up to 550 units, howls every 25 seconds so that it and every beast within 900 units hit 30% harder for 10 seconds, calls two Grey Wolves at half health and goes berserk at 30%. It attacks players of any level, and drops hides from every leather band.
+  - **The Pale Knight**, "Who Rides After Midnight": a see-through ghostly knight with a two-handed silver greatsword. It steps behind its target, slams, turns half-ethereal at half health (takes 80% less damage for 5 seconds) and rages at 25%.
+  - **The Night Beast**, "That Which Hunts the Dark": an antlion guard tinted almost black (`roamer_nightbeast`). It charges and shoves like any antlion guard, pounds the ground in a wide circle every 13 seconds and rages at 30%. It is its own race, so it also fights bandits, soldiers and the dead it meets, and as a boss it takes only a quarter of their damage. While you have The Skillet That Was Broken running, it always drops the Bottom of Narpan.
+  - **Blackfang**, "Werewolf of Bremer Wood": a werewolf (`roamer_werewolf`, an animal, see Animals). It lunges at you from up to 550 units, howls every 25 seconds so that it and every beast within 900 units hit 30% harder for 10 seconds, calls two Grey Wolves at half health and goes berserk at 30%. It attacks players of any level, and drops hides from every leather band. Hakon Fell's side quest Blackfang (100) asks for it.
 - `UD_Dev_SummonRoamer [route] [npc]` spawns one straight away, for example `UD_Dev_SummonRoamer 3 roamer_paleknight` or just `UD_Dev_SummonRoamer roamer_nightbeast` (any ticked route). It works by day too: a summoned one doesn't fade at dawn, and stays until it is killed or another is summoned. The console prints where it spawned.
+
+### Wild packs between the POIs
+
+The open country between the camps, castles and graveyards is no longer empty. 42 small groups of animals, plus a few bandit bands, live in the wilds between the named areas. They are not zones or new POIs, just things you meet on the way. Each group is 1 to 3 creatures.
+
+Their levels come from the areas around them, so the wilds blend from one area into the next. Animals near Levy Camp are level 8-12; those between Ulric's Camp and the Keep are 135-140. Hunters stand back from the roads: a wolf pack or bear will not run onto a patrol road or into a camp edge from where it idles. Prey animals may graze closer to the paths.
+
+New animals:
+- **Red Fox** (levels 2-16): small and skittish. It bites low-level travellers and runs off when it's hurt.
+- **Timber Wolf** (levels 10-95): the common wild wolf. It hunts in pairs or threes and calls only its own pack.
+- **Gloam Wolf** (night only): blue-black wolves that come out after dark.
+- **Carrion Wolf** (levels 85-150): grey-green wolves around the Necromancer's Graveyard, Pond Mill and the Keep.
+- **Black Bear** (levels 12-45): a smaller, darker bear. It growls first, then charges if you come closer.
+- **Greyhorn Stag** (levels 45-150): a big pale stag that leaves you alone but fights back with its antlers when struck, and bolts when badly hurt.
+
+Wild animals keep to their own packs (`wildfox`, `wildtimber`, `wildgloam`, `wildcarrion`). Fighting a Timber Wolf beside the Grey Run will not bring the Grey Run wolves, and the zone wolves never call wild ones.
+
+The rest of the wilds use familiar animals: Red Stags, Brown Bears, a Great Bear, Shadow Lynx and Elder Bears.
+
+Bandits make up about a fifth of the groups. They camp away from the roads and other factions:
+- Forest Brigands by the east wall below the Old Mine.
+- Gallows Company veterans and knights around Smugglers' Hollow and west of Ferryman's Rest.
+- Veterans on the east bank above the Grey Run.
+- Gallows cutthroats on the road from Ferryman's Rest to the Weeping Statue, on the approach to the Great Hideout, and west of Whitefang Wood.
+
+Where to look:
+- Start side: stags and foxes around Hart's Meadow and Deserters' Hill; Timber Wolves west of the West Road and around Barrow House; black bears at the north end of the West Road.
+- Centre: Greyhorn Stags west of Ferryman's Rest and the Weeping Statue; Gloam Wolves in the south-west woods at night; a Great Bear at the west end of the central plain, on the way to Ulric's Camp.
+- North: Timber Wolves and a lynx on the plateau north of the Weeping Statue and south of Whitefang Wood.
+- West: Carrion Wolves east of the graveyard, north of its gate and east of Pond Mill; Elder Bears between the graveyard and Pond Mill, by Ulric's Camp and at the Keep's east edge.
+
+### World events
+
+Every 15 to 35 minutes (`GM.WorldEventGap` in `sh_world_events.lua`) the server may start a random world event. There must be players online and the event must be off cooldown and able to start. Only one major event runs at a time. Events register themselves through `GM:RegisterWorldEvent(id, def)`. Call it from `hook.Add("UD_RegisterWorldEvents", ...)` or directly once `GAMEMODE.RegisterWorldEvent` exists. A definition can have these fields:
+
+- `Name`, `Weight` (default 1), `Cooldown` (default 1800 s), `Major`
+- `CanStart(def)`
+- `Start(def)`: returns a State table, or nil to cancel
+- `Think(def, State)`: called every second; return true when the event is finished
+- `Stop(def, State, forced)`: always called exactly once when the event ends
+
+If an event throws an error, it is logged and the event is stopped cleanly.
+
+### Raid on Ulric's Camp
+
+When a player of level 15 or higher is near Ulric's camp, the camp can come under attack. By day it is the Gallows Company. By night it is the dead.
+
+- A scout sounds the warning, and four Dunmarrow defenders (two gatewardens, two crossbowmen) take up posts inside the east gate.
+- Three waves march in from two of three approaches (the east road, the north-east ridge and the south-east fields) and come through the only gate in the palisade.
+- Waves get bigger with each extra player nearby. The last wave is led by a named raid boss, picked by the raid's level band (15+, 40+, 75+, 110+):
+  - Gallows Company: Coll Varrick, Hesk the Torch, Sir Aldo Crake, Varga Hollowhand
+  - The dead: the Grave-Reaver, the Bone Marshal, the Hollow Herald, the Barrow Warlord
+- Kill every raider to hold the camp. Everyone who helped gets 30% of a level in experience and a purse of denars.
+- If the raiders are still standing 7 minutes after the first wave, or nobody stays to defend for 90 seconds, the raid fails and the attackers melt away.
+- A raider stuck out of sight for 20 seconds is moved along its route. One stuck for a minute is moved into the camp even if you can see it, so a lost raider can't cost you the raid.
+- Waves, rewards, timers and every position are in `GM.UlricRaid` (`sh_world_raid.lua`).
+
+Raid bosses drop epic uniques for their band:
+
+- **Campfire Brand** (shortsword, L20): kills set nearby enemies alight.
+- **Stockade Ring** (L20): blocking or parrying heals 4%.
+- **Sentry's Crossbow** (L42): shots from beyond 800 units always crit.
+- **Muster Medallion** (L50): kills while below half health heal 6%.
+- **The Torn Banner** (partisan, L78): each kill adds 4% crit for 8 s, stacking to 5.
+- **Gatewarden's Shield** (L80): +6 block, and blocks strike back for 40%.
+- **Raidbreaker** (bearded axe, L115): +50% crit chance against enemies fighting someone else.
+- **The Last Stand** (chest, L120): take 25% less damage while below 35% health.
+
+Dev commands (admin or server console):
+
+- `UD_Dev_Events`: list events, state, cooldowns and the next attempt
+- `UD_Dev_StartEvent <id>`: force an event to start. It skips the gap, cooldown and start conditions, but still runs only one major event at a time
+- `UD_Dev_StopEvent <id|all>`
+- `UD_Dev_RaidFaction <bandit|undead|auto>`
+- `UD_Dev_RaidNext`: skip the warning or bring the next wave now
+
+### Rare creatures
+
+Now and then something big and named turns up in the wild near you: a great stag, a wolf twice the size of the pack, a bear the hunters gave up on. It isn't on the map and doesn't come back on a timer. The world-event scheduler (`sh_world_events.lua`) runs it as the event `rare_creature`. When it fires, it picks one player, a rare creature that fits that player's level and the time of day, and a spot 1800 to 4000 units away. Only that player gets a vague hint with a direction, for example "A long howl rises from the south-east, deeper than any wolf you know." Everyone else has to find it themselves.
+
+Each rare is a boss (boss bar, title, telegraphed abilities). It drops coin and hides, plus two elite loot rolls, each with a 30% chance of an epic from its own unique items. Killing one is announced to the whole server. The Hollow Huntsman ignores soldiers, bandits and other factions, and they ignore him, so nothing but a player can bring him down.
+
+**Where they appear.**
+- Only out in the open, near the map's existing spawn points and patrol routes.
+- Never in a zone with no level (Ulric's Camp, The Weeping Statue, Bremer Mere) or within 1600 units of a shop, quest giver or bank.
+- At least 1200 units from every other player.
+- The creature's level is your level + 1, kept inside its band, and the ground it appears on must be within 8 levels of that. So a level-140 bear never shows up next to Levy Camp.
+- It roams slowly between a few nearby spawn points.
+
+**When they leave.**
+- After 10 minutes if nobody fights it.
+- After a minute with no player within 6000 units.
+- Night-only and day-only rares slip away when the time turns, unless they are in a fight.
+- One rare is out at a time, and the same one won't come back for 45 minutes.
+
+| Rare (`id`) | Title | Levels | When | Model and fight | Epic drops |
+| --- | --- | --- | --- | --- | --- |
+| Crownhorn (`rare_crownhorn`) | The Great Stag | 8 to 24 | Day | Bloodstone deer, 135%. Warns, charges with his antlers, rears up and stamps, rages | Crownhorn Band (ring 15: a dodge restores 3% health), Hartsong (horn bow 16: +20% crit chance on beasts) |
+| Redmaw (`rare_redmaw`) | Terror of the Grey Run | 18 to 36 | Any | Grey wolf, 160%, red-brown. Calls nearby wolves, springs, howls (wolves hit 30% harder), calls 2 Grey Wolves at half health, rages | Redmaw's Fang (iron hatchet 25: 15% chance to bite again for 50%) |
+| Tawnyclaw (`rare_tawnyclaw`) | The Hill Cat | 30 to 50 | Any | VJ puma. Stalks, pounces every few seconds, rages | Tawnyclaw's Eye (medallion 30: a dodge makes your next hit a crit) |
+| Old Scarback (`rare_scarback`) | The Bear That Was Hunted | 44 to 64 | Day | Bear, 130%. Charges, slams, roars, rages | Scarback's Hide (steel cuirass 40: 15% less damage below 40% health), Scarback's Claw (ring 55: beast kills restore 6% health) |
+| Mournhowl (`rare_mournhowl`) | The Black Wolf | 58 to 82 | Any | Dark silver wolf, 130%. Springs, howls, calls 2 Dread Wolves, rages | Mournhowl Mantle (silver pauldrons 60: a kill makes the next hit on you within 6 s deal 30% less) |
+| The Hollow Huntsman (`rare_huntsman`) | Who Hunts the Hunters | 66 to 92 | Night | Ghostly archer. Shoots, steps behind you, looses his hounds, fades half out of the world, rages | The Hollow Horn (locket 70: a ranged kill makes your next ranged hit a crit), The Huntsman's Recurve (76: +20% crit chance at night) |
+| The Grey Ghost (`rare_greyghost`) | Lynx of the High Moor | 76 to 102 | Any | Pale lynx, 145%. Pounces, vanishes and appears behind you, rages | Greyghost Treads (glass sabatons 80: +6% dodge) |
+| Gnawbone (`rare_gnawbone`) | Mother of Rats | 92 to 120 | Any | Eye-rat, 160%. Calls rats at 80% and 45% health, spits a plague cloud that heals her, leaps, rages | Gnawbone (ebony hatchet 105: 12% chance to gnaw twice more for 35% each) |
+| The Ashen Vargr (`rare_vargr`) | Moon-Cursed | 108 to 136 | Night | Skyrim werewolf (second model), ash-grey. Charges, slams, howls, calls 2 Dread Wolves, rages | Vargr's Claw (ebony axe 115: at night, +10% crit chance and kills restore 6% health) |
+| Kingsbane (`rare_kingsbane`) | The Ancient Bear | 124 to 150 | Any | Dark bear, 150%. Charges, slams, roars across the Chase, rages | Kingsbane's Pelt (gravensteel cuirass 120: beasts and bosses deal 10% less damage), Kingsbane Torc (torc 130: +15% crit chance on bosses) |
+
+**Adding one.** Define a boss NPC as usual (any `SpawnName`; animals go in `sh_npcs_rare.lua`) and give it `NPC.Rare = {Min = 40, Max = 60, When = 0, Hint = "Something is moving to the %s.", Sound = "..."}`. `When` is 0 for any time, 1 for night only and 2 for day only. `%s` becomes a compass direction. Optional: `Weight` (default 1) and `Cooldown` in seconds (default 2700). Give it `EliteLoot = {Rolls = 2, Rarity = {uncommon = 20, rare = 50, epic = 30}, Epic = {...}}` with unique items whose level falls inside its band. `RenderAlpha` makes it see-through, like the Huntsman. Distances, timers and the level slack are in `GM.RareTuning` (`sh_rare_creatures.lua`).
+
+**Dev commands** (admin or server console):
+- `UD_Dev_SummonRare [id] [level]` spawns a rare about 550 units in front of you. With no id it picks one that fits your level. Summoned rares skip the 10-minute and time-of-day despawns.
+- `UD_Dev_SummonRare list` prints every rare with its band, time and cooldown, plus the reason the last attempt failed.
+- `UD_Dev_SummonRare clear` removes the rare and resets every cooldown.
+- `UD_Dev_StartEvent rare_creature` runs the real thing: a spot 1800 to 4000 units away and the hint.
+- `UD_Dev_Events` shows when the scheduler tries next.
 
 ### Melee AI
 
 Hostile humans and skeletons are `npc_citizen`, whose own AI hangs back, strafes and runs from danger. `sh_npc_melee_ai.lua` takes over while they have an enemy: four times a second it makes them run straight at their target, and swing once they are within `GM.MeleeAI.Reach` units. The leash (`DistanceRetreat`) still sends them home when they are pulled too far. Hostile NPCs attack players of any level; the old Underdone rule that left players above an NPC's level alone is gone.
+
+**Aggro.** Hostile NPCs that aren't fighting anything attack the nearest player within 200 units (`AggroRangeSqr` in `sv_ai.lua`), and an NPC hit by a player turns on them. Both used to do nothing because of a broken check, so NPCs only noticed you when the engine's own sight check did. Cinematic actors and NPCs walking home are left alone.
+
+**Stuck melee NPCs.** A melee NPC that is chasing a player out of its reach and hasn't moved 48 units in 6 seconds (`StuckTime` and `StuckMove` in `GM.MeleeAI`), for example because you stand on a rock or a table it can't climb, gives up and walks home like a leashed NPC: it heals and can't be hurt on the way.
+
+**The leash.** An NPC the leash sends home heals to full and forgets who hit it once it is back (within a tenth of its leash, at least 80 units). While it walks home, hits from players show **Evade!** and do no damage, so it can't be pulled out and worn down. Boss abilities that move an NPC (blink and lunge) never take it past 90% of its leash. A few leashes were too short to fight in and were raised: the Gallowsmaster 800, Lord Corvin 750, the Necromancer 700 and the night monsters 750. Area attacks (slam, drain and lunge) only hit players within 96 units of the NPC's height who it can see, so they no longer reach through floors and walls.
 
 **NPCs fighting NPCs.** A hit from one NPC on another deals the attacker's level damage, the same as it would deal a player, times the level-difference factor (3% per level, between 25% and 150%). A boss (`NPC.Boss`) takes only a quarter of it (`BossNPCDamageTaken` in `GM.Combat`), so the night monsters and the world bosses win their fights. Reach is measured to the edge of the target, so fighters can reach big creatures such as bears and The Night Beast. Same-race NPCs never hurt each other, and boss abilities that hit cinematic actors keep their own damage.
 
@@ -325,6 +470,12 @@ The animals are in `sh_npcs_animals.lua`. The wolves, the stag and the rats use 
 | Snowmaw (`animal_palebear`), "The Pale Bear" | VJ bear, 125% size, with the gamemode's `gravenmark/animals/snow_bear` material (the cave fur, lightened, because the addon's snow skin has no texture) | territorial boss: charges, slams, bellows (beasts within 1200 units hit 30% harder for 10 seconds) and rages | The Northmoor, 102 |
 | Ashmane (`animal_wolfking`), "The Wolf-King" | Bloodstone white wolf, 160% size | predator boss: springs, howls (like Snowmaw's bellow), calls three Dread Wolves at half health and rages | The King's Chase, 148 |
 | Blackfang (`roamer_werewolf`) | Skyrim werewolf | predator, night monster | Any night-monster route (see Night monsters) |
+| Red Fox (`animal_fox`) | Bloodstone wolf, orange tint, 70% size | predator, pack `wildfox`, runs at 40% health | The wilds (see Wild packs between the POIs) |
+| Timber Wolf (`animal_timberwolf`) | Bloodstone wolf, brown tint, 110% size | predator, pack `wildtimber` | The wilds |
+| Gloam Wolf (`animal_gloamwolf`) | Bloodstone silver wolf, blue-grey tint | predator, pack `wildgloam` | The wilds, night only |
+| Carrion Wolf (`animal_carrionwolf`) | Bloodstone white wolf, grey-green tint, 115% size | predator, pack `wildcarrion` | The wilds in the west |
+| Black Bear (`animal_blackbear`) | VJ bear, dark tint, 80% size | territorial, slams | The wilds |
+| Greyhorn Stag (`animal_greyhorn`) | Bloodstone deer, pale tint, 120% size | defensive, antler charge (`lunge`), runs at 30% health | The wilds |
 | Wild Boar (`animal_boar`) | HL2 antlion placeholder | territorial | Not placed; it needs a real model first |
 
 Most drop raw game meat and hides from the leather band of their level (Rough Hide up to level 19, Tanned Leather 20 to 39, and so on). Plague Rats drop nothing, and Giant Rats only hides. Two meat and a rye bread cook into Hunter's Stew (Cooking tier 4).
@@ -338,7 +489,7 @@ Most drop raw game meat and hides from the leather band of their level (Rough Hi
 | `defensive` | Ignores you until you hit it, then fights back. |
 | `skittish` | Runs from any player within `FleeRange`, and from anyone who hits it, until it is `SafeRange` away or `FleeTime` runs out, then wanders back home. The stag. |
 
-Any temperament can also run when its health drops below `FleeHealth` (a share, such as 0.2), once per fight; it comes back after `FleeTime` seconds. The wolves do this. Predators and territorial animals leave players alone who are more than `IgnoreLevelGap` (12) levels above them, but still fight back. An animal pulled further than its leash from its spawn point runs home and heals to full on the way back; a player who hits it again close to home pulls it back into the fight. In between fights it wanders within `WanderRadius` of its spawn every few seconds (`WanderDelay`), never into water.
+Any temperament can also run when its health drops below `FleeHealth` (a share, such as 0.2), once per fight; it comes back after `FleeTime` seconds, and uses no abilities while it runs. The wolves do this. Predators and territorial animals leave players alone who are more than `IgnoreLevelGap` (12) levels above them, but still fight back. An animal pulled further than its leash from its spawn point runs home and heals to full on the way back; a player who hits it again close to home pulls it back into the fight. In between fights it wanders within `WanderRadius` of its spawn every few seconds (`WanderDelay`), never into water.
 
 **Defining one.** Every setting is optional; the defaults are in `GM.AnimalDefaults` in `sh_animals.lua`.
 
@@ -433,7 +584,7 @@ The jobs are `Idle`, `Walk`, `Run`, `Attack` (a list; it picks one at random eac
 
 ### Medieval weapons
 
-`sh_items_medieval.lua` holds six weapon classes: four melee and two ranged. Each class has its own ladder with a new weapon every 10 levels up to level 150. The ladders are staggered, so something new turns up every few levels, and any class can be used at any level.
+`sh_items_medieval.lua` holds nine weapon classes: seven melee (three of them two-handed) and two ranged. Each class has its own ladder with a new weapon every 10 levels up to level 150. The ladders are staggered, so something new turns up every few levels, and any class can be used at any level.
 
 | Class | Ladder levels | Speed | Trait |
 | --- | --- | --- | --- |
@@ -441,10 +592,13 @@ The jobs are `Idle`, `Walk`, `Run`, `Attack` (a list; it picks one at random eac
 | Axe | 5, 15, 25 ... 145 | 1.4 | +10% critical chance (`Item.CritBonus`) |
 | Spear | 8, 18, 28 ... 148 | 1.2 | Reaches 95 units instead of 70 (`Item.Range`). One-handed, so it works with a shield |
 | Hammer and mace | 3, 13, 23 ... 143 | 0.9, slow | Hits about 1.8 times harder per swing |
+| Greatsword | 4, 14, 24 ... 144 | 1.2 | Two-handed, no shield (see Two-handed weapons). 25% more damage per second, and it can parry |
+| Greataxe | 7, 17, 27 ... 147 | 1.0, slow | Two-handed. 25% more damage per second and +15% critical chance, but no parry |
+| Halberd | 9, 19, 29 ... 149 | 0.95, slow | Two-handed. 20% more damage per second, reaches 115 units, and it can parry |
 | Bow | 6, 16, 26 ... 146 | 1 shot a second (0.5 s draw, 0.5 s nock) | Ranged, uses arrows. 85% of melee damage per second |
 | Crossbow | 12, 22, 32 ... 142 | 1 shot every 2 seconds (1.5 s reload) | Ranged and very accurate, uses bolts. Big single hits, 90% of melee damage per second |
 
-Damage comes from `GM:GetWeaponTierPower(class, level)` in `gamemode/core/sharedfiles/sh_combat.lua`. It reads the `8 + 0.55 x level` curve half a gap ahead of the weapon's level (5 levels), so a weapon is a little strong when you get it and a little weak when the next one arrives. The class traits are paid for in swing speed, so damage per second stays within about 10% across classes, counting crits for axes. Hammers get 5% more because every swing slows you for `1 / speed` seconds. Class numbers are in `GM.WeaponClasses`.
+Damage comes from `GM:GetWeaponTierPower(class, level)` in `gamemode/core/sharedfiles/sh_combat.lua`. It reads the `8 + 0.55 x level` curve half a gap ahead of the weapon's level (5 levels), so a weapon is a little strong when you get it and a little weak when the next one arrives. The class traits are paid for in swing speed, so damage per second stays within about 10% across classes, counting crits for axes. Hammers get 5% more because every swing slows you for `1 / speed` seconds, and the two-handed classes 20 to 25% more to make up for the shield they cost. Class numbers are in `GM.WeaponClasses`.
 
 | Class | Ladder |
 | --- | --- |
@@ -452,6 +606,9 @@ Damage comes from `GM:GetWeaponTierPower(class, level)` in `gamemode/core/shared
 | Axe | Hand Axe, War Axe, then a Hatchet and a Bearded Axe in each of Iron, Steel, Silver, Glass, Ebony and Gravensteel, then Dreadforged War Axe |
 | Spear | Spear, Boar Spear, then a Spear and a Partisan in each of Iron, Steel, Silver, Glass, Ebony and Gravensteel, then Dreadforged Spear |
 | Hammer and mace | Smithing Hammer, War Hammer, then a Mace and a Maul in each of Iron, Steel, Silver, Glass, Ebony and Gravensteel, then Dreadforged Maul |
+| Greatsword | Rusty Greatsword, Greatsword, then a Greatsword and a Claymore in each of Iron, Steel and Silver, then Glass, Moonglass, Ebony and Ashen Ebony Greatswords, a Gravensteel Greatsword and Gravensteel Zweihander, then Dreadforged Greatsword |
+| Greataxe | Woodsman's Felling Axe, Greataxe, then a Greataxe and a Broadaxe in each of Iron, Steel, Silver, Glass, Ebony and Gravensteel, then Dreadforged Greataxe |
+| Halberd | Billhook, Halberd, then a Halberd and a Glaive in each of Iron, Steel, Silver, Glass, Ebony and Gravensteel, then Dreadforged Halberd |
 | Bow | Hunting Bow, Horn Short Bow, Yew Longbow, then two bows in each of Iron/Steel, Silver, Glass, Ebony and Gravensteel, then Dreadforged Longbow |
 | Crossbow | Light Crossbow, then a Crossbow and an Arbalest in each of Iron, Steel, Silver, Glass, Ebony and Gravensteel, then Dreadforged Arbalest |
 
@@ -460,6 +617,38 @@ Damage comes from `GM:GetWeaponTierPower(class, level)` in `gamemode/core/shared
 **Removed Underdone items.** The old sci-fi gear is gone: all guns and gun ammo, the cyborg, Overseer and Combine armor, the jetpack, gas mask, headcrab hat, scanner goggles, meta-carbon and composite shields, the EMP tool, power hammer, circular saw, car exhaust and anti-virus. Their two quests (Arsenal Upgrade and An offer you can't refuse) and the two sets went with them. A saved character that still holds one of these items is paid its old sell price in denars when it loads (`GM.RemovedItemValues` in `sh_items_removed.lua`). New characters start with a Rusty Sword, a Hunting Bow and 40 arrows. The Health Kit is gone as well: quests that gave it now give Herbal Draughts (Varne's rations quest gives Trail Rations), and a saved kit is paid 12 denars.
 
 Only a few weapon shapes exist (Bremergard sword, axe, spear and hammer, the five NPC Melee Weapons models, and the six Morrowind longswords), so every tier is built from one of them and then given its own fittings out of props (see Crafted looks below). Swap in a better model or adjust positions with the armor builder (below). The NPC Melee Weapons models use the hand positions from that addon. Item ids did not change, so old saves still load, but levels moved: the Iron Longsword went from 10 to 30, the Steel Longsword from 25 to 50 and the Glass Longsword from 70 to 80.
+
+### Two-handed weapons
+
+Greatswords, greataxes and halberds take both hands (`HoldType = "melee2"` and `TwoHanded = true` in `GM.WeaponClasses`, copied to each item as `Item.TwoHanded`). Equipping one takes your shield off, and putting a shield on takes the two-handed weapon off, the same as with a bow: `ShouldClear` in `sh_slots.lua` only keeps the off hand while the main weapon has `HoldType = "melee"`. To pay for the lost shield they deal 20 to 25% more damage per second than the one-handed classes. Per swing they land about as hard as a hammer (greatswords a little less, halberds a little more).
+
+| Class | Ladder levels | Speed (`FireRate`) | Damage per second (`Output`) | Critical chance | Reach | Parry |
+| --- | --- | --- | --- | --- | --- | --- |
+| Greatsword | 4, 14, 24 ... 144 | 1.2 | 1.25 | Normal | 70 | Yes |
+| Greataxe | 7, 17, 27 ... 147 | 1.0 | 1.25 | +15% (`CritBonus = 0.15`) | 70 | No |
+| Halberd | 9, 19, 29 ... 149 | 0.95 | 1.2 | Normal | 115 (`Range = 115`) | Yes |
+
+For comparison, a sword is speed 1.7 and output 1, an axe 1.4 and 1 with +10% critical chance, a spear 1.2 and 0.95 with a reach of 95, and a hammer 0.9 and 1.05. Damage per swing comes from `GM:GetWeaponTierPower` like every other class, so the greataxe's output already counts its extra crits.
+
+- **Parry.** Greatswords and halberds can parry, like swords and spears (`GM.Avoidance.ParryClasses` in `sh_combat_skills.lua`). Greataxes can't, and get +15% critical chance instead (one-handed axes get 10%).
+- **Reach.** A halberd reaches 115 units, against 95 for a spear and 70 for everything else.
+- **Ladders.** 15 weapons each, one every 10 levels: greatswords from 4 to 144, greataxes from 7 to 147 and halberds from 9 to 149, so they fall between the one-handed ladders. Recipes, recipe scrolls, the Blacksmith's stock up to level 20, rarity variants and loot pick them up like any crafted weapon, and the level 4, 7 and 9 recipes are starter scrolls in the Book Store.
+- **In the menus.** Tooltips say "Two-handed (no shield)", the crafting window shows a Two-handed label next to Long reach, and the gear comparison adds "Two-handed: takes off your shield" when the weapon you wear is one-handed and you have a shield on.
+- **Hammers and mauls stay one-handed**, so they still work with a shield.
+- **Looks.** Like the other crafted weapons, each one is built from composite parts in `sh_items_medieval_looks.lua` on a root model (a scaled-up sword or longsword for greatswords, a scaled-up axe for greataxes, the unscaled Bremergard spear for halberds), with a long wrapped grip and its tier's fittings. The parts were placed outside the game against the model meshes, and the second hand comes from the `melee2` animation, so the grip alignment may need tuning in game: wear one with `UD_Dev_Wear <item>`, open `UD_Dev_EditPaperDoll` on the primary weapon slot, move the parts, and copy the numbers from **Copy item Lua** into that item's entry in `sh_items_medieval_looks.lua`.
+- **Icons.** They show placeholder icons (the cleaver for greatswords, the axe for greataxes, the pipe for halberds) until you run `UD_Dev_RenderIcons` and copy the files as described in Item icons.
+
+**NPCs.** Five melee enemies carry one now, each the ladder weapon nearest their level, and none of them holds a shield:
+
+| NPC | Level | Carries | Drop |
+| --- | --- | --- | --- |
+| Gib Rook, the Hangman (`bandit_hangman`) | 29 | Iron Greataxe (27), in place of the addon axe | 2% |
+| Hallowgate Guard (`morvaine_royalguard`) | 52 at River Watch, 66 to 74 at Vane's Hold | Silver Halberd (69), in place of the spear | 2%, only from guards of level 64 and up (`MinLevel`), so not at River Watch |
+| The Pale Knight (`roamer_paleknight`) | 65 | Silver Greatsword (64), in place of the silver longsword and guard shield | 2% |
+| Gallows Headsman (`bandit_headsman`) | 83 to 85 | Glass Greataxe (87), in place of the addon axe | 1% |
+| Valcrest Bladesworn (`keep_bladesworn`) | 137 to 147 | Gravensteel Zweihander (134), in place of the bastard sword | 1% |
+
+They keep their other drops and their `NPC.Weapon` for the AI (Gib Rook and the headsmen still fight with the addon's `npc_medieval_axe`, which is now hidden). An NPC only draws the root part of a held item, at one uniform scale (`AttachHeldItem` in `sh_npc_bonemerge.lua`), so on NPCs these show as the plain longsword, axe or spear shape without the tier fittings, in the right hand of the normal NPC animations.
 
 ### Medieval armor
 
@@ -556,10 +745,10 @@ Rings are not sold in shops. Twelve pieces of jewelry come from quests (`Item.Qu
 | Dunmarrow Oathring | 45 | 2 strength, 30 health | The Swollen Dead (Edda) |
 | Harrow Cellar Key (amulet) | 52 | 40 health, 2 strength | The Harrow Cellar (Edda) |
 | Kaelmoor Smuggler's Signet | 65 | 14 luck, 2 strength | Maren's Manifests (Halvard, from Maren) |
-| Threefold Knot (amulet) | 75 | 3 strength, 58 health | The First Sitting (turned in to Halvard) |
-| Council Seal Ring | 85 | 55 health, 10 luck | Three Seats (Aldric) |
+| Threefold Knot (amulet) | 74 | 3 strength, 58 health | The First Sitting (turned in to Halvard) |
+| Council Seal Ring | 83 | 55 health, 10 luck | Three Seats (Aldric) |
 | Grave-Silver Locket (amulet) | 95 | 18 luck, 70 health | Grave-Silver (Wystan) |
-| Gravenmark Wardenband | 105 | 4 strength, 60 health | The Castellan (Aldric) |
+| Gravenmark Wardenband | 140 | 5 strength, 80 health | The Castellan (Aldric) |
 | Edda's Mourning Jet (amulet) | 116 | 88 health, 4 strength | The Ledger of Names (Wystan) |
 | Ashen Vow | 125 | 24 luck, 4 strength | Who Wakes the Barrows (Edda) |
 | Theobald's Medallion (amulet) | 134 | 5 strength, 105 health | To the Wall (turned in to Aldric) |
@@ -610,7 +799,7 @@ NPC.EliteLoot = {
 }
 ```
 
-Sir Gaspard Thorne is the first elite. Rare and epic drops are announced in chat. All numbers are in `GM.Rarities` and `GM.RarityTuning` in `sh_rarity.lua`. Give yourself a variant with its name, for example `udk_edit_items_giveitem weapon_melee_longsword_warlord`; the item editor's give menu leaves the variants out.
+Sir Gaspard Thorne is the first elite. Rare and epic drops are announced in chat. All numbers are in `GM.Rarities` and `GM.RarityTuning` in `sh_rarity.lua`. Give yourself a variant with its name, for example `UD_Dev_GiveItem weapon_melee_longsword_warlord`; the item editor's give menu leaves the variants out.
 
 ### Trophy weapons
 
@@ -658,6 +847,37 @@ Ulric's questline "The Rebellion" starts at level 100 after "The First Sitting".
 
 Wearing all three gives the "Regalia of the Rebellion" set bonus. Every stage of the sword counts as the sword for the set (later stages have `BaseItem = "legendary_rebellion_1"`). The quest story text is a first draft.
 
+### Legendaries: Giantslayer and Panduril
+
+`sh_items_zy_zlegendary.lua`, `quests/sh_quest_northmoor.lua` and `quests/sh_quest_narpan.lua`. Two legendary two-handed greatswords, each the reward at the end of a questline. Like the Rebellion sword they can't be sold, dropped or given away. They keep everything from the greatsword class (two hands, `melee2`, parry), but their damage comes from their own level, not their base item's: `GM:GetWeaponTierPower("greatsword", level)` times the legendary 1.20. That makes Giantslayer 124 and Panduril 175, against 106 for the Ebony Greatsword (104) and 141 for the Dreadforged Greatsword (144). Both split the 20% legendary stat budget with their power.
+
+| Item | Level | Built on | Stats | Power | How to get it |
+| --- | --- | --- | --- | --- | --- |
+| Giantslayer (`legendary_giantslayer`) | 100 | Ebony Greatsword | Strength 60%, max health 40% | Against bosses (`NPC.Boss`), night monsters and beasts (any animal): +15% critical hit chance, and critical hits deal x3 damage instead of x2 | Giantslayer (100), the end of Hakon Fell's hunts: kill Snowmaw |
+| Panduril (`legendary_panduril`) | 145 | Dreadforged Greatsword | Strength 50%, luck 25%, max health 25% | Hits have a 20% chance to set the target alight for 3 seconds (12% of the hit every 0.35 seconds, about one extra hit in total; "of Embers" is a 10% chance at 15%). Kills have a 10% chance to give you a Barley Porridge: "Second breakfast." | The Skillet That Was Broken (145), from Old Bettany, handed in to Brannoc Hale |
+
+Giantslayer's power uses the `crit_chance_mod` and `crit_damage_mod` hooks with the enemy that was hit, so the Character tab's critical chance (no enemy) leaves it out. Panduril's burn uses `on_hit` and skips ability hits; its porridge uses `on_kill` and only tells you when it fits in your pack. For now both use their base greatsword's look: the `Model` and `Effects` lines in each item's table are where their own looks go. Their icons are the greatsword cleaver and a pan until `UD_Dev_RenderIcons legendary_` renders them.
+
+**Hakon Fell's hunts** (`quest_hakon`, "Huntsman of the Northmoor", in `sh_npcs_trifecta.lua`). Hakon stands at a hunter's camp at (12288, 11008) on the moor's south edge, just north-east of The Great Hideout. The Fells have hunted the Northmoor for six generations. Last winter his son Eirik took the family sword into Snowmaw's den and didn't come out.
+
+| Quest | Level | Needs | Task | Reward |
+| --- | --- | --- | --- | --- |
+| Dread on the Moor | 92 | The Gallowsmaster (Aldric) | Kill 8 Dread Wolves | Crossbow, coin |
+| Eyes in the Grass | 94 | Dread on the Moor | Kill 3 Shadow Lynxes | Bow, coin |
+| The Great Bears | 97 | Eyes in the Grass | Kill 4 Great Bears | Greataxe, coin |
+| Blackfang | 100 | The Great Bears | Kill Blackfang, who only walks some nights | Shoulders, coin |
+| Giantslayer | 100 | The Great Bears | Kill Snowmaw, the Pale Bear | Giantslayer, coin |
+
+Blackfang is a side branch: the finale needs only The Great Bears, so nobody waits on a night monster for the sword.
+
+**The Skillet That Was Broken** (`quest_bettany_narpan`, 145). Twenty years ago Old Bettany broke Narpan, her grandmother's skillet, over the Night Beast's skull, and the three pieces went their own ways. Bring them to Brannoc Hale (`Quest.TurnInNPC = "shop_smith"`), who reforges them into Panduril. Each piece is a quest item that its holder always drops (`Chance = 100`), but only while you have the quest running:
+
+| Piece | Dropped by |
+| --- | --- |
+| Narpan's Handle (`dm_narpan_handle`) | Hrothmund the Hill-King (`undead_gravelord`), the graveyard's south rows. He keeps it with his grave-goods |
+| Narpan's Rim (`dm_narpan_rim`) | Gerold Voss, the Castellan (`keep_castellan`), Gravenmark Keep. He hung it in his gatehouse as a trophy |
+| The Bottom of Narpan (`dm_narpan_bottom`) | The Night Beast (`roamer_nightbeast`), the night monster of route 3. It is still stuck in its hide |
+
 ### Gems and sockets
 
 Gems (`sh_gems.lua`, `sh_items_gems.lua`) socket into gear for small extra stats. There are five kinds, ruby (Strength), emerald (Dexterity), sapphire (Max Health), topaz (Agility) and amethyst (Luck), in eight grades that follow the craft bands: Chipped (1), Rough (20), Flawed (40), Cut (60), Clear (80), Bright (100), Flawless (120) and Perfect (140). A gem gives `GM:GetAffixStat(stat, grade level, 0.05)`, a small share of what a piece of gear gives at that level.
@@ -683,7 +903,7 @@ Three trades replace the old Underdone ones: **Blacksmithing**, **Leatherworking
 | Belts from level 20 | Leatherworking |
 | Gambeson, coif and quilted belt (the Recruit's Kit) | Tailoring |
 
-**Stations.** Each trade crafts at its own station, within 200 units: Blacksmithing (and smelting) at a forge or anvil, Leatherworking at a leatherworking bench, and Tailoring at a tailoring table. Place them with the map editor's **World props** mode: the first three icons in the grid are the stations.
+**Stations.** Each trade crafts at its own station, within 200 units: Blacksmithing (and smelting) at a forge or anvil, Leatherworking at a leatherworking bench, and Tailoring at a tailoring table. Place them with the map editor's **World props** mode: the first three icons in the grid are the stations. On rp_bremergard_forest there are leatherworking benches in Levy Camp and Ulric's Camp, tailoring tables next to both, and cooking hearths in Ulric's Camp and on the lakeside south of Osgar's house. A world prop in the map file with `"Flush": true` drops onto the ground when the map loads, so a hand-written height can be a little off; saving the map in the editor stores the real height.
 
 | Station | Built around | Decoration |
 | --- | --- | --- |
@@ -716,7 +936,7 @@ Only the main prop is solid; the decoration is drawn on every client around it. 
 | --- | --- |
 | Any enemy | 1.5% chance per kill for a scroll (Luck raises it) |
 | Elites | 12% per kill, and 40% of those are folios |
-| Book Store (`shop_books`) and Brother Aldwin's Scribe's Satchel (`shop_scribe`) | Starter scrolls: every recipe of level 12 or below (Rusty Sword, Arming Sword, Hand Axe, Spear, Smithing Hammer, Hunting Bow, Light Crossbow, Padded Gambeson, Buckler, Quilted Belt) |
+| Book Store (`shop_books`) and Brother Aldwin's Scribe's Satchel (`shop_scribe`) | Starter scrolls: every recipe of level 12 or below (Rusty Sword, Arming Sword, Rusty Greatsword, Hand Axe, Woodsman's Felling Axe, Spear, Billhook, Smithing Hammer, Hunting Bow, Light Crossbow, Padded Gambeson, Buckler, Quilted Belt) |
 | "Bog Iron" (Varne, level 3) | Smithing Hammer, Hand Axe and Spear, with a Rough Hide for each |
 | "Iron for the Levy" | Arming Sword, Hunting Bow and Padded Gambeson |
 
@@ -763,7 +983,7 @@ Fishing is a trade like Mining. Higher Fishing tiers can catch better fish: Mud 
 
 Cook fish at a cooking hearth or an old stove, under the new Cooking trade. Dishes heal and give a food buff for 15 to 30 minutes: more max health, more damage, less damage taken, more experience, or a better chance to land fish. Cooking can fail at low tiers and leaves you a Charred Fish. Osgar Reed (`quest_fisher`, "Fisherman of Bremer Mere"), the fisherman by the lake, sells poles and bait-shop food and gives eight small quests. They give little character experience (about a fifth of a level each), Fishing or Cooking experience, two extra recipe cards and the Yew Angler's Rod. The Wayfarer skill Patient Angler also helps with bites and landing.
 
-To set it up, place Osgar Reed (`quest_fisher`) by the lake with the map editor, and place the "Cooking hearth" prop (`station:hearth`) near him. Stove props already on the map work as cooking stations too. The new items use placeholder icons until you run `UD_Dev_RenderIcons` and copy the results into `content/materials/icons/gen/`. Fishing settings are in `sh_fishing.lua`, items and dishes in `sh_items_zy_fishing.lua`, and recipes in `sh_recipes_cooking.lua`.
+Osgar Reed (`quest_fisher`) stands in his house by the lake, with a cooking hearth (`station:hearth`) on the flat ground just south of it, and there is a second hearth in Ulric's Camp. Stove props already on the map work as cooking stations too. The new items use placeholder icons until you run `UD_Dev_RenderIcons` and copy the results into `content/materials/icons/gen/`. Fishing settings are in `sh_fishing.lua`, items and dishes in `sh_items_zy_fishing.lua`, and recipes in `sh_recipes_cooking.lua`.
 
 ### Armor builder
 
@@ -803,7 +1023,7 @@ Particles appear at random points on the item's parts. Effects show on worn gear
 
 ### Weapon clash sounds
 
-A melee hit on an armed enemy (a player, or an NPC with `HeldItems`) plays a random weapon clash from the attacker's weapon group (`sh_sounds.lua`): swords, axes, spears, and maces for hammers. Hits on unarmed creatures keep the normal impact sound. The 623 clips in `content/sound/gravenmark/clash/` were cut from the 48 recordings of "Medieval sound effects - Weapon impacts" (see Credits): every hit in a recording became its own clip, converted from 24-bit 192 kHz to 16-bit mono 44.1 kHz (the game cannot play the originals), with a short fade and even volume. The file names start with the group (`axe_`, `mace_`, `spear_`, `sword_`), so new clips dropped into the folder with the right prefix are used automatically.
+A melee hit on an armed enemy (a player, or an NPC with `HeldItems`) plays a random weapon clash from the attacker's weapon group (`sh_sounds.lua`): swords (and greatswords), axes (and greataxes), spears (and halberds), and maces for hammers. Hits on unarmed creatures keep the normal impact sound. The 623 clips in `content/sound/gravenmark/clash/` were cut from the 48 recordings of "Medieval sound effects - Weapon impacts" (see Credits): every hit in a recording became its own clip, converted from 24-bit 192 kHz to 16-bit mono 44.1 kHz (the game cannot play the originals), with a short fade and even volume. The file names start with the group (`axe_`, `mace_`, `spear_`, `sword_`), so new clips dropped into the folder with the right prefix are used automatically.
 
 ### NPC voices
 
@@ -876,7 +1096,7 @@ A kill gives the enemy's max health x its level / your level / 12 x (1 + its lev
 
 The first levels go faster: kills give double experience up to level 10, and the bonus shrinks evenly to nothing at level 20 (1.5x at level 15). Change it with `EarlyBonus`, `EarlyFullUntil` and `EarlyEndsAt` in `GM.KillExp`; `GM:GetEarlyExpBonus(level)` returns the current multiplier.
 
-You get one skill point per level and a bonus point every 10 levels (165 at level 150). The Skills tab in the main menu shows one linked tree with six columns: **Vitality** (health, armor, shields), **Strength** (melee, parrying), **Agility** (speed, dodging), **Dexterity** (bows and crossbows), **Fortune** (luck, coin, experience, squad) and **Wayfarer** (food, rest, carrying, fishing). Rows unlock at levels 1, 5, 12, 20, 30, 45, 60, 80, 105, 130 and 150. A skill needs at least one rank in **any one** of the skills it is linked to, and many skills link to the column next door as well as the one above, so you can cross from one column to another partway down. Agility has no starting skill of its own: Footwork opens from Steel Discipline (Strength) or Steady Aim (Dexterity). Hover a skill to light up its links. **Large view** opens the whole tree in a bigger window. Click a skill with a gold border to learn it; **Forget skills** refunds everything for 20 denars per level (at least 100).
+You get one skill point per level and a bonus point every 10 levels (165 at level 150). The Skills tab in the main menu shows one linked tree with six columns: **Vitality** (health, armor, shields), **Strength** (melee, parrying), **Agility** (speed, dodging), **Dexterity** (bows and crossbows), **Fortune** (luck, coin, experience, squad) and **Wayfarer** (food, rest, carrying, fishing). Rows unlock at levels 1, 5, 12, 20, 30, 45, 60, 80, 105, 130 and 150. A skill needs at least one rank in **any one** of the skills it is linked to, and many skills link to the column next door as well as the one above, so you can cross from one column to another partway down. Agility has no starting skill of its own: Footwork opens from Steel Discipline (Strength) or Steady Aim (Dexterity). Hover a skill to light up its links. **Large view** opens the whole tree in a bigger window. Click a skill with a gold border to learn it, or shift-click to learn every rank you can afford (`UD_BuySkill <skill> [ranks]`); **Forget skills** refunds everything for 20 denars per level (at least 100).
 
 Learning every skill would take 204 points before a capstone, so you have to choose. No skill heals or buffs you on a timer. Effects come from passive stats, kills, crits, or hits you block, parry or dodge.
 
@@ -885,7 +1105,7 @@ Learning every skill would take 204 points before a capstone, so you have to cho
 | | Who can do it | Chance |
 | --- | --- | --- |
 | Block | Anyone with something in the off-hand slot (a shield) | 5% base, more from Shield Training |
-| Parry | Only with the Parry skill, and only while holding a sword or spear | From Parry, nothing without it |
+| Parry | Only with the Parry skill, and only while holding a sword, spear, greatsword or halberd | From Parry, nothing without it |
 | Dodge | Anyone with dodge skills | From Evasion, Acrobat and Wind Step |
 
 Each chance is capped at 75%. The Character tab shows your current block, parry, dodge and critical hit chances. Skills that react to these: **Overpower** (your next melee hit within 5 seconds is a critical hit with bonus damage), **Shield Bash** (blocking staggers the attacker), **Riposte** (parrying hits back for part of your weapon damage), **Unbroken** (avoiding a hit heals you) and **Blade Dancer** (attack faster after a dodge or parry).
@@ -963,7 +1183,7 @@ Enemies 10 or more levels above you (`GM.DangerLevelGap`) show a skull in front 
 
 ### Gear comparison
 
-`cl_compare.lua`. Tooltips for weapons, armor and jewelry end with how the item differs from what you wear in that slot: damage, damage per second (when attack speed differs), armor, critical chance, every stat and long reach, as "+6 Damage" or "-14 Max Health". Rings compare with the ring they would replace; an empty slot says so instead. Gems in sockets are included.
+`cl_compare.lua`. Tooltips for weapons, armor and jewelry end with how the item differs from what you wear in that slot: damage, damage per second (when attack speed differs), armor, critical chance, every stat and long reach, as "+6 Damage" or "-14 Max Health". A two-handed weapon compared with a one-handed one adds "Two-handed: takes off your shield". Rings compare with the ring they would replace; an empty slot says so instead. Gems in sockets are included.
 
 ### Achievements and titles
 
@@ -974,6 +1194,24 @@ Progress is saved with the character as `Achievements`, `KillCounts` and `Title`
 ### Searchable containers
 
 Using a prop whose model is listed in `GM.SearchableProps` (`gamemode/init.lua`) searches it for a random item from `GM.SearchLoot`. That covers the medieval chests from the Bremergard pack, including the two placed at Road Camp and the three on Hangman's Knoll.
+
+### Quality of life
+
+- **Hotbar.** Drag an item from your inventory onto a slot and press 1 to 9 to use it. Stackable items show how many you carry in the top left corner, and the icon turns red when your level is too low for it. Dragging one slot onto another swaps them. Right-click a slot, or drag it off the bar, to clear it. The bar is saved as soon as it changes, and the keys don't fire while you type in a text box, the console or the game menu.
+- **Shops and the bank.** Shift+double-click (or shift+drag) an item to sell, deposit or withdraw the whole stack. The right-click menu has **Sell All**, **Deposit All** and **Withdraw All**. Selling gear above common rarity, or with gems in it, asks you to confirm first. The amount box takes whole numbers, starts at 1, and Enter confirms it. Withdrawing more than you can carry takes what fits and tells you how many, and a full bank tells you so.
+- **Sorted lists.** Your inventory, the bank and the shop's sell list are sorted: gear first (by slot, highest level first), then usable items, then the rest, by name.
+- **Quest journal.** The main menu has a **Quests** tab with every running quest (story, objectives, where to hand it in and the rewards) and the ones you have finished. When you finish a quest's objectives, a message tells you who to speak to.
+- **Quest givers** list quests you can hand in first, then ones you can take, then ones in progress, then ones you can't take yet, with finished quests last. The first one is shown straight away. If your pack is too full for the reward, the hand-in button says so. A trader who also has quests opens the shop straight away when you have no quest business with them (see Traders with quests).
+- **Quest tracker** (top right of the screen). Quests are listed by level, every objective shows from the start (kills you haven't begun too), finished objectives turn green, and long names move left to stay on screen. The tick next to a quest means its objectives are done.
+- **Crafting.** **Craft all (N)** makes as many as your materials allow, up to 50. While it runs the button reads **Stop (N left)**, and taking damage also stops it. You are told what you made, or that it went wrong. Console: `UD_CraftRecipe <recipe> [count]` and `UD_CraftStop`.
+- **Death screen.** It says what killed you and its level.
+- **Inventory tab.** Hover a stat to see what it does.
+- **Options** (F1). The minimap, zone names and the night light can be turned off there too, and the help page lists the controls.
+- **Bows and crossbows** load a bundle of arrows or bolts from your pack by themselves when the quiver runs dry, and tell you when you have none left.
+- **Saves.** Before each save the old one is copied to `data/underdone/previous/`. If your save can't be read when you join, that copy is loaded instead and you are told. Arrows and bolts, carried and loaded, are saved too.
+- **Squads.** Squad chat is switched on the server (`UD_ToggleSquadChat`, or the option in the Players tab). Squads hold up to 5, you can't invite yourself, and there are 3 seconds between invites.
+- **Trading.** Giving an item needs the other player within 300 units. Auctions can only be posted, collected or bought out while you are speaking to an auctioneer. Picking up items from the ground takes as many as you can carry and leaves the rest.
+- Damage and experience numbers last as long at any frame rate.
 
 ## In-game editors (single player, admin)
 

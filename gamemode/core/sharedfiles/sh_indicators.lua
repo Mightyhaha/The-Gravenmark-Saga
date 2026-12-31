@@ -6,15 +6,16 @@ if CLIENT then
 	local intFriction = 1.1
 
 	local function DrawIndacators()
+		local flStep = math.min(FrameTime() * 60, 4)
 		for _, tblInfo in pairs(tblIndacators) do
 			local posIndicatorPos = tblInfo.Position:ToScreen()
 			local clrDrawColor = tblInfo.Color
 			local clrDrawColorBorder = Color(DrakGray.r, DrakGray.g, DrakGray.b, clrDrawColor.a)
 			draw.SimpleTextOutlined(tblInfo.String, "Trebuchet24", posIndicatorPos.x, posIndicatorPos.y, clrDrawColor, 1, 1, 1, clrDrawColorBorder)
-			tblInfo.Color.a = math.Clamp(tblInfo.Color.a - intFadeRate, 0, 255) --Apply Fade
-			tblInfo.Velocity.z = tblInfo.Velocity.z - intGravity --Apply Gravity
-			tblInfo.Velocity = tblInfo.Velocity / intFriction --Apply Friction
-			tblInfo.Position = tblInfo.Position + tblInfo.Velocity --Set Position based on Velocity
+			tblInfo.Color.a = math.Clamp(tblInfo.Color.a - intFadeRate * flStep, 0, 255)
+			tblInfo.Velocity.z = tblInfo.Velocity.z - intGravity * flStep
+			tblInfo.Velocity = tblInfo.Velocity * (intFriction ^ -flStep)
+			tblInfo.Position = tblInfo.Position + tblInfo.Velocity * flStep
 		end
 	end
 	hook.Add("HUDPaint", "DrawIndacators", DrawIndacators)

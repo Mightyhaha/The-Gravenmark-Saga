@@ -51,6 +51,7 @@ function GM:GetComparisonText(tblItem)
 	end
 	if tblItem.Range and not tblWorn.Range then table.insert(tblLines, "Gains long reach") end
 	if tblWorn.Range and not tblItem.Range then table.insert(tblLines, "Loses long reach") end
+	if tblItem.TwoHanded and not tblWorn.TwoHanded and ply:GetSlot("slot_offhand") then table.insert(tblLines, "Two-handed: takes off your shield") end
 
 	local strHeader = "Compared with your " .. (tblWorn.PrintName or tblWorn.Name) .. ":"
 	if #tblLines == 0 then return strHeader .. "\nThe same stats." end

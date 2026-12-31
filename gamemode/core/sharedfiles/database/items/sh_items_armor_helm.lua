@@ -23,31 +23,31 @@ Item.SellPrice = 25
 Register.Item(Item)
 
 local Item = QuickCreateItemTable(BaseArmor, "red_chefs_hat", "Red Chefs Hat", "A rare item of coolness!", "icons/hat_cheifshat")
-Item = AddModel(Item, "models/chefHat.mdl", Vector(4.6, 0.1, 3.7), Angle(-0.7, -180, -0.7),  clrRed)
+Item = AddModel(Item, "models/chefHat.mdl", Vector(4.6, 0.1, 3.7), Angle(-0.7, -180, -0.7),  Color(200, 40, 40))
 Item = AddStats(Item, "slot_helm", 1)
 Item.Weight = 1
 Register.Item(Item)
 
 local Item = QuickCreateItemTable(BaseArmor, "blue_chefs_hat", "Blue Chefs Hat", "A rare item of coolness!", "icons/hat_cheifshat")
-Item = AddModel(Item, "models/chefHat.mdl", Vector(4.6, 0.1, 3.7), Angle(-0.7, -180, -0.7),  clrBlue)
+Item = AddModel(Item, "models/chefHat.mdl", Vector(4.6, 0.1, 3.7), Angle(-0.7, -180, -0.7),  Color(40, 80, 200))
 Item = AddStats(Item, "slot_helm", 1)
 Item.Weight = 1
 Register.Item(Item)
 
 local Item = QuickCreateItemTable(BaseArmor, "purple_chefs_hat", "Purple Chefs Hat", "A rare item of coolness!", "icons/hat_cheifshat")
-Item = AddModel(Item, "models/chefHat.mdl", Vector(4.6, 0.1, 3.7), Angle(-0.7, -180, -0.7),  clrPurple)
+Item = AddModel(Item, "models/chefHat.mdl", Vector(4.6, 0.1, 3.7), Angle(-0.7, -180, -0.7),  Color(130, 40, 170))
 Item = AddStats(Item, "slot_helm", 1)
 Item.Weight = 1
 Register.Item(Item)
 
 local Item = QuickCreateItemTable(BaseArmor, "orange_chefs_hat", "Orange Chefs Hat", "A rare item of coolness!", "icons/hat_cheifshat")
-Item = AddModel(Item, "models/chefHat.mdl", Vector(4.6, 0.1, 3.7), Angle(-0.7, -180, -0.7),  clrOrange)
+Item = AddModel(Item, "models/chefHat.mdl", Vector(4.6, 0.1, 3.7), Angle(-0.7, -180, -0.7),  Color(230, 130, 30))
 Item = AddStats(Item, "slot_helm", 1)
 Item.Weight = 1
 Register.Item(Item)
 
 local Item = QuickCreateItemTable(BaseArmor, "green_chefs_hat", "Green Chefs Hat", "A rare item of coolness!", "icons/hat_cheifshat")
-Item = AddModel(Item, "models/chefHat.mdl", Vector(4.6, 0.1, 3.7), Angle(-0.7, -180, -0.7),  clrGreen)
+Item = AddModel(Item, "models/chefHat.mdl", Vector(4.6, 0.1, 3.7), Angle(-0.7, -180, -0.7),  Color(40, 160, 60))
 Item = AddStats(Item, "slot_helm", 1)
 Item.Weight = 1
 Register.Item(Item)

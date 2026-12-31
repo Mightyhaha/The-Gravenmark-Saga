@@ -20,6 +20,7 @@ local function DrawPlayerInfo()
 				local offset = eyes and eyes.Pos + Vector(0, 0, 15) or pos + Vector(0, 0, 80)
 
 				local PlayerPos = offset:ToScreen()
+				if not PlayerPos.visible then continue end
 				local DisplayText = ply:Nick() .. " lv." ..  ply:GetLevel()
 				surface.SetFont("UiBold")
 

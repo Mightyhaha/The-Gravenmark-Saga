@@ -236,6 +236,10 @@ if SERVER then
 
 	function GM:PlayerDeath(victim, weapon, killer)
 		victim:Freeze(true)
+		local entKiller = killer
+		if IsValid(entKiller) and entKiller:GetNWString("npc", "") == "" and IsValid(entKiller:GetOwner()) then entKiller = entKiller:GetOwner() end
+		local tblKillerNPC = IsValid(entKiller) and NPCTable(entKiller:GetNWString("npc", ""))
+		victim:SetNWString("UD_KilledBy", tblKillerNPC and ((tblKillerNPC.PrintName or "something") .. " (level " .. entKiller:GetNWInt("level", 1) .. ")") or "")
 		timer.Simple(10, function()
 			if IsValid(victim) then
 				victim:Freeze(false)

@@ -139,8 +139,8 @@ if SERVER then
 		if ply:GetItem(strOld) - 1 < #tblWorn then strSlot = tblWorn[#tblWorn] end
 		ply.NextSwitch = 0
 		if not ply:RemoveItem(strOld, 1) then return false end
-		if not ply:AddItem(strNew, 1) then
-			ply:AddItem(strOld, 1)
+		if not ply:AddItem(strNew, 1, true) then
+			ply:AddItem(strOld, 1, true)
 			return false
 		end
 		if strSlot then
@@ -163,7 +163,7 @@ if SERVER then
 		if not ItemTable(strNew) then return false end
 		if not self:RemoveItem(strGem, 1) then return false end
 		if not SwapItem(self, strTarget, strNew) then
-			self:AddItem(strGem, 1)
+			self:AddItem(strGem, 1, true)
 			return false
 		end
 		self:ChatPrint("You set the " .. tblGem.PrintName .. " into " .. (tblTarget.PrintName or strTarget) .. ".")
@@ -217,6 +217,7 @@ if SERVER then
 	end
 
 	hook.Add("OnNPCKilled", "UD_GemDrops", function(entNPC, entKiller)
+		if IsValid(entNPC) and not (IsValid(entKiller) and entKiller:IsPlayer()) and IsValid(entNPC.LastPlayerAttacker) then entKiller = entNPC.LastPlayerAttacker end
 		if not IsValid(entNPC) or not IsValid(entKiller) or not entKiller:IsPlayer() or entNPC.UD_Summoned then return end
 		local tblNPC = NPCTable(entNPC:GetNWString("npc", ""))
 		if not tblNPC or not tblNPC.EliteLoot then return end

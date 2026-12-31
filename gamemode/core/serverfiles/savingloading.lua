@@ -13,6 +13,10 @@ function Player:NewGame()
 end
 
 function Player:LoadGame()
+	if not game.SinglePlayer() and self:SteamID() == "STEAM_ID_PENDING" then
+		timer.Simple(2, function() if IsValid(self) and not self.Loaded then self:LoadGame() end end)
+		return
+	end
 	self.Data = {}
 	self.Race = "human"
 	-- local Data = {}
@@ -32,6 +36,8 @@ function Player:LoadGame()
 			local BrokenCopy = string.gsub(FileName, "%.txt$", "_unreadable.txt")
 			file.Write(BrokenCopy, file.Read(FileName, "DATA") or "")
 			ErrorNoHalt("[Gravenmark] Could not read save " .. FileName .. ", kept a copy as " .. BrokenCopy .. "\n")
+			savedGameData = UD_ReadSaveFile(self:GetSaveFileName("previous"))
+			self:ChatPrint(savedGameData and "Your save was damaged, so the copy from your previous save was loaded." or "Your save could not be read and a new character was started. A copy was kept as " .. BrokenCopy)
 		end
 
 		if savedGameData then
@@ -60,16 +66,17 @@ function Player:LoadGame()
 			self:SetModel(savedGameData.Model or "models/player/Group01/male_02.mdl")
 
 			local intRefund = UD_CleanRemovedItems(savedGameData.Inventory) + UD_CleanRemovedItems(savedGameData.Bank)
-			self:GiveItems(savedGameData.Inventory)
+			for strItem, intAmount in pairs(savedGameData.Inventory or {}) do self:AddItem(strItem, intAmount, true) end
 			if intRefund > 0 then
 				self:AddItem("money", intRefund)
 				self:ChatPrint("Some of your old gear no longer exists in this world. You were paid " .. intRefund .. " denars for it.")
 			end
 
-			for Item, Amount in pairs(savedGameData.Bank or {}) do self:AddItemToBank(Item, Amount) end
+			for Item, Amount in pairs(savedGameData.Bank or {}) do self:AddItemToBank(Item, Amount, true) end
 			for slot, item in pairs(savedGameData.Paperdoll or {}) do
 				if ItemTable(item) then self:UseItem(item, slot) end
 			end
+			for strAmmo, intAmmo in pairs(savedGameData.Ammo or {}) do self:SetAmmo(math.max(math.floor(tonumber(intAmmo) or 0), 0), strAmmo) end
 			for Quest, Info in pairs(savedGameData.Quests or {}) do
 				if QuestTable(Quest) then self:UpdateQuest(Quest, Info) end
 			end
@@ -169,9 +176,18 @@ function Player:SaveGameNow(SubFolder)
 		end
 	end
 
+	SaveTable.Ammo = {}
+	local entWeapon = self:GetWeapon("weapon_primaryweapon")
+	for _, strAmmo in ipairs({"ud_arrow", "ud_bolt"}) do
+		local intAmmo = self:GetAmmoCount(strAmmo)
+		if IsValid(entWeapon) and entWeapon.WeaponTable and entWeapon.WeaponTable.AmmoType == strAmmo then intAmmo = intAmmo + math.max(entWeapon:Clip1(), 0) end
+		if intAmmo > 0 then SaveTable.Ammo[strAmmo] = intAmmo end
+	end
+
 	if self:SteamID() ~= "STEAM_ID_PENDING" then
 		SaveTable.Exp = self:GetNWInt("exp")
 		SaveTable.ExpCurve = GAMEMODE.ExpCurveVersion
+		if not SubFolder and UD_ReadSaveFile(self:GetSaveFileName()) then file.Write(self:GetSaveFileName("previous"), file.Read(self:GetSaveFileName(), "DATA")) end
 		file.Write(self:GetSaveFileName(SubFolder), util.Compress(util.TableToJSON(SaveTable)))
 	end
 	if not SubFolder then self.UD_NeedsSave = false end

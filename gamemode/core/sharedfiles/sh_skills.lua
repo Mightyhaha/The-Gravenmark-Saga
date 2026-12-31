@@ -254,11 +254,15 @@ if SERVER then
 		return true
 	end
 	concommand.Add("UD_BuySkill", function(ply, command, args)
-		if IsValid(ply) and args[1] then ply:BuySkill(args[1], 1) end
+		if IsValid(ply) and args[1] then ply:BuySkill(args[1], math.max(math.floor(tonumber(args[2]) or 1), 1)) end
 	end)
 
 	function Player:SkillReset()
 		local intCost = GAMEMODE:GetSkillResetCost(self:GetLevel())
+		if self:GetSpentSkillPoints() <= 0 then
+			self:CreateNotification("You have no skills to forget")
+			return false
+		end
 		if not self:HasItem("money", intCost) then
 			self:CreateNotification("You need " .. intCost .. " denars to forget your training")
 			return false

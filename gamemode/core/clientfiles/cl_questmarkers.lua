@@ -43,7 +43,7 @@ local function ComputeMarker(strNPC)
 	for strQuest, tblInfo in pairs(ply.Data.Quests or {}) do
 		local tblQuest = QuestTable(strQuest)
 		if tblQuest and not tblInfo.Done and TurnedInHere(tblQuest, strQuest, strNPC, tblNPC) then
-			if ply:CanTurnInQuest(strQuest) then return "turnin" end
+			if ply:HasMetQuestObjectives(strQuest) then return "turnin" end
 			strMarker = Better(strMarker, "progress")
 		end
 	end

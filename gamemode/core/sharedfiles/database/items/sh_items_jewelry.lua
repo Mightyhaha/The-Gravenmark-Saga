@@ -75,8 +75,8 @@ end
 local RewardRings = {
 	{45, "ring_reward_oath", "Dunmarrow Oathring", "Worn by the levy captains who swore to Ulric before the first banner was raised.", "stat_strength", 2, "stat_maxhealth", 30},
 	{65, "ring_reward_smuggler", "Kaelmoor Smuggler's Signet", "A signet that opens doors in Kaelmoor that officially do not exist.", "stat_luck", 14, "stat_strength", 2},
-	{85, "ring_reward_council", "Council Seal Ring", "A ring cut for the Threefold Council's first sitting. Three seats, and no throne.", "stat_maxhealth", 55, "stat_luck", 10},
-	{105, "ring_reward_wardenband", "Gravenmark Wardenband", "Taken from a warden of the wall. The wall remembers who wore it.", "stat_strength", 4, "stat_maxhealth", 60},
+	{83, "ring_reward_council", "Council Seal Ring", "A ring cut for the Threefold Council's first sitting. Three seats, and no throne.", "stat_maxhealth", 55, "stat_luck", 10},
+	{140, "ring_reward_wardenband", "Gravenmark Wardenband", "Taken from a warden of the wall. The wall remembers who wore it.", "stat_strength", 5, "stat_maxhealth", 80},
 	{125, "ring_reward_ashenvow", "Ashen Vow", "Ash-grey and warm. Whoever made the vow it holds is long dead.", "stat_luck", 24, "stat_strength", 4},
 	{145, "ring_reward_valcrest", "Valcrest Signet", "The seal of a house that ruled a continent and lost a crown.", "stat_strength", 5, "stat_maxhealth", 90},
 }
@@ -96,7 +96,7 @@ end
 local RewardAmulets = {
 	{36, "neck_reward_rowan", "Edda's Rowan Charm", "A sprig of rowan bound to an iron nail with red thread. Edda hangs one over every grave she digs. The dead don't like it, she says, and neither do most of the living.", "stat_maxhealth", 32, "stat_luck", 6},
 	{52, "neck_reward_harrowkey", "Harrow Cellar Key", "An iron key on a cord, from the cellar of the Harrow house. It opens nothing now. Somebody should have locked that door a long time ago.", "stat_maxhealth", 40, "stat_strength", 2},
-	{75, "neck_reward_threefold", "Threefold Knot", "Three cords, one for each country of the Trifecta, knotted so that none comes free without the other two. Lord Grell had his own cord made the thickest.", "stat_strength", 3, "stat_maxhealth", 58},
+	{74, "neck_reward_threefold", "Threefold Knot", "Three cords, one for each country of the Trifecta, knotted so that none comes free without the other two. Lord Grell had his own cord made the thickest.", "stat_strength", 3, "stat_maxhealth", 58},
 	{95, "neck_reward_gravesilver", "Grave-Silver Locket", "Wystan melted one of the acolytes' coins into an old locket. Silver that bought the dead, he says, can guard the living for a change.", "stat_luck", 18, "stat_maxhealth", 70},
 	{116, "neck_reward_mourning", "Edda's Mourning Jet", "A pendant of black jet that Edda wore for every name in her ledger. She says she has run out of room for grief, and you have more.", "stat_maxhealth", 88, "stat_strength", 4},
 	{134, "neck_reward_theobald", "Theobald's Medallion", "The medallion of Theobald of Vestergrim, the third brother, who fell in the war. Ulric carried it ever since, and sent it to the wall with you.", "stat_strength", 5, "stat_maxhealth", 105},

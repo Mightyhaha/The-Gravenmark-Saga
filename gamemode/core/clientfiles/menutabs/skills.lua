@@ -74,7 +74,7 @@ local function BuildTooltip(ply, tblSkill)
 		end
 	end
 	local strState = GetSkillState(ply, tblSkill)
-	if strState == "available" then table.insert(tblLines, "Click to learn") end
+	if strState == "available" then table.insert(tblLines, "Click to learn (Shift-click for every rank you can afford)") end
 	return table.concat(tblLines, "\n")
 end
 
@@ -100,7 +100,7 @@ function NODE:OnMousePressed(intCode)
 	if intCode ~= MOUSE_LEFT or not self.Skill then return end
 	local strState = GetSkillState(LocalPlayer(), self.Skill)
 	if strState == "available" then
-		RunConsoleCommand("UD_BuySkill", self.Skill.Name)
+		RunConsoleCommand("UD_BuySkill", self.Skill.Name, input.IsShiftDown() and tostring(self.Skill.Levels or 1) or "1")
 		Theme.PlaySound("quill")
 	else
 		Theme.PlaySound("knock")
@@ -178,6 +178,7 @@ function VIEW:Init()
 	end
 	self.ResetButton = CreateGenericButton(self.Header, "Forget skills")
 	self.ResetButton.DoClick = function()
+		if LocalPlayer():GetSpentSkillPoints() <= 0 then Theme.PlaySound("knock") return end
 		local intCost = GAMEMODE:GetSkillResetCost(LocalPlayer():GetLevel())
 		Theme.Query("Forget every skill and get all your points back for " .. intCost .. " denars?", "Forget skills", "Yes", function()
 			RunConsoleCommand("UD_ResetSkills")
